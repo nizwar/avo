@@ -52,8 +52,9 @@ public final class Editor extends Activity {
                 }
             });
             setContentView(web);
+            String type = getIntent().getBooleanExtra("password", false) ? "password" : "text";
             web.loadDataWithBaseURL(null, "<meta name='viewport' content='width=device-width'>"
-                    + "<input autofocus style='position:fixed;inset:0;width:100%;height:100%'>", "text/html", "UTF-8", null);
+                    + "<input type='" + type + "' autofocus style='position:fixed;inset:0;width:100%;height:100%'>", "text/html", "UTF-8", null);
         } else {
             if (getIntent().getBooleanExtra("unknownSelection", false)) {
                 unreportedText = Editable.Factory.getInstance().newEditable("");

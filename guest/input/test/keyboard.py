@@ -60,6 +60,8 @@ class AvoInputClient:
     def read(self):
         length, = struct.unpack(">I", self.stream.read(4))
         msg = json.loads(self.stream.read(length))
+        if msg.get("privateEditor"):
+            assert "text" not in msg and "offset" not in msg
         if msg["kind"] == "state" and msg["session"] == self.session:
             self.state = msg
         return msg
@@ -112,6 +114,10 @@ def connection():
 
 def utf16(text):
     return len(text.encode("utf-16-le")) // 2
+
+
+def at_caret(generation, position):
+    return {"from": position, "to": position, "basis": {"generation": generation, "start": position, "end": position}}
 
 
 samples = [
@@ -199,6 +205,8 @@ with connection() as keyboard:
         editor(unknown_selection=True, no_learning=True)
         initial = keyboard.attach()
         assert initial["start"] == initial["end"] == -1
+        keyboard.edit("commit", text="x", **at_caret(initial["generation"], 0))
+        expect("", "SEED")
         keyboard.edit("commit", text="A")
         keyboard.edit("mark", text="かな")
         expect("Aかな", "SEED")
@@ -274,15 +282,36 @@ with connection() as keyboard:
                 keyboard.edit("commit", text=final, afterMark=keyboard.sequence)
                 value += final
             expect(value + "D", "SEED", pastes=1)
-        editor(clip="empty", password=True)
-        private = keyboard.attach()
-        assert private["privateEditor"]
-        caret = {key: private[key] for key in ("generation", "start", "end")}
-        state = keyboard.edit("commit", text="sec", **{"from": 0, "to": 0, "basis": caret})
-        assert "text" not in state
-        state = keyboard.edit("commit", text="ret")
-        assert "text" not in state
-        expect("secret", "empty")
+        for web in (False, True):
+            editor(web, clip="empty", password=True)
+            private = keyboard.attach()
+            assert private["privateEditor"]
+            generation = private["generation"]
+            for i, character in enumerate("sec"):
+                keyboard.edit("commit", text=character, **at_caret(generation, i))
+            keyboard.edit("commit", text="ret")
+            expect("secret", "empty")
+
+            # AppKit can still name the old insertion point after an arrow press and release.
+            old_caret = at_caret(generation, 6)
+            keyboard.edit("keyDown", keyCode=21)
+            keyboard.edit("keyUp", keyCode=21)
+            keyboard.edit("mark", text="ni", **old_caret)
+            keyboard.edit("commit", text="你", afterMark=keyboard.sequence)
+            expect("secre你t", "empty")
+            keyboard.edit("keyDown", keyCode=29, metaState=0x1000)  # Ctrl+A
+            keyboard.edit("keyUp", keyCode=29, metaState=0x1000)
+            keyboard.edit("commit", text="x", **old_caret)
+            expect("secre你t", "empty")
+            keyboard.edit("commit", text="🙂")
+            keyboard.edit("commit", text="한", **at_caret(generation, 2))
+            keyboard.edit("commit", text="文", **at_caret(generation, 3))
+            expect("🙂한文", "empty")
+            # At the end, Right can leave the caret unchanged with no selection report.
+            keyboard.edit("keyDown", keyCode=22)
+            keyboard.edit("keyUp", keyCode=22)
+            keyboard.edit("commit", text="!", **at_caret(generation, 4))
+            expect("🙂한文!", "empty")
         editor()
         keyboard.attach()
         keyboard.edit("mark", text="かな")

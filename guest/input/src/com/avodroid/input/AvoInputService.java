@@ -31,6 +31,8 @@ public final class AvoInputService extends InputMethodService {
     private boolean editPending;
     private final SparseLongArray keyDownTimes = new SparseLongArray();
     private int start, end, markStart, markEnd;
+    private int reportedCaret = -1;
+    private boolean keyAwaitingSelection;
     private int beforeMarkStart = -1, beforeMarkEnd = -1;
     private long ack, revision, markSequence;
     private int generation;
@@ -51,6 +53,8 @@ public final class AvoInputService extends InputMethodService {
         active = this;
         start = info.initialSelStart;
         end = info.initialSelEnd;
+        reportedCaret = start == end ? start : -1;
+        keyAwaitingSelection = false;
         composing = false;
         selectionReported = start >= 0 && end >= 0;
         markSequence = 0;
@@ -184,8 +188,14 @@ public final class AvoInputService extends InputMethodService {
     /** Follow the real insertion point after navigation, without overwriting a newly selected word. */
     private void insertAtCaret(InputConnection connection, JSONObject edit) {
         if (privateEditor(getCurrentInputEditorInfo())) {
-            if (selectionReported && start >= 0 && start == end) applyBatch(connection, edit, -1, -1);
-            publish();
+            // Private editors can coalesce selection reports. Use their live caret unless a
+            // key could have selected text without a report. An empty range cannot replace it.
+            readForEdit(() -> connection.getCursorCapsMode(0), ignored -> {
+                if (reportedCaret >= 0 && start >= 0 && start == end) {
+                    int at = keyAwaitingSelection ? reportedCaret : -1;
+                    applyBatch(connection, edit, at, at);
+                }
+            });
             return;
         }
         readForEdit(() -> connection.getSurroundingText(0, 0, 0), live -> {
@@ -231,7 +241,10 @@ public final class AvoInputService extends InputMethodService {
         int repeat = edit.optInt("repeatCount", 0);
         long now = SystemClock.uptimeMillis();
         long pressed = down && repeat == 0 ? now : keyDownTimes.get(code, now);
-        if (down) keyDownTimes.put(code, pressed); else keyDownTimes.delete(code);
+        if (down) {
+            keyDownTimes.put(code, pressed);
+            keyAwaitingSelection = true;
+        } else keyDownTimes.delete(code);
         selectionReported = false;
         connection.sendKeyEvent(new KeyEvent(pressed, now, down ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP,
                 code, repeat, edit.optInt("metaState"), KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
@@ -281,7 +294,8 @@ public final class AvoInputService extends InputMethodService {
             composing = false;
             markSequence = 0;
             markStart = markEnd = -1;
-        } else if (c.setComposingText(text, 1)) {
+        } else {
+            if (!c.setComposingText(text, 1)) return;
             // A custom editor may accept composing text without reporting its selection.
             if (!composing) { beforeMarkStart = start; beforeMarkEnd = end; }
             composing = !text.isEmpty();
@@ -290,6 +304,7 @@ public final class AvoInputService extends InputMethodService {
             else if (anchor >= 0) { markStart = anchor; markEnd = anchor + text.length(); }
             start = end = anchor < 0 ? -1 : anchor + text.length();
         }
+        keyAwaitingSelection = false;
     }
 
     private void confirmMark(InputConnection connection, JSONObject edit) {
@@ -332,6 +347,8 @@ public final class AvoInputService extends InputMethodService {
         if (composing && markSequence != 0 && candidatesStart < 0 && beforeMarkStart >= 0
                 && newStart == beforeMarkStart && newEnd == beforeMarkEnd) return;
         beforeMarkStart = beforeMarkEnd = -1;
+        reportedCaret = newStart == newEnd ? newStart : -1;
+        keyAwaitingSelection = false;
         selectionReported = true;
         boolean hasMark = candidatesStart >= 0;
         if (!hasMark && !(editPending && markSequence == ack)) markSequence = 0;
