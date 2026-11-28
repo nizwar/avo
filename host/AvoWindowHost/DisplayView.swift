@@ -33,8 +33,14 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     private var pointer = PointerTranslator(displayID: 0, width: 1080, height: 2340)
     private var pinchTotal = 0.0
     private var marked: NSAttributedString?
-    /// Keys whose down event was sent as an Android key event.
-    private var keysDown: [UInt16: (code: UInt32, scan: UInt32)] = [:]
+    /// Repeats and releases belong to the destination that received the initial press.
+    private struct HeldKey {
+        let code: UInt32
+        let scan: UInt32
+        let editorSession: String?
+        var repeats: UInt32 = 0
+    }
+    private var keysDown: [UInt16: HeldKey] = [:]
     /// The left button went down beside the picture: the press moves the
     /// window, and nothing of it reaches Android.
     private var movingWindow = false
@@ -140,7 +146,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     /// (KeymapController.focusLost).
     func releaseAll() {
         for (_, key) in keysDown.sorted(by: { $0.key < $1.key }) {
-            sendKey(key.code, down: false, meta: 0, repeatCount: 0, scan: key.scan)
+            sendKey(key, down: false, meta: 0)
         }
         if usesStockInputRouting {
             if hasMarkedText() { sendEditor(.cancel) }
@@ -315,8 +321,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
             resetMacComposition()
         }
         for press in presses {
-            sendKey(press.keyCode, down: true, meta: press.metaState, repeatCount: 0)
-            sendKey(press.keyCode, down: false, meta: press.metaState, repeatCount: 0)
+            tapKey(press.keyCode, meta: press.metaState)
         }
         return true
     }
@@ -347,15 +352,22 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     }
 
     private func keyDown(_ event: NSEvent, code: UInt32, scan: UInt32 = 0) {
-        keysDown[event.keyCode] = (code, scan)
-        let repeated = event.type == .keyDown && event.isARepeat
-        sendKey(code, down: true, meta: meta(event.modifierFlags), repeatCount: repeated ? 1 : 0, scan: scan)
+        guard event.type != .keyDown || !event.isARepeat else { return }
+        let key = routedKey(code, scan: scan)
+        keysDown[event.keyCode] = key
+        sendKey(key, down: true, meta: meta(event.modifierFlags))
     }
 
     override func keyDown(with event: NSEvent) {
         let key = KeyboardMapping.key(forMacKeyCode: event.keyCode)
         let flags = event.modifierFlags
         if let key, keymap?.key(key, down: true, isRepeat: event.isARepeat) == true { return }
+        if event.isARepeat, var held = keysDown[event.keyCode] {
+            held.repeats += 1
+            keysDown[event.keyCode] = held
+            sendKey(held, down: true, meta: meta(flags))
+            return
+        }
         if key == .escape && (!usesStockInputRouting || !hasMarkedText()) {
             if !event.isARepeat { sendBack() }
             return
@@ -385,7 +397,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
         if let key = KeyboardMapping.key(forMacKeyCode: event.keyCode),
            keymap?.key(key, down: false, isRepeat: false) == true { return }
         if let sent = keysDown.removeValue(forKey: event.keyCode) {
-            sendKey(sent.code, down: false, meta: meta(event.modifierFlags), repeatCount: 0, scan: sent.scan)
+            sendKey(sent, down: false, meta: meta(event.modifierFlags))
         }
     }
 
@@ -397,14 +409,13 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
         let down = KeyboardMapping.isModifierDown(key, flags: event.modifierFlags.rawValue)
         if keymap?.key(key, down: down, isRepeat: false) == true { return }
         if key == .capsLock, physicalKeyboard {
-            sendKey(115, down: true, meta: 0, repeatCount: 0, scan: 58)
-            sendKey(115, down: false, meta: 0, repeatCount: 0, scan: 58)
+            tapKey(115, meta: 0, scan: 58)
         } else if !down, let sent = keysDown.removeValue(forKey: event.keyCode) {
-            sendKey(sent.code, down: false, meta: meta(event.modifierFlags), repeatCount: 0, scan: sent.scan)
+            sendKey(sent, down: false, meta: meta(event.modifierFlags))
         } else if physicalKeyboard, key != .command && key != .rightCommand,
                   let code = KeyboardMapping.androidKeyCode(for: key), let scan = PhysicalKeyboard.linux[code] {
             if down { keyDown(event, code: code, scan: UInt32(scan)) }
-            else { sendKey(code, down: false, meta: meta(event.modifierFlags), repeatCount: 0, scan: UInt32(scan)) }
+            else { sendKey(routedKey(code, scan: UInt32(scan)), down: false, meta: meta(event.modifierFlags)) }
         }
     }
 
@@ -429,20 +440,34 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     @objc override func selectAll(_ sender: Any?) { sendShortcut(.a) }
     @objc func performFindPanelAction(_ sender: Any?) { sendShortcut(.f) }
 
-    private func sendKey(_ code: UInt32, down: Bool, meta: UInt32, repeatCount: UInt32, scan: UInt32 = 0) {
-        if scan == 0, let sendEdit, Self.editorKeyCodes.contains(code),
-           let edit = editor.key(code, down: down, meta: meta, repeatCount: repeatCount) {
+    private func routedKey(_ code: UInt32, scan: UInt32) -> HeldKey {
+        let usesEditor = scan == 0 && sendEdit != nil && Self.editorKeyCodes.contains(code)
+        return HeldKey(code: code, scan: scan, editorSession: usesEditor ? editor.state?.session : nil)
+    }
+
+    private func tapKey(_ code: UInt32, meta: UInt32, scan: UInt32 = 0) {
+        let key = routedKey(code, scan: scan)
+        sendKey(key, down: true, meta: meta)
+        sendKey(key, down: false, meta: meta)
+    }
+
+    private func sendKey(_ key: HeldKey, down: Bool, meta: UInt32) {
+        let repeats = down ? key.repeats : 0
+        if let session = key.editorSession {
+            guard editor.state?.session == session, let sendEdit,
+                  let edit = editor.key(key.code, down: down, meta: meta, repeatCount: repeats) else { return }
             sendEdit(edit)
-            return
+        } else {
+            send?(.key(KeyEvent(displayID: displayID, action: down ? .down : .up, keyCode: key.code,
+                                metaState: meta, repeatCount: repeats, scanCode: key.scan)))
         }
-        send?(.key(KeyEvent(displayID: displayID, action: down ? .down : .up, keyCode: code, metaState: meta, repeatCount: repeatCount, scanCode: scan)))
     }
 
     private func meta(_ flags: NSEvent.ModifierFlags) -> UInt32 {
         var value = KeyboardMapping.androidMetaState(shift: flags.contains(.shift), control: flags.contains(.control),
                                                       option: flags.contains(.option), command: false,
                                                       capsLock: flags.contains(.capsLock))
-        if physicalKeyboard && flags.rawValue & 0x207f != 0 {
+        if usesStockInputRouting && flags.rawValue & 0x207f != 0 {
             // Android layouts can assign a different character to right Option (AltGr).
             // Events without NX device-side bits use the ordinary left modifier.
             for (left, right, l, r): (KeyName, KeyName, UInt32, UInt32) in [
