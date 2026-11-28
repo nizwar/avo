@@ -30,6 +30,11 @@ def wait_file(name):
     shell(f"for i in $(seq 1 100); do run-as {package} test -f files/{name} && exit 0; sleep .05; done; exit 1")
 
 
+def busy_editor():
+    shell(f"run-as {package} rm -f files/busy; am broadcast --async -a {package}.BUSY -p {package}")
+    wait_file("busy")
+
+
 def editor(web=False, clip="text", password=False, unknown_selection=False, no_learning=False, max_length=0):
     shell(f"am force-stop {package}; run-as {package} rm -f files/ready files/page files/result")
     shell(f"am start -W --display {options.display} -n {package}/.Editor --ez web {str(web).lower()} "
@@ -267,8 +272,7 @@ with connection() as keyboard:
             keyboard.edit("commit", text="甲")
             adb("shell", "input", "-d", str(options.display), "keycombination", "KEYCODE_CTRL_LEFT", "KEYCODE_V")
             expect("甲SEED", "SEED", pastes=1)
-            shell(f"run-as {package} rm -f files/busy; am broadcast --async -a {package}.BUSY -p {package}")
-            wait_file("busy")
+            busy_editor()
             keyboard.edit("keyDown", keyCode=21)  # KEYCODE_DPAD_LEFT
             keyboard.edit("keyUp", keyCode=21)
             keyboard.edit("commit", text="汉")
@@ -299,6 +303,7 @@ with connection() as keyboard:
             keyboard.edit("mark", text="ni", **old_caret)
             keyboard.edit("commit", text="你", afterMark=keyboard.sequence)
             expect("secre你t", "empty")
+            busy_editor()
             keyboard.edit("keyDown", keyCode=29, metaState=0x1000)  # Ctrl+A
             keyboard.edit("keyUp", keyCode=29, metaState=0x1000)
             keyboard.edit("commit", text="x", **old_caret)

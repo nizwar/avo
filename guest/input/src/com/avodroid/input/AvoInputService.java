@@ -31,8 +31,7 @@ public final class AvoInputService extends InputMethodService {
     private boolean editPending;
     private final SparseLongArray keyDownTimes = new SparseLongArray();
     private int start, end, markStart, markEnd;
-    private int reportedCaret = -1;
-    private boolean keyAwaitingSelection;
+    private boolean editorHasCaret;
     private int beforeMarkStart = -1, beforeMarkEnd = -1;
     private long ack, revision, markSequence;
     private int generation;
@@ -53,8 +52,7 @@ public final class AvoInputService extends InputMethodService {
         active = this;
         start = info.initialSelStart;
         end = info.initialSelEnd;
-        reportedCaret = start == end ? start : -1;
-        keyAwaitingSelection = false;
+        editorHasCaret = start >= 0 && start == end;
         composing = false;
         selectionReported = start >= 0 && end >= 0;
         markSequence = 0;
@@ -188,13 +186,10 @@ public final class AvoInputService extends InputMethodService {
     /** Follow the real insertion point after navigation, without overwriting a newly selected word. */
     private void insertAtCaret(InputConnection connection, JSONObject edit) {
         if (privateEditor(getCurrentInputEditorInfo())) {
-            // Private editors can coalesce selection reports. Use their live caret unless a
-            // key could have selected text without a report. An empty range cannot replace it.
+            // Private editors may coalesce selection reports. Let Android place the text at
+            // its live caret without requesting the contents of the field.
             readForEdit(() -> connection.getCursorCapsMode(0), ignored -> {
-                if (reportedCaret >= 0 && start >= 0 && start == end) {
-                    int at = keyAwaitingSelection ? reportedCaret : -1;
-                    applyBatch(connection, edit, at, at);
-                }
+                if (editorHasCaret && start >= 0 && start == end) applyBatch(connection, edit, -1, -1);
             });
             return;
         }
@@ -239,20 +234,25 @@ public final class AvoInputService extends InputMethodService {
             return;
         }
         int repeat = edit.optInt("repeatCount", 0);
+        int meta = edit.optInt("metaState");
         long now = SystemClock.uptimeMillis();
         long pressed = down && repeat == 0 ? now : keyDownTimes.get(code, now);
         if (down) {
             keyDownTimes.put(code, pressed);
-            keyAwaitingSelection = true;
+            // A shortcut or extended selection can invalidate the caret before a private
+            // editor reports its result. AppKit can still send ordinary, unpositioned text.
+            if (privateEditor(getCurrentInputEditorInfo()) && !KeyEvent.metaStateHasNoModifiers(meta)) {
+                editorHasCaret = false;
+                start = end = -1;
+            }
         } else keyDownTimes.delete(code);
         selectionReported = false;
         connection.sendKeyEvent(new KeyEvent(pressed, now, down ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP,
-                code, repeat, edit.optInt("metaState"), KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
+                code, repeat, meta, KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
                 KeyEvent.FLAG_SOFT_KEYBOARD | KeyEvent.FLAG_KEEP_TOUCH_MODE));
-        // sendKeyEvent only queues the key. Wait for the editor to handle a cursor request
-        // on the same connection before acknowledging it, even when its UI thread is busy.
-        readForEdit(() -> connection.requestCursorUpdates(InputConnection.CURSOR_UPDATE_IMMEDIATE,
-                InputConnection.CURSOR_UPDATE_FILTER_INSERTION_MARKER), ignored -> {});
+        // sendKeyEvent only queues the key. Order the receipt after a synchronous editor
+        // query. Zero capitalization flags return no text and work on secondary displays.
+        readForEdit(() -> connection.getCursorCapsMode(0), ignored -> {});
     }
 
     private void apply(InputConnection c, JSONObject edit, int from, int to) {
@@ -294,8 +294,7 @@ public final class AvoInputService extends InputMethodService {
             composing = false;
             markSequence = 0;
             markStart = markEnd = -1;
-        } else {
-            if (!c.setComposingText(text, 1)) return;
+        } else if (c.setComposingText(text, 1)) {
             // A custom editor may accept composing text without reporting its selection.
             if (!composing) { beforeMarkStart = start; beforeMarkEnd = end; }
             composing = !text.isEmpty();
@@ -304,7 +303,6 @@ public final class AvoInputService extends InputMethodService {
             else if (anchor >= 0) { markStart = anchor; markEnd = anchor + text.length(); }
             start = end = anchor < 0 ? -1 : anchor + text.length();
         }
-        keyAwaitingSelection = false;
     }
 
     private void confirmMark(InputConnection connection, JSONObject edit) {
@@ -347,8 +345,7 @@ public final class AvoInputService extends InputMethodService {
         if (composing && markSequence != 0 && candidatesStart < 0 && beforeMarkStart >= 0
                 && newStart == beforeMarkStart && newEnd == beforeMarkEnd) return;
         beforeMarkStart = beforeMarkEnd = -1;
-        reportedCaret = newStart == newEnd ? newStart : -1;
-        keyAwaitingSelection = false;
+        editorHasCaret = newStart >= 0 && newStart == newEnd;
         selectionReported = true;
         boolean hasMark = candidatesStart >= 0;
         if (!hasMark && !(editPending && markSequence == ack)) markSequence = 0;
