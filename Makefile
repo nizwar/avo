@@ -10,7 +10,7 @@ help:
 	@echo "make build    build Avo.app (Debug) into $(DERIVED)"
 	@echo "make strings  update the String Catalogs from the last build"
 	@echo "make agent    build the Bridge Agent APK (Android SDK + NDK)"
-	@echo "make helpers  rebuild the guest helpers embedded in the daemon (clipboard, links, macstate, fingerprint, gpuprofile, gfxsync, widgets)"
+	@echo "make helpers  rebuild the Android helpers embedded in the daemon"
 	@echo "make gfxstream  build the GPU renderer Avo.app ships (gfxstream, Vulkan loader, MoltenVK) into build/gfxstream"
 	@echo "make proto    regenerate protocol bindings"
 	@echo "make icons    regenerate brand assets"
