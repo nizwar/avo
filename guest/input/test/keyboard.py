@@ -38,7 +38,6 @@ def editor(web=False, clip="text", password=False, unknown_selection=False, no_l
     wait_file("ready")
     if web:
         wait_file("page")
-        shell(f"input -d {options.display} tap 110 160")
 
 
 def expect(text, clip, pastes=0):
