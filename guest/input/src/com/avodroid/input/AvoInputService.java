@@ -247,12 +247,24 @@ public final class AvoInputService extends InputMethodService {
             }
         } else keyDownTimes.delete(code);
         selectionReported = false;
-        connection.sendKeyEvent(new KeyEvent(pressed, now, down ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP,
-                code, repeat, meta, KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
-                KeyEvent.FLAG_SOFT_KEYBOARD | KeyEvent.FLAG_KEEP_TOUCH_MODE));
+        // Native EditText tracks selection extension from Shift key events in its editable
+        // buffer. Keep the modifier local to this press, including repeats and focus changes.
+        boolean shifted = down && (meta & KeyEvent.META_SHIFT_ON) != 0 && !KeyEvent.isModifierKey(code);
+        int shiftKey = (meta & KeyEvent.META_SHIFT_RIGHT_ON) != 0 ? KeyEvent.KEYCODE_SHIFT_RIGHT : KeyEvent.KEYCODE_SHIFT_LEFT;
+        if (shifted) sendEditorKey(connection, now, now, true, shiftKey, 0, meta);
+        sendEditorKey(connection, pressed, now, down, code, repeat, meta);
+        if (shifted) sendEditorKey(connection, now, now, false, shiftKey, 0,
+                meta & ~(KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON | KeyEvent.META_SHIFT_RIGHT_ON));
         // sendKeyEvent only queues the key. Order the receipt after a synchronous editor
         // query. Zero capitalization flags return no text and work on secondary displays.
         readForEdit(() -> connection.getCursorCapsMode(0), ignored -> {});
+    }
+
+    private static void sendEditorKey(InputConnection connection, long pressed, long now, boolean down,
+                                      int code, int repeat, int meta) {
+        connection.sendKeyEvent(new KeyEvent(pressed, now, down ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP,
+                code, repeat, meta, KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
+                KeyEvent.FLAG_SOFT_KEYBOARD | KeyEvent.FLAG_KEEP_TOUCH_MODE));
     }
 
     private void apply(InputConnection c, JSONObject edit, int from, int to) {
