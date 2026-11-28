@@ -157,6 +157,21 @@ with connection() as keyboard:
         keyboard.edit("commit", text="你", afterMark=keyboard.sequence)
         expect("A中B", "SEED")
 
+        # A full field rejects the mark. Its next selection report can be the first to say so.
+        editor(max_length=3)
+        keyboard.attach()
+        keyboard.context(keyboard.edit("commit", text="ABC"))
+        state = keyboard.context(keyboard.edit("mark", text="ni"))
+        mark = keyboard.sequence
+        shell(f"input -d {options.display} keycombination KEYCODE_CTRL_LEFT KEYCODE_A")
+        while {state["start"], state["end"]} != {0, 3}:
+            state = keyboard.context(keyboard.read())
+        keyboard.edit("commit", text="你", afterMark=mark)
+        expect("ABC", "SEED")
+        assert state["markStart"] == state["markEnd"] == -1 and "markSequence" not in state
+        keyboard.edit("commit", text="新")
+        expect("新", "SEED")
+
         editor(max_length=3)
         keyboard.attach()
         keyboard.edit("commit", text="AB")
@@ -188,7 +203,7 @@ with connection() as keyboard:
         keyboard.edit("commit", text="A")
         keyboard.edit("mark", text="かな")
         expect("Aかな", "SEED")
-        keyboard.edit("cancel")
+        keyboard.edit("cancel", afterMark=keyboard.sequence)
         expect("A", "SEED")
         keyboard.edit("mark", text="に")
         keyboard.edit("finish")
@@ -228,7 +243,7 @@ with connection() as keyboard:
             for typed, final in samples:
                 keyboard.edit("mark", text=typed)
                 expect(value + typed, private_clip)
-                keyboard.edit("commit", text=final)
+                keyboard.edit("commit", text=final, afterMark=keyboard.sequence)
                 value += final
             expect(value, private_clip)
             keyboard.edit("mark", text="かな", caretStart=1, caretEnd=1)
@@ -251,6 +266,15 @@ with connection() as keyboard:
             keyboard.edit("keyUp", keyCode=21)
             keyboard.edit("commit", text="汉")
             expect("甲SEE汉D", "SEED", pastes=1)
+
+            # Start each new mark as soon as the preceding commit is acknowledged.
+            value = "甲SEE汉"
+            for typed, final in samples:
+                keyboard.edit("mark", text=typed[0])
+                keyboard.edit("mark", text=typed, afterMark=keyboard.sequence)
+                keyboard.edit("commit", text=final, afterMark=keyboard.sequence)
+                value += final
+            expect(value + "D", "SEED", pastes=1)
         editor(clip="empty", password=True)
         private = keyboard.attach()
         assert private["privateEditor"]

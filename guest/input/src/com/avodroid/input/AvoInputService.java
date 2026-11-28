@@ -31,6 +31,7 @@ public final class AvoInputService extends InputMethodService {
     private boolean editPending;
     private final SparseLongArray keyDownTimes = new SparseLongArray();
     private int start, end, markStart, markEnd;
+    private int beforeMarkStart = -1, beforeMarkEnd = -1;
     private long ack, revision, markSequence;
     private int generation;
 
@@ -54,6 +55,7 @@ public final class AvoInputService extends InputMethodService {
         selectionReported = start >= 0 && end >= 0;
         markSequence = 0;
         markStart = markEnd = -1;
+        beforeMarkStart = beforeMarkEnd = -1;
         if (sameEditor) {
             // Android restarted the connection to this field. Its contents may have changed;
             // the authenticated target and the order of incoming keystrokes have not.
@@ -201,6 +203,7 @@ public final class AvoInputService extends InputMethodService {
         } finally {
             connection.endBatchEdit();
         }
+        if (markSequence == ack && composing) confirmMark(connection, edit);
     }
 
     /** Keep subsequent edits behind an editor read without blocking the input-method thread. */
@@ -280,28 +283,31 @@ public final class AvoInputService extends InputMethodService {
             markStart = markEnd = -1;
         } else if (c.setComposingText(text, 1)) {
             // A custom editor may accept composing text without reporting its selection.
+            if (!composing) { beforeMarkStart = start; beforeMarkEnd = end; }
             composing = !text.isEmpty();
             markSequence = composing ? ack : 0;
             if (text.isEmpty()) { c.finishComposingText(); markStart = markEnd = -1; }
             else if (anchor >= 0) { markStart = anchor; markEnd = anchor + text.length(); }
-            int a = edit.optInt("caretStart", text.length()), b = edit.optInt("caretEnd", a);
             start = end = anchor < 0 ? -1 : anchor + text.length();
-            if (composing && a >= 0 && a <= b && b <= text.length() && (a != text.length() || b != a)) {
-                selectInMark(c, text, anchor, a, b);
-            }
         }
     }
 
-    private void selectInMark(InputConnection connection, String text, int anchor, int a, int b) {
-        // A filter can shorten or remove the composing text. Never extend its selection into
-        // the neighbouring word just because the Mac supplied a longer string.
-        boolean readText = anchor >= 0 && text.length() <= MAX_CONTEXT_LENGTH && !privateEditor(getCurrentInputEditorInfo());
+    private void confirmMark(InputConnection connection, JSONObject edit) {
+        String text = edit.optString("text");
+        int anchor = markStart;
+        int a = edit.optInt("caretStart", text.length()), b = edit.optInt("caretEnd", a);
+        boolean select = a >= 0 && a <= b && b <= text.length() && (a != text.length() || b != a);
+        boolean readText = select && anchor >= 0 && text.length() <= MAX_CONTEXT_LENGTH && !privateEditor(getCurrentInputEditorInfo());
+        // Read after endBatchEdit. Reports for the previous edit can arrive while this mark
+        // is in flight. Settle its ownership before acknowledging it to the Mac.
         readForEdit(() -> {
             if (readText) return connection.getSurroundingText(text.length(), 0, 0);
-            connection.requestCursorUpdates(InputConnection.CURSOR_UPDATE_IMMEDIATE,
-                    InputConnection.CURSOR_UPDATE_FILTER_INSERTION_MARKER);
+            connection.getCursorCapsMode(0); // An ordered editor query that returns no text.
             return (SurroundingText) null;
         }, live -> {
+            if (!composing) { markSequence = 0; return; }
+            if (!select) return;
+            // A filter can shorten the mark. Clamp its selection to the editor's span.
             int from, length;
             if (selectionReported) {
                 if (markStart < 0 || markEnd < markStart) return;
@@ -321,11 +327,18 @@ public final class AvoInputService extends InputMethodService {
 
     @Override public void onUpdateSelection(int oldStart, int oldEnd, int newStart, int newEnd, int candidatesStart, int candidatesEnd) {
         super.onUpdateSelection(oldStart, oldEnd, newStart, newEnd, candidatesStart, candidatesEnd);
-        if (selectionReported && markStart >= 0 && candidatesStart < 0) markSequence = 0;
+        // Android can report the preceding edit's selection after the new mark was sent.
+        // Its first composing range or a different selection identifies the new state.
+        if (composing && markSequence != 0 && candidatesStart < 0 && beforeMarkStart >= 0
+                && newStart == beforeMarkStart && newEnd == beforeMarkEnd) return;
+        beforeMarkStart = beforeMarkEnd = -1;
         selectionReported = true;
-        if (start == newStart && end == newEnd && markStart == candidatesStart && markEnd == candidatesEnd) return;
+        boolean hasMark = candidatesStart >= 0;
+        if (!hasMark && !(editPending && markSequence == ack)) markSequence = 0;
+        if (start == newStart && end == newEnd && markStart == candidatesStart && markEnd == candidatesEnd
+                && composing == hasMark) return;
         start = newStart; end = newEnd; markStart = candidatesStart; markEnd = candidatesEnd;
-        composing = candidatesStart >= 0;
+        composing = hasMark;
         if (attached) publish();
     }
 
