@@ -88,6 +88,13 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override var isOpaque: Bool { !renderer.keysOutBlack }
 
+    override func resignFirstResponder() -> Bool {
+        guard super.resignFirstResponder() else { return false }
+        // The key mapping editor can take the keyboard while this window stays key.
+        releaseKeyboard()
+        return true
+    }
+
     func setDisplaySize(_ size: CGSize) {
         displaySize = size
         let events = pointer.resize(width: size.width, height: size.height)
@@ -147,6 +154,12 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     /// nothing stays pressed in Android. The key mapping lets go of its own
     /// (KeymapController.focusLost).
     func releaseAll() {
+        releaseKeyboard()
+        sendTouches(pointer.cancel())
+        wheel.interrupt()
+    }
+
+    private func releaseKeyboard() {
         macKeysDown.removeAll()
         for (_, key) in keysDown.sorted(by: { $0.key < $1.key }) {
             sendKey(key, down: false, meta: 0)
@@ -156,8 +169,6 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
             resetMacComposition()
         }
         keysDown.removeAll()
-        sendTouches(pointer.cancel())
-        wheel.interrupt()
     }
 
     // MARK: Mouse

@@ -134,6 +134,39 @@ func checkHeldKeys() {
 checkHeldKeys()
 
 @MainActor
+func checkResponderChange() {
+    let localEditor = NSTextView()
+    view.addSubview(localEditor)
+    defer { localEditor.removeFromSuperview() }
+    var raw: [KeyEvent] = []
+    var edits: [AvoInputEdit] = []
+    view.send = { if case let .key(key) = $0 { raw.append(key) } }
+    view.sendEdit = { edits.append($0) }
+
+    view.avoInputEditorChanged(nil)
+    sendKey(.keyDown, 123, "\u{f702}")
+    precondition(window.makeFirstResponder(localEditor))
+    precondition(raw.map(\.action) == [.down, .up] && raw.allSatisfy { $0.keyCode == 21 })
+    precondition(window.makeFirstResponder(view))
+    sendKey(.keyDown, 123, "\u{f702}", repeatKey: true)
+    sendKey(.keyUp, 123, "\u{f702}")
+    precondition(raw.count == 2)
+
+    view.avoInputEditorChanged(AvoInputEditorState(session: "responder", ack: 0, start: 0, end: 0,
+                                                   markStart: -1, markEnd: -1))
+    let implicit = NSRange(location: NSNotFound, length: 0)
+    view.setMarkedText("かな", selectedRange: NSRange(location: 2, length: 0), replacementRange: implicit)
+    precondition(window.makeFirstResponder(view) && view.hasMarkedText())
+    precondition(window.makeFirstResponder(localEditor))
+    precondition(!view.hasMarkedText() && edits.map(\.action) == [.mark, .cancel] && edits.last?.afterMark == 1)
+    view.releaseAll()
+    precondition(window.makeFirstResponder(view))
+    view.insertText("新", replacementRange: implicit)
+    precondition(edits.map(\.action) == [.mark, .cancel, .commit] && edits.last?.afterMark == nil)
+}
+checkResponderChange()
+
+@MainActor
 func checkGameModeDuringKeyPress() {
     let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString + ".json")
     let store = KeymapStore(profileURL: url, bundledDirectory: nil, usable: { nil },
