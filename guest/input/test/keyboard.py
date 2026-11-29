@@ -242,6 +242,17 @@ with connection() as keyboard:
         expect("L" * 512 + "完" + "R" * 512, "SEED")
         previous = None
         for web in (False, True):
+            editor(web)
+            keyboard.attach()
+            # The 512-unit context cuts the first character at End and the last one at Home.
+            keyboard.context(keyboard.edit("commit", text="𠀀" + "a" * 509 + "🙂"))
+            keyboard.edit("commit", text="中", **{"from": 510, "to": 511})
+            expect("𠀀" + "a" * 508 + "中🙂", "SEED")
+            keyboard.edit("keyDown", keyCode=122)  # KEYCODE_MOVE_HOME
+            keyboard.context(keyboard.edit("keyUp", keyCode=122))
+            keyboard.edit("commit", text="好", **{"from": 2, "to": 3})
+            expect("𠀀好" + "a" * 507 + "中🙂", "SEED")
+
             editor(web, "uri")
             keyboard.attach()
             if previous:

@@ -398,10 +398,16 @@ public final class AvoInputService extends InputMethodService {
                 // Some editors provide their first absolute selection with the surrounding text.
                 start = context.getOffset() + context.getSelectionStart();
                 end = context.getOffset() + context.getSelectionEnd();
+                // Android counts UTF-16 units. A cut surrogate would become a different
+                // character on the UTF-8 wire and make a later replacement fail validation.
+                String text = context.getText().toString();
+                int first = 0, limit = text.length();
+                if (first < limit && Character.isLowSurrogate(text.charAt(first))) first++;
+                if (first < limit && Character.isHighSurrogate(text.charAt(limit - 1))) limit--;
                 JSONObject snapshot = state(false);
                 try {
-                    snapshot.put("text", context.getText().toString());
-                    snapshot.put("offset", context.getOffset());
+                    snapshot.put("text", text.substring(first, limit));
+                    snapshot.put("offset", context.getOffset() + first);
                 } catch (JSONException impossible) { throw new AssertionError(impossible); }
                 AvoInputProvider.publish(snapshot);
             });
