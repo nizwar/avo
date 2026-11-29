@@ -93,9 +93,12 @@ public struct AvoInputTextBuffer {
 
     public func substring(_ range: NSRange) -> (String, NSRange)? {
         guard let state, let text = state.text as NSString?, let offset = state.offset,
-              range.location >= 0, range.length >= 0, range.location <= Int(Int32.max),
-              range.length <= Int(Int32.max) - range.location else { return nil }
-        let shared = NSIntersectionRange(range, NSRange(location: offset, length: text.length))
+              offset >= 0, offset <= Int(Int32.max), range.location >= 0, range.length > 0 else { return nil }
+        let cached = NSRange(location: offset, length: text.length)
+        // AppKit can request the whole document. Clip the length before adding it to the location.
+        let remaining = NSMaxRange(cached) - range.location
+        guard remaining > 0 else { return nil }
+        let shared = NSIntersectionRange(NSRange(location: range.location, length: min(range.length, remaining)), cached)
         guard shared.length > 0 else { return nil }
         return (text.substring(with: NSRange(location: shared.location - offset, length: shared.length)), shared)
     }

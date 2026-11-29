@@ -44,6 +44,24 @@ struct AvoInputTextBufferTests {
         #expect(buffer.state?.text == "אבג")
     }
 
+    @Test func openEndedReadsReturnTheAvailableUTF16Range() throws {
+        var buffer = AvoInputTextBuffer()
+        let text = "A👩🏽‍💻𠀀B"
+        var field = snapshot(text)
+        field.offset = 50
+        field.start += 50
+        field.end += 50
+        buffer.update(field)
+
+        let (whole, span) = try #require(buffer.substring(NSRange(location: 0, length: NSNotFound)))
+        #expect(whole == text && span == NSRange(location: 50, length: text.utf16.count))
+        let (tail, tailSpan) = try #require(buffer.substring(NSRange(location: 51, length: Int.max)))
+        #expect(tail == "👩🏽‍💻𠀀B" && tailSpan == NSRange(location: 51, length: tail.utf16.count))
+        #expect(buffer.substring(NSRange(location: 0, length: 50)) == nil)
+        #expect(buffer.substring(NSRange(location: NSMaxRange(span), length: Int.max)) == nil)
+        #expect(buffer.substring(NSRange(location: NSNotFound, length: 1)) == nil)
+    }
+
     @Test func editingKeysShareTheTextSequenceWithoutPredictingTheSelection() {
         var buffer = AvoInputTextBuffer()
         buffer.update(snapshot("AB"))
