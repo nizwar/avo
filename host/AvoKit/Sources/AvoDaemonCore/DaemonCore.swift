@@ -1936,6 +1936,12 @@ public actor DaemonCore {
         await engine.editText(edit, display: id)
     }
 
+    public func sendKeyShortcut(_ keyCode: UInt32, metaState: UInt32, display id: UInt32, client: ClientID) async {
+        guard ownedDisplay(id, by: client) != nil, let engine = deps.engine as? any AvoInputEngine else { return }
+        if clipboardShared, Self.isPaste(keyCode: keyCode, metaState: metaState) { await refreshClipboardForPaste() }
+        await engine.sendKeyShortcut(keyCode, metaState: metaState, display: id)
+    }
+
     public func sendInput(_ record: Data, client: ClientID) async {
         let owned = Set(displays.values.filter { $0.owner == client }.map(\.id))
         guard !owned.isEmpty else { return }

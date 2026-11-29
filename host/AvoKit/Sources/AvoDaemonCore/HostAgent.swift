@@ -3010,10 +3010,7 @@ actor HostAgent: DisplayResizing {
         if let androidID = unfocusedTarget(event.displayID) {
             // `input` sends the press and release itself, modifiers first.
             guard event.action == .down else { return }
-            let modifiers = AndroidKeys.modifiers(in: event.metaState).map(\.android)
-            let command = modifiers.isEmpty ? "keyevent \(event.keyCode)"
-                : "keycombination " + (modifiers + [event.keyCode]).map(String.init).joined(separator: " ")
-            _ = try? await shell("input -d \(androidID) " + command)
+            await tapAndroidKey(event.keyCode, metaState: event.metaState, androidID: androidID)
             return
         }
         guard let code = AndroidKeys.linux[event.keyCode] else { return }
@@ -3022,6 +3019,19 @@ actor HostAgent: DisplayResizing {
         if event.action == .down { await holdModifiers(event.metaState) }
         try? await engine.send("key \(code) \(event.action == .down ? 1 : 0)")
         if event.action == .up { await holdModifiers(0) }
+    }
+
+    func sendKeyShortcut(_ keyCode: UInt32, metaState: UInt32, display: UInt32) async {
+        guard let androidID = displays[display]?.androidID else { return }
+        await tapAndroidKey(keyCode, metaState: metaState, androidID: androidID)
+        if keyCode == AndroidKeys.back { checkTasksSoon() }
+    }
+
+    private func tapAndroidKey(_ keyCode: UInt32, metaState: UInt32, androidID: Int) async {
+        let modifiers = AndroidKeys.modifiers(in: metaState).map(\.android)
+        let command = modifiers.isEmpty ? "keyevent \(keyCode)"
+            : "keycombination " + (modifiers + [keyCode]).map(String.init).joined(separator: " ")
+        _ = try? await shell("input -d \(androidID) " + command)
     }
 
     /// Text a US keyboard types (`AndroidKeys.strokes`), as key presses.

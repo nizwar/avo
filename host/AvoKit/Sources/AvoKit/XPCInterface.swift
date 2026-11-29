@@ -223,6 +223,7 @@ import IOSurface
     /// One Input channel record (docs/protocol.md). Fire and forget.
     func sendInput(_ record: Data)
     func editText(_ displayID: UInt32, edit: Data)
+    func sendKeyShortcut(_ displayID: UInt32, keyCode: UInt32, metaState: UInt32)
     /// Copies files (opened by the caller) into /sdcard/Download and shares
     /// them with the app on `displayID`. `names` are the files' names.
     func shareFiles(_ displayID: UInt32, files: [FileHandle], names: [String], reply: @escaping @Sendable (NSError?) -> Void)

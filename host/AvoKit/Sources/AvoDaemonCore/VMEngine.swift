@@ -93,6 +93,7 @@ public protocol PausableEngine: VMEngine {
 public protocol AvoInputEngine: VMEngine {
     var avoInputEditorUpdates: AsyncStream<(UInt32, AvoInputEditorState?)> { get }
     func editText(_ edit: AvoInputEdit, display: UInt32) async
+    func sendKeyShortcut(_ keyCode: UInt32, metaState: UInt32, display: UInt32) async
 }
 
 /// An engine whose Android's clock stands still while the Mac sleeps (its

@@ -150,7 +150,10 @@ final class ClientConnection: NSObject, AvoDaemonXPC, @unchecked Sendable {
     /// sent them. A Task per record could overtake another: a paste waits
     /// for the Mac clipboard, and its key release must not reach Android
     /// first (the key would stay down and repeat).
-    private enum Input: Sendable { case record(Data), edit(UInt32, Data) }
+    private enum Input: Sendable {
+        case record(Data), edit(UInt32, Data)
+        case shortcut(display: UInt32, keyCode: UInt32, metaState: UInt32)
+    }
     private let input = AsyncStream<Input>.makeStream()
     /// A connection says hello once: its code requirement is set then (`authorize`).
     private let helloLock = NSLock()
@@ -177,6 +180,8 @@ final class ClientConnection: NSObject, AvoDaemonXPC, @unchecked Sendable {
                     if let edit = try? AvoXPC.decode(AvoInputEdit.self, from: data) {
                         await core.editText(edit, display: display, client: id)
                     }
+                case let .shortcut(display, key, meta):
+                    await core.sendKeyShortcut(key, metaState: meta, display: display, client: id)
                 }
             }
         }
@@ -590,6 +595,11 @@ final class ClientConnection: NSObject, AvoDaemonXPC, @unchecked Sendable {
     func editText(_ displayID: UInt32, edit: Data) {
         guard isAdmitted, edit.count < AvoInputEdit.maximumMessageBytes else { return }
         input.continuation.yield(.edit(displayID, edit))
+    }
+
+    func sendKeyShortcut(_ displayID: UInt32, keyCode: UInt32, metaState: UInt32) {
+        guard isAdmitted else { return }
+        input.continuation.yield(.shortcut(display: displayID, keyCode: keyCode, metaState: metaState))
     }
 
     func shareFiles(_ displayID: UInt32, files: [FileHandle], names: [String], reply: @escaping @Sendable (NSError?) -> Void) {

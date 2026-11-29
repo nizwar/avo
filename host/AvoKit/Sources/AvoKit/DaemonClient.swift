@@ -517,6 +517,10 @@ public final class DaemonClient: @unchecked Sendable {
         proxy()?.editText(displayID, edit: AvoXPC.encode(edit))
     }
 
+    public func sendKeyShortcut(_ displayID: UInt32, keyCode: UInt32, metaState: UInt32) {
+        proxy()?.sendKeyShortcut(displayID, keyCode: keyCode, metaState: metaState)
+    }
+
     // MARK: Plumbing
 
     private func proxy() -> AvoDaemonXPC? {

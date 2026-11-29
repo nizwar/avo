@@ -712,6 +712,7 @@ final class AndroidWindowController: NSWindowController, NSWindowDelegate, NSMen
                 }
                 displayView.keymap = keymap
                 displayView.sendEdit = { [weak self] edit in self?.client?.editText(id, edit) }
+                displayView.sendKeyShortcut = { [weak self] key, meta in self?.client?.sendKeyShortcut(id, keyCode: key, metaState: meta) }
                 displayView.send = { [weak self] record in self?.sendInput(record) }
                 for button in titlebarActions { button.isEnabled = true }
                 if !filesToShare.isEmpty {

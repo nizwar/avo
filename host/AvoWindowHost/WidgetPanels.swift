@@ -15,6 +15,7 @@ public struct WidgetPanelsBackend: Sendable {
     /// Input channel records for the panels' displays.
     public var sendInput: @Sendable (Data) async -> Void
     public var editText: @Sendable (UInt32, AvoInputEdit) async -> Void
+    public var sendKeyShortcut: @Sendable (UInt32, UInt32, UInt32) async -> Void
     public var removeWidget: @Sendable (String) async throws -> Void
 
     public init(openDisplay: @escaping @Sendable (OpenDisplayRequest) async throws -> UInt32,
@@ -22,12 +23,14 @@ public struct WidgetPanelsBackend: Sendable {
                 closeDisplay: @escaping @Sendable (UInt32) async -> Void,
                 sendInput: @escaping @Sendable (Data) async -> Void,
                 editText: @escaping @Sendable (UInt32, AvoInputEdit) async -> Void,
+                sendKeyShortcut: @escaping @Sendable (UInt32, UInt32, UInt32) async -> Void,
                 removeWidget: @escaping @Sendable (String) async throws -> Void) {
         self.openDisplay = openDisplay
         self.resizeDisplay = resizeDisplay
         self.closeDisplay = closeDisplay
         self.sendInput = sendInput
         self.editText = editText
+        self.sendKeyShortcut = sendKeyShortcut
         self.removeWidget = removeWidget
     }
 }
@@ -333,6 +336,10 @@ final class WidgetPanel: NSObject, NSWindowDelegate {
         displayView.sendEdit = { [weak self, backend] edit in
             guard let id = self?.displayID else { return }
             self?.enqueueInput { await backend.editText(id, edit) }
+        }
+        displayView.sendKeyShortcut = { [weak self, backend] key, meta in
+            guard let id = self?.displayID else { return }
+            self?.enqueueInput { await backend.sendKeyShortcut(id, key, meta) }
         }
         displayView.send = { [weak self, backend] record in
             guard let bytes = try? InputWire.encode(record) else { return }

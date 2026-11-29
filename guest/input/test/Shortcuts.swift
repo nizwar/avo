@@ -50,6 +50,61 @@ check("x", macKey: 7, androidKey: 52, action: #selector(DisplayView.cut(_:)),
       selection: NSRange(location: 2, length: 0), beforeKey: nil)
 
 @MainActor
+func checkCommandLayouts() {
+    var edits: [AvoInputEdit] = []
+    var raw: [KeyEvent] = []
+    var shortcuts: [(UInt32, UInt32)] = []
+    view.sendEdit = { edits.append($0) }
+    view.send = { if case let .key(event) = $0 { raw.append(event) } }
+    view.sendKeyShortcut = { shortcuts.append(($0, $1)) }
+    defer { view.sendKeyShortcut = nil }
+    for physical in [false, true] {
+        view.avoInputEditorChanged(physical ? nil : AvoInputEditorState(session: "layouts", ack: 0, start: 0, end: 0,
+                                                                        markStart: -1, markEnd: -1))
+        func check(_ position: UInt16, _ text: String, basic: String, flags: NSEvent.ModifierFlags = .command,
+                   expected: UInt32?) {
+            let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0,
+                                         windowNumber: window.windowNumber, context: nil, characters: text,
+                                         charactersIgnoringModifiers: basic, isARepeat: false, keyCode: position)!
+            edits.removeAll()
+            raw.removeAll()
+            shortcuts.removeAll()
+            let claimed = view.performKeyEquivalent(with: event)
+            precondition(raw.isEmpty && claimed == (expected != nil))
+            guard let expected else { precondition(edits.isEmpty && shortcuts.isEmpty); return }
+            let meta = flags.contains(.shift) ? MacShortcuts.ctrl | MacShortcuts.shift : MacShortcuts.ctrl
+            if physical || expected == KeyboardMapping.androidKeyCode(for: .slash) {
+                precondition(edits.isEmpty && shortcuts.count == 1 && shortcuts[0] == (expected, meta))
+            } else {
+                precondition(shortcuts.isEmpty && edits.map(\.action) == [.keyDown, .keyUp])
+                precondition(edits.allSatisfy { $0.keyCode == expected && $0.metaState == meta })
+            }
+        }
+        check(0x10, "z", basic: "z", expected: 54)                          // German ⌘Z, US Y position
+        check(0x10, "z", basic: "Z", flags: [.command, .shift], expected: 54)
+        check(0x0c, "a", basic: "a", expected: 29)                          // French ⌘A, US Q position
+        check(0x00, "q", basic: "q", expected: nil)                         // French Quit belongs to the menu
+        check(0x2f, "v", basic: "v", expected: 50)                          // Dvorak ⌘V, US period position
+        check(0x21, "/", basic: "/", expected: 76)                          // Dvorak ⌘/, US bracket position
+        check(0x09, "v", basic: "k", expected: 50)                          // Dvorak–QWERTY ⌘
+        check(0x09, "v", basic: "м", expected: 50)                          // Russian
+
+        edits.removeAll()
+        shortcuts.removeAll()
+        sendKey(.keyDown, 0x2f, "v")
+        sendKey(.keyUp, 0x2f, "v")
+        precondition(shortcuts.isEmpty)
+        if physical {
+            precondition(edits.isEmpty && raw.map(\.action) == [.down, .up])
+            precondition(raw.allSatisfy { $0.keyCode == 56 && $0.scanCode == 52 })
+        } else {
+            precondition(raw.isEmpty && edits.map(\.action) == [.commit] && edits[0].text == "v")
+        }
+    }
+}
+checkCommandLayouts()
+
+@MainActor
 func sendKey(_ type: NSEvent.EventType, _ code: UInt16, _ characters: String,
              repeatKey: Bool = false, flags: NSEvent.ModifierFlags = []) {
     let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags,

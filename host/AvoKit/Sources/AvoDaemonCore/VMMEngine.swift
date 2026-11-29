@@ -882,6 +882,11 @@ extension VMMEngine: AvoInputEngine {
         let agent = lock.withLock { self.agent }
         await agent?.editText(edit, display: display)
     }
+
+    public func sendKeyShortcut(_ keyCode: UInt32, metaState: UInt32, display: UInt32) async {
+        let agent = lock.withLock { self.agent }
+        await agent?.sendKeyShortcut(keyCode, metaState: metaState, display: display)
+    }
 }
 
 extension VMMEngine: ResponsivenessEngine {}

@@ -57,6 +57,13 @@ struct AvoInputRoutingTests {
         await harness.core.editText(paste, display: display, client: shim)
         #expect(clipboardAtEdit.withLock { $0 } == ["", sharing ? "fresh copy" : ""])
         #expect(clipboard.pending.withLock { $0 } == (sharing ? nil : "fresh copy"))
+        clipboard.pending.withLock { $0 = "shortcut paste" }
+        let (other, _) = await harness.connect(.shim(package: "dev.other"))
+        await harness.core.sendKeyShortcut(50, metaState: 0x3000, display: display, client: other)
+        #expect(clipboard.pending.withLock { $0 } == "shortcut paste" && clipboardAtEdit.withLock { $0.count } == 2)
+        await harness.core.sendKeyShortcut(50, metaState: 0x3000, display: display, client: shim)
+        #expect(clipboardAtEdit.withLock { $0.last } == (sharing ? "shortcut paste" : ""))
+        #expect(clipboard.pending.withLock { $0 } == (sharing ? nil : "shortcut paste"))
     }
 }
 
@@ -88,6 +95,12 @@ private final class ClipboardInputEngine: AvoInputEngine {
     func snapshot(to url: URL) async throws { try await base.snapshot(to: url) }
     func connect(port: UInt32) async throws -> any ByteStream { try await base.connect(port: port) }
     func editText(_ edit: AvoInputEdit, display: UInt32) async {
+        await recordClipboard()
+    }
+    func sendKeyShortcut(_ keyCode: UInt32, metaState: UInt32, display: UInt32) async {
+        await recordClipboard()
+    }
+    private func recordClipboard() async {
         let copies = await base.agent.requests { if case .setClipboard(let clip) = $0 { clip.text } else { nil } }
         onEdit(copies.last ?? "")
     }

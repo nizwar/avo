@@ -235,6 +235,7 @@ final class DaemonAppDelegate: NSObject, NSApplicationDelegate {
                 closeDisplay: { await core.closeDisplay($0, client: id) },
                 sendInput: { await core.sendInput($0, client: id) },
                 editText: { await core.editText($1, display: $0, client: id) },
+                sendKeyShortcut: { await core.sendKeyShortcut($1, metaState: $2, display: $0, client: id) },
                 removeWidget: { try await core.removeWidget($0, client: id) }))
         }
         let menuBar = MenuBarController(core: core, avoApp: avoApp)

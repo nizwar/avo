@@ -20,6 +20,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     private(set) var displaySize = CGSize(width: 1080, height: 2340)
     var send: ((InputRecord) -> Void)?
     var sendEdit: ((AvoInputEdit) -> Void)?
+    var sendKeyShortcut: ((UInt32, UInt32) -> Void)?
     private var editor = AvoInputTextBuffer()
     private var usesStockInputRouting = false
     private var physicalKeyboard: Bool { usesStockInputRouting && editor.state == nil }
@@ -317,6 +318,22 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
         .delete, .forwardDelete, .returnKey, .tab, .a, .c, .v, .x, .y, .z,
     ].compactMap { KeyboardMapping.androidKeyCode(for: $0) } + [PhysicalKeyboard.keypadEnter])
 
+    private static let commandPunctuation: [String: KeyName] = [
+        " ": .space, "-": .minus, "_": .minus, "=": .equal, "+": .equal,
+        "[": .leftBracket, "{": .leftBracket, "]": .rightBracket, "}": .rightBracket,
+        "\\": .backslash, "|": .backslash, ";": .semicolon, ":": .semicolon,
+        "'": .quote, "\"": .quote, ",": .comma, "<": .comma, ".": .period, ">": .period,
+        "/": .slash, "?": .slash, "`": .grave, "~": .grave,
+    ]
+
+    /// Command can select its own layout (Dvorak–QWERTY ⌘, for example).
+    /// Preserve the key position for navigation and keys without an Android character equivalent.
+    private func commandKey(for event: NSEvent) -> KeyName? {
+        if let text = event.characters, text.utf8.count == 1,
+           let key = KeyName(rawValue: text.uppercased()) ?? Self.commandPunctuation[text] { return key }
+        return KeyboardMapping.key(forMacKeyCode: event.keyCode)
+    }
+
     /// The Android presses for a Mac shortcut in this event (⌘C, ⌥←, ⌘⌫, …).
     private func shortcut(_ key: KeyName, _ flags: NSEvent.ModifierFlags) -> [MacShortcuts.Press]? {
         MacShortcuts.presses(for: key, command: flags.contains(.command), option: flags.contains(.option),
@@ -397,7 +414,8 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
             return
         }
         let forwardsShortcut = (usesStockInputRouting && flags.contains(.command)) || (!physicalKeyboard && !hasMarkedText())
-        if let key, forwardsShortcut, sendShortcut(key, flags: flags) { return }
+        if forwardsShortcut, let shortcutKey = flags.contains(.command) ? commandKey(for: event) : key,
+           sendShortcut(shortcutKey, flags: flags) { return }
         // Any other ⌘ combination belongs to the window (or to nothing).
         if flags.contains(.command) { return }
         let extra = PhysicalKeyboard.extra[event.keyCode]
@@ -451,7 +469,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
         // ⌘ shortcuts with an Android meaning reach Android when this view has
         // focus; the window's own (⌘W, ⌘Q, ⌘G, …) go to the menu.
         if window?.firstResponder === self, event.modifierFlags.contains(.command),
-           let key = KeyboardMapping.key(forMacKeyCode: event.keyCode), shortcut(key, event.modifierFlags) != nil {
+           let key = commandKey(for: event), shortcut(key, event.modifierFlags) != nil {
             keyDown(with: event)
             return true
         }
@@ -475,6 +493,11 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
 
     private func tapKey(_ code: UInt32, meta: UInt32, scan: UInt32 = 0) {
         let key = routedKey(code, scan: scan)
+        // A Mac shortcut names an Android key even when another IME uses a different physical layout.
+        if usesStockInputRouting, scan == 0, key.editorSession == nil, let sendKeyShortcut {
+            sendKeyShortcut(code, meta)
+            return
+        }
         sendKey(key, down: true, meta: meta)
         sendKey(key, down: false, meta: meta)
     }
