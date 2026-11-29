@@ -1,5 +1,7 @@
 /// Physical keyboard positions shared by the Mac event source and the virtio keyboard.
 public enum PhysicalKeyboard {
+    public static let keypadEnter: UInt32 = 160 // KEYCODE_NUMPAD_ENTER
+
     /// KeyEvent.KEYCODE_* → linux/input-event-codes.h KEY_*.
     public static let linux: [UInt32: UInt16] = {
         var map: [UInt32: UInt16] = [
@@ -24,7 +26,7 @@ public enum PhysicalKeyboard {
     public static let extra: [UInt16: (code: UInt32, scan: UInt16)] = [
         0x0a: (73, 86), 0x5d: (216, 124), 0x5e: (217, 89), 0x5f: (159, 121),
         0x66: (212, 123), 0x68: (218, 122), 0x41: (158, 83), 0x43: (155, 55),
-        0x45: (157, 78), 0x47: (143, 69), 0x4b: (154, 98), 0x4c: (160, 96),
+        0x45: (157, 78), 0x47: (143, 69), 0x4b: (154, 98), 0x4c: (keypadEnter, 96),
         0x4e: (156, 74), 0x51: (161, 117), 0x52: (144, 82), 0x53: (145, 79),
         0x54: (146, 80), 0x55: (147, 81), 0x56: (148, 75), 0x57: (149, 76),
         0x58: (150, 77), 0x59: (151, 71), 0x5b: (152, 72), 0x5c: (153, 73),

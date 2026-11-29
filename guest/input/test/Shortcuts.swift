@@ -65,6 +65,41 @@ func sendKey(_ type: NSEvent.EventType, _ code: UInt16, _ characters: String,
 }
 
 @MainActor
+func checkKeypadEnter() {
+    var edits: [AvoInputEdit] = []
+    var raw: [KeyEvent] = []
+    view.sendEdit = { edits.append($0) }
+    view.send = { if case let .key(key) = $0 { raw.append(key) } }
+    func enter(_ type: NSEvent.EventType, repeatKey: Bool = false) {
+        sendKey(type, 0x4c, "\u{3}", repeatKey: repeatKey, flags: .numericPad)
+    }
+
+    view.avoInputEditorChanged(AvoInputEditorState(session: "keypad", ack: 0, start: 0, end: 0,
+                                                  markStart: -1, markEnd: -1))
+    sendKey(.keyDown, 0x53, "1", flags: .numericPad)
+    sendKey(.keyUp, 0x53, "1", flags: .numericPad)
+    enter(.keyDown)
+    enter(.keyDown, repeatKey: true)
+    enter(.keyUp)
+    precondition(edits.map(\.action) == [.commit, .keyDown, .keyDown, .keyUp] && edits[0].text == "1")
+    precondition(edits.map(\.sequence) == [1, 2, 3, 4] && edits.dropFirst().allSatisfy { $0.keyCode == 160 })
+    precondition(edits[2].repeatCount == 1 && raw.isEmpty)
+
+    view.setMarkedText("かな", selectedRange: NSRange(location: 2, length: 0),
+                       replacementRange: NSRange(location: NSNotFound, length: 0))
+    edits.removeAll()
+    enter(.keyDown)
+    enter(.keyUp)
+    precondition(!edits.contains { $0.keyCode != nil } && raw.isEmpty)
+
+    view.avoInputEditorChanged(nil)
+    enter(.keyDown)
+    enter(.keyUp)
+    precondition(raw.map(\.action) == [.down, .up] && raw.allSatisfy { $0.keyCode == 160 && $0.scanCode == 96 })
+}
+checkKeypadEnter()
+
+@MainActor
 func checkHeldKeys() {
     var edits: [AvoInputEdit] = []
     var raw: [KeyEvent] = []

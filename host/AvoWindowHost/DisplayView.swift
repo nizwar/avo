@@ -306,16 +306,16 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     // MARK: Keyboard
 
     /// When macOS handles composition, these keys still go to Android as key events.
-    private static let functionalKeys: Set<KeyName> = [
-        .returnKey, .tab, .delete, .forwardDelete, .escape, .up, .down, .left, .right,
+    private static let functionalKeyCodes = Set([
+        KeyName.returnKey, .tab, .delete, .forwardDelete, .escape, .up, .down, .left, .right,
         .home, .end, .pageUp, .pageDown, .f1, .f2, .f3, .f4, .f5, .f6, .f7, .f8, .f9, .f10, .f11, .f12,
-    ]
+    ].compactMap { KeyboardMapping.androidKeyCode(for: $0) } + [PhysicalKeyboard.keypadEnter])
 
     /// Keep edits and the keys that change an editor's contents or selection in order.
     private static let editorKeyCodes = Set([
         KeyName.left, .right, .up, .down, .home, .end, .pageUp, .pageDown,
         .delete, .forwardDelete, .returnKey, .tab, .a, .c, .v, .x, .y, .z,
-    ].compactMap { KeyboardMapping.androidKeyCode(for: $0) })
+    ].compactMap { KeyboardMapping.androidKeyCode(for: $0) } + [PhysicalKeyboard.keypadEnter])
 
     /// The Android presses for a Mac shortcut in this event (⌘C, ⌥←, ⌘⌫, …).
     private func shortcut(_ key: KeyName, _ flags: NSEvent.ModifierFlags) -> [MacShortcuts.Press]? {
@@ -400,17 +400,16 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
         if let key, forwardsShortcut, sendShortcut(key, flags: flags) { return }
         // Any other ⌘ combination belongs to the window (or to nothing).
         if flags.contains(.command) { return }
+        let extra = PhysicalKeyboard.extra[event.keyCode]
+        let code = extra?.code ?? KeyboardMapping.androidKeyCode(forMacKeyCode: event.keyCode)
         if physicalKeyboard {
-            if let extra = PhysicalKeyboard.extra[event.keyCode] {
-                keyDown(event, code: extra.code, scan: UInt32(extra.scan))
-            } else if let code = KeyboardMapping.androidKeyCode(forMacKeyCode: event.keyCode), let scan = PhysicalKeyboard.linux[code] {
+            if let code, let scan = extra?.scan ?? PhysicalKeyboard.linux[code] {
                 keyDown(event, code: code, scan: UInt32(scan))
             }
             return
         }
         // While an input method is composing, every key belongs to it.
-        if let key, !hasMarkedText(), Self.functionalKeys.contains(key) || flags.contains(.control),
-           let code = KeyboardMapping.androidKeyCode(for: key) {
+        if let code, !hasMarkedText(), Self.functionalKeyCodes.contains(code) || (key != nil && flags.contains(.control)) {
             keyDown(event, code: code)
             return
         }
