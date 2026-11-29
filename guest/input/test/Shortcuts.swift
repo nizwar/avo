@@ -1,4 +1,6 @@
 import AppKit
+import AvoKeymap
+import AvoKeymapUI
 import AvoProtocol
 @testable import AvoKit
 @testable import AvoWindowHost
@@ -48,6 +50,21 @@ check("x", macKey: 7, androidKey: 52, action: #selector(DisplayView.cut(_:)),
       selection: NSRange(location: 2, length: 0), beforeKey: nil)
 
 @MainActor
+func sendKey(_ type: NSEvent.EventType, _ code: UInt16, _ characters: String,
+             repeatKey: Bool = false, flags: NSEvent.ModifierFlags = []) {
+    let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags,
+                                 timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                 characters: characters, charactersIgnoringModifiers: characters,
+                                 isARepeat: repeatKey, keyCode: code)!
+    switch type {
+    case .keyDown: view.keyDown(with: event)
+    case .keyUp: view.keyUp(with: event)
+    case .flagsChanged: view.flagsChanged(with: event)
+    default: preconditionFailure("Unexpected keyboard event")
+    }
+}
+
+@MainActor
 func checkHeldKeys() {
     var edits: [AvoInputEdit] = []
     var raw: [KeyEvent] = []
@@ -59,11 +76,10 @@ func checkHeldKeys() {
                                                       start: 0, end: 0, markStart: -1, markEnd: -1))
     }
     func left(_ type: NSEvent.EventType, repeatKey: Bool = false, flags: NSEvent.ModifierFlags = []) {
-        let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags,
-                                     timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                     characters: "\u{f702}", charactersIgnoringModifiers: "\u{f702}",
-                                     isARepeat: repeatKey, keyCode: 123)!
-        if type == .keyDown { view.keyDown(with: event) } else { view.keyUp(with: event) }
+        sendKey(type, 123, "\u{f702}", repeatKey: repeatKey, flags: flags)
+    }
+    func deleteWord(_ type: NSEvent.EventType, repeatKey: Bool = false) {
+        sendKey(type, 51, "\u{7f}", repeatKey: repeatKey, flags: .option)
     }
 
     focus("first")
@@ -97,6 +113,52 @@ func checkHeldKeys() {
     precondition(raw.allSatisfy { $0.keyCode == 21 && $0.scanCode == 105 })
     precondition(raw.map(\.metaState) == [0x22, 0x22, 0])
     precondition(edits.count == 7)
+
+    edits.removeAll()
+    raw.removeAll()
+    focus("delete-before-switch")
+    deleteWord(.keyDown)
+    deleteWord(.keyDown, repeatKey: true)
+    focus("delete-after-switch")
+    deleteWord(.keyDown, repeatKey: true)
+    deleteWord(.keyUp)
+    precondition(edits.map(\.action) == [.keyDown, .keyUp, .keyDown, .keyUp])
+    precondition(edits.allSatisfy { $0.session == "delete-before-switch" && $0.keyCode == 67 })
+
+    deleteWord(.keyDown)
+    view.releaseAll()
+    deleteWord(.keyDown, repeatKey: true)
+    deleteWord(.keyUp)
+    precondition(edits.count == 6 && edits.suffix(2).map(\.sequence) == [1, 2] && raw.isEmpty)
 }
 checkHeldKeys()
+
+@MainActor
+func checkGameModeDuringKeyPress() {
+    let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString + ".json")
+    let store = KeymapStore(profileURL: url, bundledDirectory: nil, usable: { nil },
+                            gameMode: { false }, setGameMode: { _ in })
+    let layout = KeymapTemplate.fps.layout(aspect: 1.5)
+    var profile = KeymapProfile(package: "test.game", name: "Test", controls: layout.controls, fps: layout.fps)
+    profile.fps?.cursorToggle = .key(.option)
+    let keymap = KeymapController(package: profile.package, displayID: 0, view: view, store: store) { _ in }
+    keymap.apply(profile)
+    view.keymap = keymap
+    defer { keymap.stop(); view.keymap = nil }
+    view.avoInputEditorChanged(nil)
+    var raw: [KeyEvent] = []
+    view.send = { if case let .key(key) = $0 { raw.append(key) } }
+
+    sendKey(.keyDown, 49, " ")
+    sendKey(.flagsChanged, 58, "", flags: .option)
+    keymap.setGameMode(true)
+    sendKey(.keyDown, 49, " ", repeatKey: true, flags: .option)
+    sendKey(.keyUp, 49, " ", flags: .option)
+    sendKey(.flagsChanged, 58, "")
+    precondition(raw.map(\.keyCode) == [62, 57, 62, 62, 57])
+    precondition(raw.map(\.action) == [.down, .down, .down, .up, .up] && raw[2].repeatCount == 1)
+    view.releaseAll()
+    precondition(raw.count == 5)
+}
+checkGameModeDuringKeyPress()
 print("Avo Input Mac keyboard tests passed")

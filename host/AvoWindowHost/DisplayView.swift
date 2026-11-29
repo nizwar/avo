@@ -41,6 +41,8 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
         var repeats: UInt32 = 0
     }
     private var keysDown: [UInt16: HeldKey] = [:]
+    /// AppKit text and translated shortcuts can repeat without holding an Android key down.
+    private var macKeysDown: Set<UInt16> = []
     /// The left button went down beside the picture: the press moves the
     /// window, and nothing of it reaches Android.
     private var movingWindow = false
@@ -145,6 +147,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     /// nothing stays pressed in Android. The key mapping lets go of its own
     /// (KeymapController.focusLost).
     func releaseAll() {
+        macKeysDown.removeAll()
         for (_, key) in keysDown.sorted(by: { $0.key < $1.key }) {
             sendKey(key, down: false, meta: 0)
         }
@@ -329,9 +332,10 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     func avoInputEditorChanged(_ state: AvoInputEditorState?) {
         let previous = editor.state
         editor.update(state)
+        let changedEditor = !usesStockInputRouting || previous?.session != editor.state?.session
+        if changedEditor { macKeysDown.removeAll() }
         let lostMark = previous?.markSequence != nil && previous?.markSequence != editor.state?.markSequence
-        if !usesStockInputRouting || previous?.session != editor.state?.session
-            || previous?.generation != editor.state?.generation || lostMark && marked != nil {
+        if changedEditor || previous?.generation != editor.state?.generation || lostMark && marked != nil {
             resetMacComposition()
         }
         usesStockInputRouting = true
@@ -353,6 +357,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
 
     private func keyDown(_ event: NSEvent, code: UInt32, scan: UInt32 = 0) {
         guard event.type != .keyDown || !event.isARepeat else { return }
+        macKeysDown.remove(event.keyCode)
         let key = routedKey(code, scan: scan)
         keysDown[event.keyCode] = key
         sendKey(key, down: true, meta: meta(event.modifierFlags))
@@ -361,12 +366,20 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     override func keyDown(with event: NSEvent) {
         let key = KeyboardMapping.key(forMacKeyCode: event.keyCode)
         let flags = event.modifierFlags
-        if let key, keymap?.key(key, down: true, isRepeat: event.isARepeat) == true { return }
-        if event.isARepeat, var held = keysDown[event.keyCode] {
-            held.repeats += 1
-            keysDown[event.keyCode] = held
-            sendKey(held, down: true, meta: meta(flags))
-            return
+        if event.isARepeat {
+            if var held = keysDown[event.keyCode] {
+                held.repeats += 1
+                keysDown[event.keyCode] = held
+                sendKey(held, down: true, meta: meta(flags))
+                return
+            }
+            guard macKeysDown.contains(event.keyCode) else {
+                if let key { _ = keymap?.key(key, down: true, isRepeat: true) }
+                return
+            }
+        } else {
+            if let key, keymap?.key(key, down: true, isRepeat: false) == true { return }
+            macKeysDown.insert(event.keyCode)
         }
         if key == .escape && (!usesStockInputRouting || !hasMarkedText()) {
             if !event.isARepeat { sendBack() }
@@ -394,8 +407,10 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     }
 
     override func keyUp(with event: NSEvent) {
-        if let key = KeyboardMapping.key(forMacKeyCode: event.keyCode),
-           keymap?.key(key, down: false, isRepeat: false) == true { return }
+        macKeysDown.remove(event.keyCode)
+        if let key = KeyboardMapping.key(forMacKeyCode: event.keyCode) {
+            _ = keymap?.key(key, down: false, isRepeat: false)
+        }
         if let sent = keysDown.removeValue(forKey: event.keyCode) {
             sendKey(sent, down: false, meta: meta(event.modifierFlags))
         }
@@ -407,11 +422,14 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
         // Read from the event: counting the changes went backwards once another window took one
         // (⇧⌘K: Shift down here, up in the editor), and Shift to run walked while held.
         let down = KeyboardMapping.isModifierDown(key, flags: event.modifierFlags.rawValue)
-        if keymap?.key(key, down: down, isRepeat: false) == true { return }
+        let mapped = keymap?.key(key, down: down, isRepeat: false) == true
+        if !down, let sent = keysDown.removeValue(forKey: event.keyCode) {
+            sendKey(sent, down: false, meta: meta(event.modifierFlags))
+            return
+        }
+        guard !mapped else { return }
         if key == .capsLock, physicalKeyboard {
             tapKey(115, meta: 0, scan: 58)
-        } else if !down, let sent = keysDown.removeValue(forKey: event.keyCode) {
-            sendKey(sent, down: false, meta: meta(event.modifierFlags))
         } else if physicalKeyboard, key != .command && key != .rightCommand,
                   let code = KeyboardMapping.androidKeyCode(for: key), let scan = PhysicalKeyboard.linux[code] {
             if down { keyDown(event, code: code, scan: UInt32(scan)) }
