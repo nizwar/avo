@@ -13,9 +13,12 @@ import android.view.KeyEvent;
 import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputConnectionWrapper;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.view.inputmethod.InputMethodSubtype;
+import android.view.inputmethod.SurroundingText;
+import android.view.inputmethod.TextAttribute;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.EditText;
@@ -35,6 +38,7 @@ public final class Editor extends Activity {
     private boolean initialized;
     private int pasteKeys;
     private boolean clipboardChanged;
+    private String prefixOn;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -64,7 +68,7 @@ public final class Editor extends Activity {
             }
             field = new EditText(this) {
                 @Override public InputConnection onCreateInputConnection(EditorInfo info) {
-                    if (unreportedText == null) return super.onCreateInputConnection(info);
+                    if (unreportedText == null) return rangeEditor(super.onCreateInputConnection(info));
                     info.inputType = InputType.TYPE_CLASS_TEXT;
                     if (getIntent().getBooleanExtra("noLearning", false)) {
                         info.imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING;
@@ -98,8 +102,44 @@ public final class Editor extends Activity {
         IntentFilter filter = new IntentFilter(getPackageName() + ".READ");
         filter.addAction(getPackageName() + ".BUSY");
         filter.addAction(getPackageName() + ".RESTART");
+        if (getIntent().hasExtra("rangeEditor")) filter.addAction(getPackageName() + ".PREFIX");
         if (nextField != null) filter.addAction(getPackageName() + ".NEXT_FIELD");
         registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+    }
+
+    private InputConnection rangeEditor(InputConnection base) {
+        String mode = getIntent().getStringExtra("rangeEditor");
+        if (base == null || mode == null) return base;
+        return new InputConnectionWrapper(base, false) {
+            @Override public SurroundingText getSurroundingText(int before, int after, int flags) {
+                SurroundingText snapshot = super.getSurroundingText(before, after, flags);
+                if (before == 3 && after == 0 && "read".equals(prefixOn)) {
+                    prefixOn = null;
+                    field.post(() -> field.getText().insert(0, "X"));
+                }
+                return snapshot;
+            }
+            @Override public boolean setComposingRegion(int from, int to) {
+                return !mode.equals("native") || super.setComposingRegion(from, to);
+            }
+            @Override public boolean setComposingRegion(int from, int to, TextAttribute attribute) {
+                return !mode.equals("native") || super.setComposingRegion(from, to, attribute);
+            }
+            @Override public boolean setSelection(int start, int end) {
+                insertPrefix("select");
+                return mode.equals("ignoreSelection") || super.setSelection(start, end);
+            }
+            @Override public boolean beginBatchEdit() {
+                insertPrefix("write");
+                return super.beginBatchEdit();
+            }
+            private void insertPrefix(String event) {
+                if (event.equals(prefixOn)) {
+                    prefixOn = null;
+                    field.getText().insert(0, "X");
+                }
+            }
+        };
     }
 
     private void checkKeyboardSubtype() {
@@ -145,6 +185,10 @@ public final class Editor extends Activity {
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
+            if ((getPackageName() + ".PREFIX").equals(intent.getAction())) {
+                prefixOn = intent.getStringExtra("when");
+                return;
+            }
             if ((getPackageName() + ".NEXT_FIELD").equals(intent.getAction())) {
                 field = nextField;
                 field.requestFocus();

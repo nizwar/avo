@@ -35,11 +35,14 @@ def busy_editor():
     wait_file("busy")
 
 
-def editor(web=False, clip="text", password=False, unknown_selection=False, no_learning=False, max_length=0, two_fields=False):
+def editor(web=False, clip="text", password=False, unknown_selection=False, no_learning=False, max_length=0,
+           two_fields=False, range_editor=None):
     shell(f"am force-stop {package}; run-as {package} rm -f files/ready files/page files/result")
+    range_option = f" --es rangeEditor {range_editor}" if range_editor else ""
     shell(f"am start -W --display {options.display} -n {package}/.Editor --ez web {str(web).lower()} "
           f"--es clip {clip} --ez password {str(password).lower()} --ez unknownSelection {str(unknown_selection).lower()} "
-          f"--ez noLearning {str(no_learning).lower()} --ei maxLength {max_length} --ez twoFields {str(two_fields).lower()}")
+          f"--ez noLearning {str(no_learning).lower()} --ei maxLength {max_length} "
+          f"--ez twoFields {str(two_fields).lower()}{range_option}")
     wait_file("ready")
     if web:
         wait_file("page")
@@ -47,7 +50,7 @@ def editor(web=False, clip="text", password=False, unknown_selection=False, no_l
 
 def expect(text, clip, pastes=0):
     for _ in range(15):
-        shell(f"run-as {package} rm -f files/result; am broadcast -a {package}.READ -p {package}")
+        shell(f"run-as {package} rm -f files/result; am broadcast --receiver-foreground -a {package}.READ -p {package}")
         wait_file("result")
         value = shell(f"run-as {package} cat files/result")
         if value == f"{text}|{clip}|{pastes}|false":
@@ -153,6 +156,25 @@ with connection() as keyboard:
         keyboard.edit("mark", text="ni", **{"from": 0, "to": 3, "basis": basis})
         keyboard.edit("commit", text="你", afterMark=keyboard.sequence)
         expect("你", "SEED")
+
+        for action in ("commit", "mark"):
+            for mode, prefix, expected in (
+                ("native", "read", "Xabc!"),         # Source changed before the range was bound.
+                ("native", "write", "Xa中!c"),        # The editor moves its span with b.
+                ("selection", "write", "Xa中!c"),     # The editor only supports selection.
+                ("selection", "select", "Xabc!"),    # Undo our provisional selection of a.
+                ("ignoreSelection", None, "abc!"),   # Neither range request took effect.
+            ):
+                editor(range_editor=mode)
+                keyboard.attach()
+                keyboard.context(keyboard.edit("commit", text="abc"))
+                if prefix:
+                    shell(f"am broadcast --receiver-foreground -a {package}.PREFIX -p {package} --es when {prefix}")
+                keyboard.edit(action, text="中", **{"from": 1, "to": 2})
+                if action == "mark":
+                    keyboard.edit("commit", text="中", afterMark=keyboard.sequence)
+                keyboard.edit("commit", text="!")
+                expect(expected, "SEED")
 
         editor(max_length=3)
         keyboard.attach()
@@ -266,6 +288,8 @@ with connection() as keyboard:
             keyboard.context(keyboard.edit("keyUp", keyCode=122))
             keyboard.edit("commit", text="好", **{"from": 2, "to": 3})
             expect("𠀀好" + "a" * 507 + "中🙂", "SEED")
+            keyboard.edit("commit", text="!")
+            expect("𠀀好!" + "a" * 507 + "中🙂", "SEED")
 
             editor(web, "uri")
             keyboard.attach()

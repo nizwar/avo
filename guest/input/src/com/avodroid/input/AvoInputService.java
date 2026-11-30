@@ -157,7 +157,7 @@ public final class AvoInputService extends InputMethodService {
         if (edit.has("from") || edit.has("to")) {
             ime.replace(connection, edit);
         } else {
-            ime.applyBatch(connection, edit, -1, -1);
+            ime.applyBatch(connection, edit, -1);
             ime.publish();
         }
     }
@@ -183,12 +183,84 @@ public final class AvoInputService extends InputMethodService {
             publish();
             return;
         }
-        readForEdit(() -> connection.getSurroundingText(left - offset, text.length() - (right - offset), 0), live -> {
-            if (live == null || live.getOffset() < 0) return;
-            if ((long) live.getOffset() + live.getSelectionStart() == a && (long) live.getOffset() + live.getSelectionEnd() == b
-                    && live.getText().toString().regionMatches(offset - live.getOffset(), text, 0, text.length())) {
-                applyBatch(connection, edit, from, to);
+        checkContext(connection, a, b, offset, text, matches -> {
+            if (!matches) return;
+            String action = edit.optString("action");
+            if (!"commit".equals(action) && !"mark".equals(action)) {
+                applyBatch(connection, edit, from);
+                return;
             }
+            // The editor owns the range across the final read and write. An insertion
+            // before a composing span moves that span along with its original text.
+            clearMark();
+            if (from == to || !connection.setComposingRegion(from, to)) {
+                selectForEdit(connection, edit, from, to, offset, text);
+                return;
+            }
+            checkContext(connection, a, b, offset, text, unchanged -> {
+                if (!unchanged) {
+                    connection.finishComposingText();
+                    clearMark();
+                } else if (markStart == from && markEnd == to) {
+                    applyBatch(connection, edit, from);
+                } else {
+                    selectForEdit(connection, edit, from, to, offset, text);
+                }
+            });
+        });
+    }
+
+    /** Some editors omit composing-range reports or ignore the request. Read back their selection. */
+    private void selectForEdit(InputConnection connection, JSONObject edit, int from, int to, int offset, String text) {
+        selectionReported = false;
+        if (!connection.finishComposingText() || !connection.setSelection(from, to)) return;
+        clearMark();
+        checkContext(connection, from, to, offset, text, selected -> {
+            if (selected) applyBatch(connection, edit, from);
+            else restoreSelection(connection, edit.optJSONObject("basis"), from, to, offset, text);
+        });
+    }
+
+    private void restoreSelection(InputConnection connection, JSONObject basis, int from, int to, int offset, String text) {
+        int oldStart = basis.optInt("start"), oldEnd = basis.optInt("end");
+        if (oldStart == from && oldEnd == to) return;
+        // A wider read can still locate the old caret after an insertion before the requested range.
+        int padding = Math.min(512, (MAX_CONTEXT_LENGTH - text.length()) / 2);
+        int before = from - offset, after = text.length() - (to - offset);
+        readForEdit(() -> connection.getSurroundingText(before + padding, after + padding, 0), live -> {
+            if (live == null || live.getOffset() < 0) {
+                if (selectionReported && start == from && end == to && from != to) connection.setSelection(to, to);
+                return;
+            }
+            int first = live.getSelectionStart(), last = live.getSelectionEnd();
+            if (last - first != to - from) return;
+            String actual = live.getText().toString();
+            int original = actual.indexOf(text);
+            boolean unique = original >= 0 && actual.indexOf(text, original + 1) < 0;
+            boolean inPlace = (long) live.getOffset() + first == from;
+            // Undo only our provisional selection, including one that moved with the original text.
+            if (unique && (inPlace || first - before == original)) {
+                int shift = live.getOffset() + original - offset;
+                connection.setSelection(oldStart + shift, oldEnd + shift);
+            } else if (inPlace && from != to) connection.setSelection(to, to);
+        });
+    }
+
+    private void clearMark() {
+        composing = false;
+        markSequence = 0;
+        markStart = markEnd = -1;
+        beforeMarkStart = beforeMarkEnd = -1;
+    }
+
+    private void checkContext(InputConnection connection, int a, int b, int offset, String text, Consumer<Boolean> complete) {
+        int before = Math.min(a, b) - offset, after = text.length() - (Math.max(a, b) - offset);
+        readForEdit(() -> connection.getSurroundingText(before, after, 0), live -> {
+            boolean matches = live != null && live.getOffset() >= 0
+                    && (long) live.getOffset() + live.getSelectionStart() == a
+                    && (long) live.getOffset() + live.getSelectionEnd() == b
+                    && live.getText().toString().regionMatches(offset - live.getOffset(), text, 0, text.length());
+            complete.accept(matches);
         });
     }
 
@@ -198,22 +270,22 @@ public final class AvoInputService extends InputMethodService {
             // Private editors may coalesce selection reports. Let Android place the text at
             // its live caret without requesting the contents of the field.
             readForEdit(() -> connection.getCursorCapsMode(0), ignored -> {
-                if (editorHasCaret && start >= 0 && start == end) applyBatch(connection, edit, -1, -1);
+                if (editorHasCaret && start >= 0 && start == end) applyBatch(connection, edit, -1);
             });
             return;
         }
         readForEdit(() -> connection.getSurroundingText(0, 0, 0), live -> {
             if (live == null || live.getSelectionStart() != live.getSelectionEnd()) return;
             start = end = live.getOffset() < 0 ? -1 : live.getOffset() + live.getSelectionStart();
-            applyBatch(connection, edit, -1, -1);
+            applyBatch(connection, edit, -1);
         });
     }
 
-    private void applyBatch(InputConnection connection, JSONObject edit, int from, int to) {
+    private void applyBatch(InputConnection connection, JSONObject edit, int from) {
         selectionReported = false;
         connection.beginBatchEdit();
         try {
-            apply(connection, edit, from, to);
+            apply(connection, edit, from);
         } finally {
             connection.endBatchEdit();
         }
@@ -276,48 +348,35 @@ public final class AvoInputService extends InputMethodService {
                 KeyEvent.FLAG_SOFT_KEYBOARD | KeyEvent.FLAG_KEEP_TOUCH_MODE));
     }
 
-    private void apply(InputConnection c, JSONObject edit, int from, int to) {
+    private void apply(InputConnection c, JSONObject edit, int from) {
         String action = edit.optString("action");
         if ("finish".equals(action)) {
             c.finishComposingText();
-            composing = false;
-            markSequence = 0;
-            markStart = markEnd = -1;
+            clearMark();
             return;
         }
         if ("cancel".equals(action)) {
             if (composing && c.setComposingText("", 1)) start = end = markStart;
             c.finishComposingText();
-            composing = false;
-            markSequence = 0;
-            markStart = markEnd = -1;
+            clearMark();
             return;
         }
         boolean commit = "commit".equals(action);
         if (!commit && !"mark".equals(action)) return;
         String text = edit.optString("text");
-        int anchor = composing ? markStart : Math.min(start, end);
-        if (edit.has("from")) {
-            anchor = from >= 0 ? from : Math.min(start, end);
-            if (from < 0 || !commit) {
-                if (!c.finishComposingText()) return;
-                composing = false;
-                markSequence = 0;
-                markStart = markEnd = -1;
-                if (from >= 0 && !c.setSelection(from, to)) return;
-            }
+        if (edit.has("from") && from < 0) {
+            if (!c.finishComposingText()) return;
+            clearMark();
         }
+        int anchor = from >= 0 ? from : Math.min(start, end);
+        if (composing) anchor = markStart;
         if (commit) {
-            // Send a verified document replacement to the app in one editor command.
-            boolean sent = from >= 0 ? c.replaceText(from, to, text, 1, null) : c.commitText(text, 1);
-            if (!sent) return;
+            if (!c.commitText(text, 1)) return;
             if (anchor >= 0) start = end = anchor + text.length();
-            composing = false;
-            markSequence = 0;
-            markStart = markEnd = -1;
+            clearMark();
         } else if (c.setComposingText(text, 1)) {
             // A custom editor may accept composing text without reporting its selection.
-            if (!composing) { beforeMarkStart = start; beforeMarkEnd = end; }
+            if (!composing || from >= 0) { beforeMarkStart = start; beforeMarkEnd = end; }
             composing = !text.isEmpty();
             markSequence = composing ? ack : 0;
             if (text.isEmpty()) { c.finishComposingText(); markStart = markEnd = -1; }
