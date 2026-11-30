@@ -162,6 +162,7 @@ with connection() as keyboard:
                 ("native", "read", "Xabc!"),         # Source changed before the range was bound.
                 ("native", "write", "Xa中!c"),        # The editor moves its span with b.
                 ("selection", "write", "Xa中!c"),     # The editor only supports selection.
+                ("lateMark", "write", "Xa中!c"),      # Its last report can still show the displaced selection.
                 ("selection", "select", "Xabc!"),    # Undo our provisional selection of a.
                 ("formatter", None, "Abc!"),         # Formatting leaves the original caret at the end.
                 ("ignoreSelection", None, "abc!"),   # Neither range request took effect.
@@ -176,6 +177,15 @@ with connection() as keyboard:
                     keyboard.edit("commit", text="中", afterMark=keyboard.sequence)
                 keyboard.edit("commit", text="!")
                 expect(expected, "SEED")
+
+        for marked in ("b", "中"):
+            editor(range_editor="rejectMark")
+            keyboard.attach()
+            keyboard.context(keyboard.edit("commit", text="abc"))
+            keyboard.edit("mark", text=marked, **{"from": 1, "to": 2})
+            keyboard.edit("commit", text="候选", afterMark=keyboard.sequence)
+            keyboard.edit("commit", text="!")
+            expect("ab!c", "SEED")
 
         editor(range_editor="formatter")
         keyboard.attach()

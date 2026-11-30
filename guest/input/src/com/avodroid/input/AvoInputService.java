@@ -400,7 +400,12 @@ public final class AvoInputService extends InputMethodService {
         int anchor = markStart;
         int a = edit.optInt("caretStart", text.length()), b = edit.optInt("caretEnd", a);
         boolean select = a >= 0 && a <= b && b <= text.length() && (a != text.length() || b != a);
-        boolean readText = select && anchor >= 0 && text.length() <= MAX_CONTEXT_LENGTH && !privateEditor(getCurrentInputEditorInfo());
+        int target = edit.optInt("from", -1), replaced = edit.optInt("to", target) - target;
+        JSONObject basis = edit.optJSONObject("basis");
+        boolean changedRange = replaced > 0 && basis != null && (replaced != text.length()
+                || !basis.optString("text").startsWith(text, target - basis.optInt("offset")));
+        boolean readText = (select || changedRange) && anchor >= 0 && text.length() <= MAX_CONTEXT_LENGTH
+                && !privateEditor(getCurrentInputEditorInfo());
         // Read after endBatchEdit. Reports for the previous edit can arrive while this mark
         // is in flight. Settle its ownership before acknowledging it to the Mac.
         readForEdit(() -> {
@@ -408,7 +413,19 @@ public final class AvoInputService extends InputMethodService {
             connection.getCursorCapsMode(0); // An ordered editor query that returns no text.
             return (SurroundingText) null;
         }, live -> {
-            if (!composing) { markSequence = 0; return; }
+            if (!composing) {
+                // An editor can still be reporting the displaced selection after writing the mark.
+                // Recover it only when the live caret and the changed text confirm that replacement.
+                int displaced = Math.min(start, end);
+                if (!changedRange || Math.abs(end - start) != replaced || !textEndsAtCaret(live, displaced, text)) {
+                    markSequence = 0;
+                    return;
+                }
+                composing = true;
+                markSequence = ack;
+                markStart = displaced;
+                start = end = markEnd = displaced + text.length();
+            }
             if (!select) return;
             // A filter can shorten the mark. Clamp its selection to the editor's span.
             int from, length;
@@ -417,15 +434,19 @@ public final class AvoInputService extends InputMethodService {
                 from = markStart;
                 length = markEnd - markStart;
             } else {
-                if (live == null || live.getOffset() < 0 || live.getSelectionStart() != live.getSelectionEnd()
-                        || (long) live.getOffset() + live.getSelectionEnd() != (long) anchor + text.length()
-                        || !live.getText().toString().regionMatches(anchor - live.getOffset(), text, 0, text.length())) return;
+                if (!textEndsAtCaret(live, anchor, text)) return;
                 from = anchor;
                 length = text.length();
             }
             int first = from + Math.min(a, length), last = from + Math.min(b, length);
             if (connection.setSelection(first, last)) { start = first; end = last; }
         });
+    }
+
+    private static boolean textEndsAtCaret(SurroundingText live, int anchor, String text) {
+        return live != null && live.getOffset() >= 0 && live.getSelectionStart() == live.getSelectionEnd()
+                && (long) live.getOffset() + live.getSelectionEnd() == (long) anchor + text.length()
+                && live.getText().toString().startsWith(text, anchor - live.getOffset());
     }
 
     @Override public void onUpdateSelection(int oldStart, int oldEnd, int newStart, int newEnd, int candidatesStart, int candidatesEnd) {

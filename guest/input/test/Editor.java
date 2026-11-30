@@ -111,6 +111,7 @@ public final class Editor extends Activity {
         String mode = getIntent().getStringExtra("rangeEditor");
         if (base == null || mode == null) return base;
         return new InputConnectionWrapper(base, false) {
+            int previousStart, previousEnd;
             @Override public SurroundingText getSurroundingText(int before, int after, int flags) {
                 SurroundingText snapshot = super.getSurroundingText(before, after, flags);
                 if (before == 3 && after == 0 && "read".equals(prefixOn)) {
@@ -136,7 +137,22 @@ public final class Editor extends Activity {
             }
             @Override public boolean beginBatchEdit() {
                 insertPrefix("write");
+                previousStart = field.getSelectionStart();
+                previousEnd = field.getSelectionEnd();
                 return super.beginBatchEdit();
+            }
+            @Override public boolean setComposingText(CharSequence text, int cursor) {
+                if (mode.equals("rejectMark")) return super.setSelection(previousEnd, previousEnd);
+                return super.setComposingText(text, cursor);
+            }
+            @Override public boolean endBatchEdit() {
+                boolean result = super.endBatchEdit();
+                boolean lateMark = mode.equals("lateMark") && BaseInputConnection.getComposingSpanStart(field.getText()) >= 0;
+                if (previousStart != previousEnd && (lateMark || mode.equals("rejectMark"))) {
+                    // The selection callback can lag behind the editor read that acknowledges a mark.
+                    getSystemService(InputMethodManager.class).updateSelection(field, previousStart, previousEnd, -1, -1);
+                }
+                return result;
             }
             private void insertPrefix(String event) {
                 if (event.equals(prefixOn)) {
