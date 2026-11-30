@@ -6,17 +6,20 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+API=36
 BT="$SDK/build-tools/$(ls "$SDK/build-tools" | sort -V | tail -1)"
-JAR="$SDK/platforms/android-36/android.jar"
+JAR="$SDK/platforms/android-$API/android.jar"
+# Fall back to the newest installed platform when API 36 is absent.
+[[ -f "$JAR" ]] || JAR="$(ls -d "$SDK"/platforms/android-* | sort -V | tail -1)/android.jar"
 OUT="$HERE/build"
 rm -rf "$OUT"
-mkdir -p "$OUT"/{classes,dex}
+mkdir -p "$OUT"/{res,classes,dex}
 
-"$BT/aapt2" compile --dir "$HERE/res" -o "$OUT/resources.zip"
-"$BT/aapt2" link -I "$JAR" --manifest "$HERE/AndroidManifest.xml" -o "$OUT/unsigned.apk" "$OUT/resources.zip"
-javac --release 17 -nowarn -cp "$JAR" -d "$OUT/classes" "$HERE"/src/com/avodroid/input/*.java
-"$BT/d8" --release --min-api 34 --lib "$JAR" --output "$OUT/dex" "$OUT"/classes/com/avodroid/input/*.class
-TZ=UTC touch -t 198101010000 "$OUT/dex/classes.dex"
+"$BT/aapt2" compile --dir "$HERE/res" -o "$OUT/res/compiled.zip"
+"$BT/aapt2" link -I "$JAR" --manifest "$HERE/AndroidManifest.xml" -o "$OUT/unsigned.apk" "$OUT/res/compiled.zip"
+find "$HERE/src" -name '*.java' -exec javac --release 17 -nowarn -cp "$JAR" -d "$OUT/classes" {} +
+find "$OUT/classes" -name '*.class' -exec "$BT/d8" --release --min-api 34 --lib "$JAR" --output "$OUT/dex" {} +
+TZ=UTC touch -c -t 198101010000 "$OUT/dex/classes.dex"
 (cd "$OUT/dex" && TZ=UTC zip -q -X -j "$OUT/unsigned.apk" classes.dex)
 "$BT/zipalign" -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 
@@ -37,3 +40,4 @@ SWIFT="$ROOT/host/AvoKit/Sources/AvoDaemonCore/AvoInputHelper.swift"
     echo "    static let apk = \"$(base64 < "$OUT/AvoInput.apk" | tr -d '\n')\""
     echo '}'
 } > "$SWIFT"
+echo "built $OUT/AvoInput.apk ($(wc -c < "$OUT/AvoInput.apk" | tr -d ' ') bytes) -> $SWIFT"

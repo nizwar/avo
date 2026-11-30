@@ -17,7 +17,7 @@ SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 API=36
 BT="$SDK/build-tools/$(ls "$SDK/build-tools" | sort -V | tail -1)"
 JAR="$SDK/platforms/android-$API/android.jar"
-# Without that platform, the newest one there is (only API 34 calls are used).
+# Fall back to the newest installed platform when API 36 is absent.
 [[ -f "$JAR" ]] || JAR="$(ls -d "$SDK"/platforms/android-* | sort -V | tail -1)/android.jar"
 OUT="$HERE/build"
 rm -rf "$OUT"
@@ -25,11 +25,11 @@ mkdir -p "$OUT"/{res,classes,dex}
 
 "$BT/aapt2" compile --dir "$HERE/res" -o "$OUT/res/compiled.zip"
 "$BT/aapt2" link -I "$JAR" --manifest "$HERE/AndroidManifest.xml" -o "$OUT/unsigned.apk" "$OUT/res/compiled.zip"
-javac --release 17 -nowarn -cp "$JAR" -d "$OUT/classes" $(find "$HERE/src" -name '*.java')
-"$BT/d8" --release --min-api 34 --lib "$JAR" --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
+find "$HERE/src" -name '*.java' -exec javac --release 17 -nowarn -cp "$JAR" -d "$OUT/classes" {} +
+find "$OUT/classes" -name '*.class' -exec "$BT/d8" --release --min-api 34 --lib "$JAR" --output "$OUT/dex" {} +
 # A fixed date and no extra fields: the same sources give the same APK, so the
 # daemon reinstalls only when something changed.
-TZ=UTC touch -t 198101010000 "$OUT/dex/classes.dex"
+TZ=UTC touch -c -t 198101010000 "$OUT/dex/classes.dex"
 (cd "$OUT/dex" && TZ=UTC zip -q -X -j "$OUT/unsigned.apk" classes.dex)
 "$BT/zipalign" -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 
