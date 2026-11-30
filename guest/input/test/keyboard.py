@@ -147,8 +147,10 @@ with connection() as keyboard:
         keyboard.edit("commit", text="旧")
         previous = keyboard.session
         shell(f"am broadcast -a {package}.NEXT_FIELD -p {package}")
-        keyboard.attach(replacing=previous)
-        keyboard.edit("mark", text="ni")
+        initial = keyboard.attach(replacing=previous)
+        # AppKit can replace an existing word as soon as the new field is announced.
+        basis = {key: initial[key] for key in ("generation", "start", "end", "offset", "text") if key in initial}
+        keyboard.edit("mark", text="ni", **{"from": 0, "to": 3, "basis": basis})
         keyboard.edit("commit", text="你", afterMark=keyboard.sequence)
         expect("你", "SEED")
 

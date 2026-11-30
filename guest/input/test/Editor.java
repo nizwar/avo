@@ -87,6 +87,8 @@ public final class Editor extends Activity {
                 nextField = new EditText(this);
                 nextField.setSingleLine(true);
                 nextField.setShowSoftInputOnFocus(false);
+                nextField.setText("cat");
+                nextField.setSelection(nextField.length());
                 fields.addView(field);
                 fields.addView(nextField);
                 setContentView(fields);

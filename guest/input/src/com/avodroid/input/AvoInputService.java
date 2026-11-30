@@ -26,6 +26,7 @@ public final class AvoInputService extends InputMethodService {
     private Handler contextReader;
     private String session;
     private boolean attached;
+    private boolean sentInitialState;
     private boolean composing;
     private boolean selectionReported;
     private boolean editPending;
@@ -109,6 +110,7 @@ public final class AvoInputService extends InputMethodService {
 
     private void newSession() {
         attached = false;
+        sentInitialState = false;
         editPending = false;
         keyDownTimes.clear();
         ack = 0;
@@ -381,6 +383,11 @@ public final class AvoInputService extends InputMethodService {
                 "privateEditor", privateEditor(getCurrentInputEditorInfo()), "contextPending", contextPending);
     }
 
+    private void publishState(JSONObject state) {
+        sentInitialState = true;
+        AvoInputProvider.publish(state);
+    }
+
     private void publish() {
         if (editPending) return;
         long version = ++revision;
@@ -390,7 +397,9 @@ public final class AvoInputService extends InputMethodService {
         // Android includes the entire selection in addition to the text requested on each side.
         int selected = start >= 0 && end >= 0 ? Math.abs(end - start) : 0;
         boolean readContext = connection != null && !privateEditor(info) && selected <= MAX_CONTEXT_LENGTH;
-        AvoInputProvider.publish(state(readContext));
+        // The first snapshot releases the Mac's queued input. A replacement of existing text
+        // needs its original contents. Later edits can be acknowledged while context refreshes.
+        if (sentInitialState || !readContext) publishState(state(readContext));
         if (!readContext) return;
         int side = Math.min(512, (MAX_CONTEXT_LENGTH - selected) / 2);
         // An editor may be busy. Fetch reconversion context off the IME thread and discard late replies.
@@ -399,7 +408,7 @@ public final class AvoInputService extends InputMethodService {
             AvoInputProvider.main.post(() -> {
                 if (!attached || active != this || revision != version) return;
                 if (context == null || context.getOffset() < 0 || context.getText().length() > MAX_CONTEXT_LENGTH) {
-                    AvoInputProvider.publish(state(false));
+                    publishState(state(false));
                     return;
                 }
                 // Some editors provide their first absolute selection with the surrounding text.
@@ -416,7 +425,7 @@ public final class AvoInputService extends InputMethodService {
                     snapshot.put("text", text.substring(first, limit));
                     snapshot.put("offset", context.getOffset() + first);
                 } catch (JSONException impossible) { throw new AssertionError(impossible); }
-                AvoInputProvider.publish(snapshot);
+                publishState(snapshot);
             });
         });
     }
