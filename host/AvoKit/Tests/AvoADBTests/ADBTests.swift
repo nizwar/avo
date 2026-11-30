@@ -128,6 +128,42 @@ private func fixture(_ name: String) throws -> URL {
         await client.close()
     }
 
+    @Test func concurrentWritesKeepEachPayloadTogether() async throws {
+        let (client, device, task) = try pair(authMode: .none, maxPayload: 8)
+        defer { task.cancel() }
+        _ = try await client.connect(timeout: .seconds(5))
+        let first = Data(repeating: 0x41, count: 256)
+        let second = Data(repeating: 0x42, count: 256)
+        let stream = try await client.open("exec:cat -S \(first.count + second.count)")
+        let (completions, completed) = AsyncStream.makeStream(of: Void.self)
+        for payload in [first, second] {
+            Task {
+                do {
+                    try await stream.write(payload)
+                    completed.yield(())
+                } catch {
+                    Issue.record(error)
+                    completed.finish()
+                }
+            }
+        }
+        let timeout = Task {
+            try await Task.sleep(for: .seconds(5))
+            completed.finish()
+            await stream.close()
+        }
+        defer { timeout.cancel() }
+
+        var count = 0
+        for await _ in completions.prefix(2) { count += 1 }
+        let reply = try await stream.readAll()
+        await client.close()
+        #expect(count == 2)
+        #expect(reply == Data("ok\n".utf8))
+        let received = try #require(await device.execWrites.first?.data)
+        #expect(received == first + second || received == second + first)
+    }
+
     @Test func shellV2SeparatesStreamsAndExitCode() async throws {
         let (client, device, task) = try pair()
         defer { task.cancel() }
