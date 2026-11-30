@@ -14,6 +14,13 @@ public struct AvoInputEditorState: Codable, Equatable, Sendable {
     public var privateEditor: Bool?
     public var contextPending: Bool?
     public var markSequence: Int?
+
+    /// The host is resolving the display for this session. Editor contents arrive after attachment.
+    public var awaitingAttachment: Bool?
+
+    public static func attaching(session: String) -> Self {
+        Self(session: session, ack: 0, start: -1, end: -1, markStart: -1, markEnd: -1, awaitingAttachment: true)
+    }
 }
 
 public struct AvoInputEdit: Codable, Sendable {

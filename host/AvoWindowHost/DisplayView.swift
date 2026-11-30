@@ -23,7 +23,13 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     var sendKeyShortcut: ((UInt32, UInt32) -> Void)?
     private var editor = AvoInputTextBuffer()
     private var usesStockInputRouting = false
-    private var physicalKeyboard: Bool { usesStockInputRouting && editor.state == nil }
+    private var physicalKeyboard: Bool { usesStockInputRouting && editor.state == nil && attachingEditor == nil }
+    private struct AttachingEditor {
+        let session: String
+        var keys: Set<UInt16> = []
+        var input: [(DisplayView) -> Void] = []
+    }
+    private var attachingEditor: AttachingEditor?
     private var discardingMarkedText = false
     var keymap: KeymapController?
     /// Files dragged from Finder onto the window (copied to /sdcard/Download and shared).
@@ -161,6 +167,8 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     }
 
     private func releaseKeyboard() {
+        attachingEditor?.keys.removeAll()
+        attachingEditor?.input.removeAll()
         macKeysDown.removeAll()
         for (_, key) in keysDown.sorted(by: { $0.key < $1.key }) {
             sendKey(key, down: false, meta: 0)
@@ -343,6 +351,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     @discardableResult
     private func sendShortcut(_ key: KeyName, flags: NSEvent.ModifierFlags = .command) -> Bool {
         guard let presses = shortcut(key, flags) else { return false }
+        if waitForEditor({ $0.sendShortcut(key, flags: flags) }) { return true }
         let keepsComposition = key == .c || (key == .x && selectedRange().length == 0)
         if usesStockInputRouting, hasMarkedText(), !keepsComposition {
             // Paste follows the marked text even when the input method has selected a candidate.
@@ -358,6 +367,27 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     }
 
     func avoInputEditorChanged(_ state: AvoInputEditorState?) {
+        if let state, state.awaitingAttachment == true {
+            guard attachingEditor?.session != state.session else { return }
+            attachingEditor = AttachingEditor(session: state.session)
+            macKeysDown.removeAll()
+            updateEditor(nil)
+            return
+        }
+        let input = attachingEditor?.session == state?.session ? attachingEditor?.input : nil
+        attachingEditor = nil
+        updateEditor(state)
+        for handle in input ?? [] { handle(self) }
+    }
+
+    /// AppKit needs the new field's actual selection before interpreting its first key.
+    private func waitForEditor(_ handle: @escaping (DisplayView) -> Void) -> Bool {
+        guard attachingEditor != nil else { return false }
+        attachingEditor?.input.append(handle)
+        return true
+    }
+
+    private func updateEditor(_ state: AvoInputEditorState?) {
         let previous = editor.state
         editor.update(state)
         let changedEditor = !usesStockInputRouting || previous?.session != editor.state?.session
@@ -392,6 +422,11 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     }
 
     override func keyDown(with event: NSEvent) {
+        if !event.isARepeat || attachingEditor?.keys.contains(event.keyCode) == true,
+           waitForEditor({ $0.keyDown(with: event) }) {
+            attachingEditor?.keys.insert(event.keyCode)
+            return
+        }
         let key = KeyboardMapping.key(forMacKeyCode: event.keyCode)
         let flags = event.modifierFlags
         if event.isARepeat {
@@ -435,6 +470,8 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     }
 
     override func keyUp(with event: NSEvent) {
+        if attachingEditor?.keys.remove(event.keyCode) != nil,
+           waitForEditor({ $0.keyUp(with: event) }) { return }
         macKeysDown.remove(event.keyCode)
         if let key = KeyboardMapping.key(forMacKeyCode: event.keyCode) {
             _ = keymap?.key(key, down: false, isRepeat: false)
@@ -539,6 +576,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     func insertText(_ string: Any, replacementRange: NSRange) {
         guard !discardingMarkedText else { return }
         let text = (string as? NSAttributedString)?.string ?? (string as? String) ?? ""
+        if waitForEditor({ $0.insertText(text, replacementRange: replacementRange) }) { return }
         marked = nil
         if usesStockInputRouting {
             sendEditor(.commit, text: text, replacement: replacementRange)
@@ -558,6 +596,8 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     }
 
     override func doCommand(by selector: Selector) {
+        guard !discardingMarkedText else { return }
+        if waitForEditor({ $0.doCommand(by: selector) }) { return }
         if usesStockInputRouting, selector == #selector(NSResponder.cancelOperation(_:)), hasMarkedText() {
             sendEditor(.cancel)
             marked = nil
@@ -568,12 +608,15 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
 
     func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
         guard !discardingMarkedText else { return }
+        if waitForEditor({ $0.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange) }) { return }
         marked = (string as? NSAttributedString) ?? NSAttributedString(string: (string as? String) ?? "")
         sendEditor(.mark, text: marked?.string ?? "", caret: selectedRange, replacement: replacementRange)
         if marked?.length == 0 { marked = nil }
     }
 
     func unmarkText() {
+        guard !discardingMarkedText else { return }
+        if waitForEditor({ $0.unmarkText() }) { return }
         if usesStockInputRouting && hasMarkedText() { sendEditor(.finish) }
         marked = nil
     }

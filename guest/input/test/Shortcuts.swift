@@ -120,6 +120,47 @@ func sendKey(_ type: NSEvent.EventType, _ code: UInt16, _ characters: String,
 }
 
 @MainActor
+func checkFieldHandoff() {
+    var edits: [AvoInputEdit] = []
+    var raw: [KeyEvent] = []
+    view.sendEdit = { edits.append($0) }
+    view.send = { if case let .key(key) = $0 { raw.append(key) } }
+    func ready(_ session: String) {
+        view.avoInputEditorChanged(AvoInputEditorState(session: session, ack: 0, start: 1, end: 1,
+                                                      markStart: -1, markEnd: -1, offset: 0, text: "AB"))
+    }
+    func typeN() {
+        sendKey(.keyDown, 0x2d, "n")
+        sendKey(.keyUp, 0x2d, "n")
+    }
+    ready("old")
+    view.avoInputEditorChanged(.attaching(session: "new"))
+    typeN()
+    // An IME may name an absolute replacement before the editor sends its selection.
+    view.insertText("你", replacementRange: NSRange(location: 1, length: 1))
+    precondition(edits.isEmpty && raw.isEmpty)
+    ready("new")
+    precondition(edits.map(\.text) == ["n", "你"] && edits.map(\.sequence) == [1, 2])
+    precondition(edits.allSatisfy { $0.session == "new" } && edits[1].basis?.text == "AnB")
+    edits.removeAll()
+
+    view.avoInputEditorChanged(.attaching(session: "superseded"))
+    typeN()
+    view.avoInputEditorChanged(.attaching(session: "other-window"))
+    typeN()
+    view.avoInputEditorChanged(nil)
+    typeN()
+    precondition(edits.isEmpty && raw.map(\.scanCode) == [49, 49])
+    raw.removeAll()
+    view.avoInputEditorChanged(.attaching(session: "lost-responder"))
+    typeN()
+    view.releaseAll()
+    ready("lost-responder")
+    precondition(edits.isEmpty && raw.isEmpty)
+}
+checkFieldHandoff()
+
+@MainActor
 func checkKeypadEnter() {
     var edits: [AvoInputEdit] = []
     var raw: [KeyEvent] = []

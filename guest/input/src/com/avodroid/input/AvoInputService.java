@@ -72,7 +72,14 @@ public final class AvoInputService extends InputMethodService {
     }
 
     @Override public void onFinishInput() {
-        if (active == this) { active = null; connected(); }
+        if (active == this) {
+            active = null;
+            // Android finishes the previous field inside startInput. Publish an idle keyboard
+            // only if that main-loop turn actually ends without another field.
+            AvoInputProvider.main.post(() -> {
+                if (active == null) AvoInputProvider.publish(object("kind", "focus"));
+            });
+        }
         attached = false;
         session = null;
         revision++;

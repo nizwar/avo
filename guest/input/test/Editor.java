@@ -19,6 +19,7 @@ import android.view.inputmethod.InputMethodSubtype;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -28,6 +29,7 @@ import org.json.JSONTokener;
 public final class Editor extends Activity {
     private ClipboardManager clipboard;
     private EditText field;
+    private EditText nextField;
     private Editable unreportedText;
     private WebView web;
     private boolean initialized;
@@ -79,12 +81,22 @@ public final class Editor extends Activity {
                 field.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
             }
             field.setShowSoftInputOnFocus(false);
-            setContentView(field);
+            if (getIntent().getBooleanExtra("twoFields", false)) {
+                LinearLayout fields = new LinearLayout(this);
+                fields.setOrientation(LinearLayout.VERTICAL);
+                nextField = new EditText(this);
+                nextField.setSingleLine(true);
+                nextField.setShowSoftInputOnFocus(false);
+                fields.addView(field);
+                fields.addView(nextField);
+                setContentView(fields);
+            } else setContentView(field);
             field.requestFocus();
         }
         IntentFilter filter = new IntentFilter(getPackageName() + ".READ");
         filter.addAction(getPackageName() + ".BUSY");
         filter.addAction(getPackageName() + ".RESTART");
+        if (nextField != null) filter.addAction(getPackageName() + ".NEXT_FIELD");
         registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
     }
 
@@ -131,6 +143,11 @@ public final class Editor extends Activity {
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
+            if ((getPackageName() + ".NEXT_FIELD").equals(intent.getAction())) {
+                field = nextField;
+                field.requestFocus();
+                return;
+            }
             if ((getPackageName() + ".RESTART").equals(intent.getAction())) {
                 getSystemService(InputMethodManager.class).restartInput(field);
                 return;

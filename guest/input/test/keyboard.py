@@ -35,11 +35,11 @@ def busy_editor():
     wait_file("busy")
 
 
-def editor(web=False, clip="text", password=False, unknown_selection=False, no_learning=False, max_length=0):
+def editor(web=False, clip="text", password=False, unknown_selection=False, no_learning=False, max_length=0, two_fields=False):
     shell(f"am force-stop {package}; run-as {package} rm -f files/ready files/page files/result")
     shell(f"am start -W --display {options.display} -n {package}/.Editor --ez web {str(web).lower()} "
           f"--es clip {clip} --ez password {str(password).lower()} --ez unknownSelection {str(unknown_selection).lower()} "
-          f"--ez noLearning {str(no_learning).lower()} --ei maxLength {max_length}")
+          f"--ez noLearning {str(no_learning).lower()} --ei maxLength {max_length} --ez twoFields {str(two_fields).lower()}")
     wait_file("ready")
     if web:
         wait_file("page")
@@ -76,11 +76,13 @@ class AvoInputClient:
         self.stream.write(struct.pack(">I", len(body)) + body)
         self.stream.flush()
 
-    def attach(self):
+    def attach(self, replacing=None):
         self.session = None
         pid = int(shell(f"pidof -s {package}"))
         while True:
             msg = self.read()
+            if replacing and msg["kind"] == "focus":
+                assert msg.get("session") and msg["session"] != replacing, msg
             if msg["kind"] == "focus" and (msg.get("pid") == pid or msg.get("package") == package):
                 self.session = msg["session"]
                 self.sequence = 0
@@ -140,6 +142,16 @@ with connection() as keyboard:
         shell(f"input -d {options.display} keyevent KEYCODE_A")
         expect("a", "SEED")
     else:
+        editor(two_fields=True)
+        keyboard.attach()
+        keyboard.edit("commit", text="旧")
+        previous = keyboard.session
+        shell(f"am broadcast -a {package}.NEXT_FIELD -p {package}")
+        keyboard.attach(replacing=previous)
+        keyboard.edit("mark", text="ni")
+        keyboard.edit("commit", text="你", afterMark=keyboard.sequence)
+        expect("你", "SEED")
+
         editor(max_length=3)
         keyboard.attach()
         keyboard.edit("commit", text="AB")
