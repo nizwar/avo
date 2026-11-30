@@ -494,7 +494,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
         }
         guard !mapped else { return }
         if key == .capsLock, physicalKeyboard {
-            tapKey(115, meta: 0, scan: 58)
+            tapKey(115, meta: meta(event.modifierFlags), scan: 58)
         } else if physicalKeyboard, key != .command && key != .rightCommand,
                   let code = KeyboardMapping.androidKeyCode(for: key), let scan = PhysicalKeyboard.linux[code] {
             if down { keyDown(event, code: code, scan: UInt32(scan)) }

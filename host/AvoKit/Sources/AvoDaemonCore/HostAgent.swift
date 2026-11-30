@@ -2958,6 +2958,15 @@ actor HostAgent: DisplayResizing {
 
     /// Modifier keys the engine's keyboard holds down now (evdev codes).
     private var heldModifiers: Set<UInt16> = []
+    private var physicalCapsLock = false
+
+    /// The virtual keyboard keeps its lock across windows and input method changes.
+    private func setPhysicalCapsLock(_ enabled: Bool) async throws {
+        guard physicalCapsLock != enabled else { return }
+        try await engine.send("key \(AndroidKeys.capsLock) 1")
+        try await engine.send("key \(AndroidKeys.capsLock) 0")
+        physicalCapsLock = enabled
+    }
 
     private func releasePhysicalKeys(for displayID: UInt32? = nil) async {
         for (scan, owner) in physicalKeys where displayID == nil || owner == displayID {
@@ -2988,6 +2997,9 @@ actor HostAgent: DisplayResizing {
             if event.action == .down {
                 if unfocusedTarget(event.displayID) != nil { await focusDisplay(event.displayID) }
                 guard event.displayID == 0 || displays[event.displayID] != nil && focusedDisplay == event.displayID else { return }
+                // The Mac may have toggled Caps Lock while another window or IME had the keyboard.
+                do { try await setPhysicalCapsLock(event.metaState & 0x100000 != 0) } catch { return }
+                if scan == AndroidKeys.capsLock { return }
                 if !isModifier {
                     await holdModifiers(event.metaState)
                     // Modifiers already down as this window took focus have no preceding key-down here.
@@ -3016,6 +3028,10 @@ actor HostAgent: DisplayResizing {
             return
         }
         guard let code = AndroidKeys.linux[event.keyCode] else { return }
+        if code == AndroidKeys.capsLock {
+            if event.action == .down, event.repeatCount == 0 { try? await setPhysicalCapsLock(!physicalCapsLock) }
+            return
+        }
         // The keyboard holds the event's modifiers around the key (Ctrl+C,
         // Shift+arrow) and lets go of them when it is released.
         if event.action == .down { await holdModifiers(event.metaState) }
@@ -3042,6 +3058,7 @@ actor HostAgent: DisplayResizing {
             _ = try? await shell("input -d \(androidID) text " + Self.quote(text))
             return
         }
+        do { try await setPhysicalCapsLock(false) } catch { return }
         await holdModifiers(0)
         for character in text {
             guard let (code, shift) = AndroidKeys.strokes(for: character) else { continue }

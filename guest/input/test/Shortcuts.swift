@@ -161,6 +161,25 @@ func checkFieldHandoff() {
 checkFieldHandoff()
 
 @MainActor
+func checkCapsLockHandoff() {
+    var raw: [KeyEvent] = []
+    view.send = { if case let .key(key) = $0 { raw.append(key) } }
+    view.avoInputEditorChanged(AvoInputEditorState(session: "caps", ack: 0, start: 0, end: 0,
+                                                   markStart: -1, markEnd: -1))
+    sendKey(.flagsChanged, 0x39, "", flags: .capsLock)
+    precondition(raw.isEmpty)
+    view.avoInputEditorChanged(nil)
+    sendKey(.keyDown, 0, "A", flags: .capsLock)
+    sendKey(.keyUp, 0, "A", flags: .capsLock)
+    sendKey(.flagsChanged, 0x39, "")
+    sendKey(.flagsChanged, 0x39, "", flags: .capsLock)
+    precondition(raw.map(\.scanCode) == [30, 30, 58, 58, 58, 58])
+    precondition(raw.map(\.action) == [.down, .up, .down, .up, .down, .up])
+    precondition(raw.map(\.metaState) == [0x100000, 0x100000, 0, 0, 0x100000, 0x100000])
+}
+checkCapsLockHandoff()
+
+@MainActor
 func checkKeypadEnter() {
     var edits: [AvoInputEdit] = []
     var raw: [KeyEvent] = []

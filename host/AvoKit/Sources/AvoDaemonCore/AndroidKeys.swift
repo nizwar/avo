@@ -7,6 +7,7 @@ enum AndroidKeys {
     static let linux = PhysicalKeyboard.linux
 
     static let leftShift: UInt16 = 42
+    static let capsLock: UInt16 = 58
     /// KeyEvent.KEYCODE_BACK.
     static let back: UInt32 = 4
 
