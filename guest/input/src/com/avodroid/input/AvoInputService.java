@@ -32,6 +32,7 @@ public final class AvoInputService extends InputMethodService {
     private boolean editPending;
     private final SparseLongArray keyDownTimes = new SparseLongArray();
     private int start, end, markStart, markEnd;
+    private int displacedStart = -1, displacedEnd = -1;
     private boolean editorHasCaret;
     private int beforeMarkStart = -1, beforeMarkEnd = -1;
     private long ack, revision, markSequence;
@@ -213,6 +214,7 @@ public final class AvoInputService extends InputMethodService {
     /** Some editors omit composing-range reports or ignore the request. Read back their selection. */
     private void selectForEdit(InputConnection connection, JSONObject edit, int from, int to, int offset, String text) {
         selectionReported = false;
+        displacedStart = displacedEnd = -1;
         if (!connection.finishComposingText() || !connection.setSelection(from, to)) return;
         clearMark();
         checkContext(connection, from, to, offset, text, selected -> {
@@ -229,7 +231,7 @@ public final class AvoInputService extends InputMethodService {
         int before = from - offset, after = text.length() - (to - offset);
         readForEdit(() -> connection.getSurroundingText(before + padding, after + padding, 0), live -> {
             if (live == null || live.getOffset() < 0) {
-                if (selectionReported && start == from && end == to && from != to) connection.setSelection(to, to);
+                if (selectionReported && start == from && end == to) undoProvisionalSelection(connection, from, to);
                 return;
             }
             int first = live.getSelectionStart(), last = live.getSelectionEnd();
@@ -242,8 +244,16 @@ public final class AvoInputService extends InputMethodService {
             if (unique && (inPlace || first - before == original)) {
                 int shift = live.getOffset() + original - offset;
                 connection.setSelection(oldStart + shift, oldEnd + shift);
-            } else if (inPlace && from != to) connection.setSelection(to, to);
+            } else if (inPlace) undoProvisionalSelection(connection, from, to);
         });
+    }
+
+    private void undoProvisionalSelection(InputConnection connection, int from, int to) {
+        // A formatter can change the source text without moving the user's caret.
+        // Android reports the selection displaced by our request even in that case.
+        if (selectionReported && start == from && end == to && displacedStart >= 0 && displacedEnd >= 0) {
+            connection.setSelection(displacedStart, displacedEnd);
+        } else if (from != to) connection.setSelection(to, to);
     }
 
     private void clearMark() {
@@ -426,6 +436,10 @@ public final class AvoInputService extends InputMethodService {
                 && newStart == beforeMarkStart && newEnd == beforeMarkEnd) return;
         beforeMarkStart = beforeMarkEnd = -1;
         editorHasCaret = newStart >= 0 && newStart == newEnd;
+        if (editPending && (oldStart != newStart || oldEnd != newEnd)) {
+            displacedStart = oldStart;
+            displacedEnd = oldEnd;
+        }
         selectionReported = true;
         boolean hasMark = candidatesStart >= 0;
         if (!hasMark && !(editPending && markSequence == ack)) markSequence = 0;

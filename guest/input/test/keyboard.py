@@ -163,6 +163,7 @@ with connection() as keyboard:
                 ("native", "write", "Xa中!c"),        # The editor moves its span with b.
                 ("selection", "write", "Xa中!c"),     # The editor only supports selection.
                 ("selection", "select", "Xabc!"),    # Undo our provisional selection of a.
+                ("formatter", None, "Abc!"),         # Formatting leaves the original caret at the end.
                 ("ignoreSelection", None, "abc!"),   # Neither range request took effect.
             ):
                 editor(range_editor=mode)
@@ -175,6 +176,19 @@ with connection() as keyboard:
                     keyboard.edit("commit", text="中", afterMark=keyboard.sequence)
                 keyboard.edit("commit", text="!")
                 expect(expected, "SEED")
+
+        editor(range_editor="formatter")
+        keyboard.attach()
+        keyboard.edit("commit", text="ßbcd")
+        for _ in range(2):
+            keyboard.edit("keyDown", keyCode=21, metaState=0x41)  # Shift+Left
+            state = keyboard.context(keyboard.edit("keyUp", keyCode=21, metaState=0x41))
+        assert {state["start"], state["end"]} == {2, 4}, state
+        restored = keyboard.context(keyboard.edit("commit", text="中", **{"from": 1, "to": 2}))
+        # The formatter expands ß to SS. The selected cd moves one unit with its original direction.
+        assert (restored["start"], restored["end"]) == (state["start"] + 1, state["end"] + 1), restored
+        keyboard.edit("commit", text="!")
+        expect("SSb!", "SEED")
 
         editor(max_length=3)
         keyboard.attach()

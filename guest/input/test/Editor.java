@@ -127,6 +127,11 @@ public final class Editor extends Activity {
             }
             @Override public boolean setSelection(int start, int end) {
                 insertPrefix("select");
+                if (mode.equals("formatter") && start != end && field.length() > 0
+                        && Character.isLowerCase(field.getText().charAt(0))) {
+                    String first = field.getText().subSequence(0, 1).toString();
+                    field.getText().replace(0, 1, first.toUpperCase(java.util.Locale.ROOT));
+                }
                 return mode.equals("ignoreSelection") || super.setSelection(start, end);
             }
             @Override public boolean beginBatchEdit() {
