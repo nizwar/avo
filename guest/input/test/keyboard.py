@@ -163,6 +163,7 @@ with connection() as keyboard:
                 ("native", "write", "Xa中!c"),        # The editor moves its span with b.
                 ("selection", "write", "Xa中!c"),     # The editor only supports selection.
                 ("lateMark", "write", "Xa中!c"),      # Its last report can still show the displaced selection.
+                ("lateCaret", "write", "Xa中!c"),     # Or just its caret, even for unchanged preedit text.
                 ("selection", "select", "Xabc!"),    # Undo our provisional selection of a.
                 ("formatter", None, "Abc!"),         # Formatting leaves the original caret at the end.
                 ("ignoreSelection", None, "abc!"),   # Neither range request took effect.
@@ -172,7 +173,8 @@ with connection() as keyboard:
                 keyboard.context(keyboard.edit("commit", text="abc"))
                 if prefix:
                     shell(f"am broadcast --receiver-foreground -a {package}.PREFIX -p {package} --es when {prefix}")
-                keyboard.edit(action, text="中", **{"from": 1, "to": 2})
+                text = "b" if action == "mark" and mode == "lateCaret" else "中"
+                keyboard.edit(action, text=text, **{"from": 1, "to": 2})
                 if action == "mark":
                     keyboard.edit("commit", text="中", afterMark=keyboard.sequence)
                 keyboard.edit("commit", text="!")
@@ -188,11 +190,22 @@ with connection() as keyboard:
             receipt = keyboard.context(keyboard.edit("mark", text="中", **{"from": 1, "to": 2}))
             mark = keyboard.sequence
             assert receipt.get("markSequence") == mark and receipt["text"] == "Xa中c", receipt
+            if report_caret:
+                shell(f"run-as {package} rm -f files/reading files/resume; run-as {package} mkfifo files/resume")
             shell(f"am broadcast --receiver-foreground -a {package}.REPORT_SELECTION -p {package} "
-                  f"--ez retire {str(retire).lower()} --ez atCaret {str(report_caret).lower()}")
-            current = keyboard.context(keyboard.read())
-            assert current.get("markSequence") == (None if retire else mark), current
-            keyboard.edit("commit", text="字", afterMark=mark)
+                  f"--ez retire {str(retire).lower()} --ez atCaret {str(report_caret).lower()} "
+                  f"--ez holdRead {str(report_caret).lower()}")
+            if report_caret:
+                # Send the candidate while the editor's read is held on a pipe.
+                wait_file("reading")
+                keyboard.sequence += 1
+                keyboard.send(action="commit", sequence=keyboard.sequence, text="字", afterMark=mark)
+                shell(f"run-as {package} sh -c 'echo go > files/resume'")
+                keyboard.context(keyboard.read())
+            else:
+                current = keyboard.context(keyboard.read())
+                assert current.get("markSequence") == (None if retire else mark), current
+                keyboard.edit("commit", text="字", afterMark=mark)
             keyboard.edit("commit", text="!")
             expected = "Xa中!c" if report_caret else "Xa!c"
             expect(expected if retire else "Xa字!c", "SEED")

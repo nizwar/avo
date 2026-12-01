@@ -23,6 +23,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -39,6 +40,7 @@ public final class Editor extends Activity {
     private int pasteKeys;
     private boolean clipboardChanged;
     private String prefixOn;
+    private boolean holdMarkRead;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -116,6 +118,12 @@ public final class Editor extends Activity {
         return new InputConnectionWrapper(base, false) {
             int previousStart, previousEnd;
             @Override public SurroundingText getSurroundingText(int before, int after, int flags) {
+                if (holdMarkRead && (flags & InputConnection.GET_TEXT_WITH_STYLES) != 0) {
+                    holdMarkRead = false;
+                    write("reading", "ready");
+                    try (FileInputStream release = openFileInput("resume")) { release.read(); }
+                    catch (IOException error) { throw new IllegalStateException(error); }
+                }
                 SurroundingText snapshot = super.getSurroundingText(before, after, flags);
                 if (before == 3 && after == 0 && "read".equals(prefixOn)) {
                     prefixOn = null;
@@ -150,10 +158,12 @@ public final class Editor extends Activity {
             }
             @Override public boolean endBatchEdit() {
                 boolean result = super.endBatchEdit();
-                boolean lateMark = mode.equals("lateMark") && BaseInputConnection.getComposingSpanStart(field.getText()) >= 0;
+                boolean lateMark = (mode.equals("lateMark") || mode.equals("lateCaret"))
+                        && BaseInputConnection.getComposingSpanStart(field.getText()) >= 0;
                 if (previousStart != previousEnd && (lateMark || mode.equals("rejectMark"))) {
                     // The selection callback can lag behind the editor read that acknowledges a mark.
-                    getSystemService(InputMethodManager.class).updateSelection(field, previousStart, previousEnd, -1, -1);
+                    int start = mode.equals("lateCaret") ? previousEnd : previousStart;
+                    getSystemService(InputMethodManager.class).updateSelection(field, start, previousEnd, -1, -1);
                 }
                 return result;
             }
@@ -214,6 +224,7 @@ public final class Editor extends Activity {
                 int to = BaseInputConnection.getComposingSpanEnd(field.getText());
                 if (from >= 0 && to > from) {
                     if (intent.getBooleanExtra("atCaret", false)) from = to;
+                    holdMarkRead = intent.getBooleanExtra("holdRead", false);
                     if (intent.getBooleanExtra("retire", false)) {
                         field.clearComposingText();
                         field.setSelection(from, to);

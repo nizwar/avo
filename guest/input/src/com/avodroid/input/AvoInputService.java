@@ -412,8 +412,7 @@ public final class AvoInputService extends InputMethodService {
         JSONObject basis = edit.optJSONObject("basis");
         boolean changedRange = replaced > 0 && basis != null && (replaced != text.length()
                 || !basis.optString("text").startsWith(text, target - basis.optInt("offset")));
-        boolean readText = (select || replaced > 0) && anchor >= 0 && text.length() <= MAX_CONTEXT_LENGTH
-                && !privateEditor(getCurrentInputEditorInfo());
+        boolean readText = text.length() <= MAX_CONTEXT_LENGTH && !privateEditor(getCurrentInputEditorInfo());
         // Read after endBatchEdit. Reports for the previous edit can arrive while this mark
         // is in flight. Settle its ownership before acknowledging it to the Mac.
         readForEdit(() -> {
@@ -422,18 +421,19 @@ public final class AvoInputService extends InputMethodService {
             return (SurroundingText) null;
         }, live -> {
             if (!composing) {
-                // An editor can still be reporting the displaced selection after writing the mark.
-                // A composing span also confirms a replacement that kept the original text.
-                int displaced = Math.min(start, end);
-                if (Math.abs(end - start) != replaced || !textEndsAtCaret(live, displaced, text)
-                        || !(changedRange || hasComposingSpan(live, displaced, displaced + text.length()))) {
+                // The report can show the old selection or just its caret. The editor's
+                // composing span identifies the applied mark at its current position.
+                int caret = live == null ? -1 : live.getOffset() + live.getSelectionEnd();
+                int first = caret - text.length();
+                boolean displaced = changedRange && Math.min(start, end) == first && Math.abs(end - start) == replaced;
+                if (!textEndsAtCaret(live, first, text) || !(hasComposingSpan(live, first, caret) || displaced)) {
                     markSequence = 0;
                     return;
                 }
                 composing = true;
                 markSequence = ack;
-                markStart = displaced;
-                start = end = markEnd = displaced + text.length();
+                markStart = first;
+                start = end = markEnd = caret;
             }
             if (!select) return;
             // A filter can shorten the mark. Clamp its selection to the editor's span.
