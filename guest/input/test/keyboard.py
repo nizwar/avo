@@ -405,6 +405,17 @@ with connection() as keyboard:
                 keyboard.edit("commit", text="字", afterMark=keyboard.sequence)
             expect("Axy" if retire else "A字", "SEED")
 
+        # A delayed selection notification can also report the same caret with a live WebView mark.
+        editor(web=True, range_editor="native")
+        keyboard.attach()
+        keyboard.context(keyboard.edit("commit", text="A"))
+        marked = keyboard.context(keyboard.edit("mark", text="xy"))
+        shell(f"am broadcast --receiver-foreground -a {package}.REPORT_SELECTION -p {package} --ei caret {marked['end']}")
+        confirmed = keyboard.context(keyboard.read())
+        assert confirmed.get("markSequence") == keyboard.sequence, confirmed
+        keyboard.edit("commit", text="字", afterMark=keyboard.sequence)
+        expect("A字", "SEED")
+
         editor(range_editor="noMarkInfo")
         keyboard.attach()
         keyboard.context(keyboard.edit("commit", text="A"))

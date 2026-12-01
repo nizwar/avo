@@ -156,12 +156,13 @@ public final class AvoInputService extends InputMethodService {
             return;
         }
         long sequence = edit.optLong("sequence", -1);
-        if (!ime.attached || ime.editPending || sequence != ime.ack + 1) return;
+        if (!ime.attached || sequence != ime.ack + 1) return;
         if (ime.checkingMarkEnd) {
             // The Mac sends one edit per receipt. Keep it behind the outstanding editor read.
             if (ime.editWaitingForMark == null) ime.editWaitingForMark = edit;
             return;
         }
+        if (ime.editPending) return;
         ime.ack = sequence;
         // A queued candidate for a rejected or retired mark must not replace a different selection.
         if (edit.has("afterMark") && edit.optLong("afterMark") != ime.markSequence) {
@@ -197,6 +198,22 @@ public final class AvoInputService extends InputMethodService {
 
     private void continueMark(InputConnection connection, JSONObject edit) {
         int from = markStart, to = markEnd;
+        verifyMark(connection, current -> {
+            if (current != MarkStatus.ACTIVE) {
+                // Preserve the editor's text when it exposes no composing information.
+                if (current == MarkStatus.UNAVAILABLE) connection.finishComposingText();
+                clearMark();
+                return;
+            }
+            composing = true;
+            markStart = from;
+            markEnd = to;
+            applyBatch(connection, edit, -1);
+        });
+    }
+
+    private void verifyMark(InputConnection connection, Consumer<MarkStatus> complete) {
+        int from = markStart, to = markEnd;
         ObservedMark mark = observedMark;
         int before = mark.style == MarkStyle.PLAIN ? mark.sample.before(Math.min(start, end)) : 1;
         int after = mark.style == MarkStyle.PLAIN ? mark.sample.after(Math.max(start, end)) : 1;
@@ -218,16 +235,7 @@ public final class AvoInputService extends InputMethodService {
             return styled ? MarkStatus.ACTIVE : MarkStatus.ENDED;
         }, current -> {
             cursorRequest = null;
-            if (current != MarkStatus.ACTIVE) {
-                // Preserve the editor's text when it exposes no composing information.
-                if (current == MarkStatus.UNAVAILABLE) connection.finishComposingText();
-                clearMark();
-                return;
-            }
-            composing = true;
-            markStart = from;
-            markEnd = to;
-            applyBatch(connection, edit, -1);
+            complete.accept(current);
         });
     }
 
@@ -747,6 +755,7 @@ public final class AvoInputService extends InputMethodService {
 
     @Override public void onUpdateSelection(int oldStart, int oldEnd, int newStart, int newEnd, int candidatesStart, int candidatesEnd) {
         super.onUpdateSelection(oldStart, oldEnd, newStart, newEnd, candidatesStart, candidatesEnd);
+        if (checkingMarkEnd && editPending) return; // The pending cursor snapshot settles this report.
         if (candidatesStart < 0 && composing && markSequence != 0 && !editPending
                 && attached && !privateEditor(getCurrentInputEditorInfo())) {
             // A selection report can predate an already acknowledged mark. Verify the reported
@@ -754,7 +763,13 @@ public final class AvoInputService extends InputMethodService {
             checkingMarkEnd = true;
             start = newStart;
             end = newEnd;
-            publish();
+            InputConnection connection = getCurrentInputConnection();
+            if (observedMark != null && observedMark.style == MarkStyle.PLAIN && connection != null) {
+                verifyMark(connection, current -> {
+                    checkingMarkEnd = false;
+                    if (current != MarkStatus.ACTIVE) clearMark();
+                });
+            } else publish();
             return;
         }
         checkingMarkEnd = false;
