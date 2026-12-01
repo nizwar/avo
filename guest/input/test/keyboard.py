@@ -220,14 +220,31 @@ with connection() as keyboard:
             expected = "Xa中!c" if report_caret else "Xa!c"
             expect(expected if retire else "Xa字!c", "SEED")
 
-        for marked in ("b", "中"):
-            editor(range_editor="rejectMark")
-            keyboard.attach()
-            keyboard.context(keyboard.edit("commit", text="abc"))
-            keyboard.edit("mark", text=marked, **{"from": 1, "to": 2})
-            keyboard.edit("commit", text="候选", afterMark=keyboard.sequence)
-            keyboard.edit("commit", text="!")
-            expect("ab!c", "SEED")
+        for mode, expected in (("rejectMark", "ab!c"), ("selection", "a候选!c")):
+            for marked in ("b", "中"):
+                for batched in (False, True):
+                    editor(range_editor=mode)
+                    keyboard.attach()
+                    keyboard.context(keyboard.edit("commit", text="abc"))
+                    with editor_batch() if batched else contextlib.nullcontext():
+                        receipt = keyboard.edit("mark", text=marked, **{"from": 1, "to": 2})
+                        mark = keyboard.sequence
+                        assert receipt.get("markSequence") == (mark if mode == "selection" else None), receipt
+                        keyboard.edit("commit", text="候选", afterMark=mark)
+                    keyboard.edit("commit", text="!")
+                    expect(expected, "SEED")
+
+        editor(range_editor="selection", max_length=3)
+        keyboard.attach()
+        keyboard.context(keyboard.edit("commit", text="abc"))
+        with editor_batch():
+            # The length filter keeps only x. Its actual span can still accept a candidate.
+            filtered = keyboard.context(keyboard.edit("mark", text="xy", caretStart=0, caretEnd=2,
+                                                     **{"from": 1, "to": 2}))
+            assert filtered.get("markSequence") == keyboard.sequence and filtered["text"] == "axc", filtered
+            assert (filtered["start"], filtered["end"]) == (1, 2), filtered
+            keyboard.edit("commit", text="字", afterMark=keyboard.sequence)
+        expect("a字c", "SEED")
 
         left, shift_left, shift_right = (21, 0), (21, 0x41), (22, 0x41)
         long_tail = "Z" * 600  # The host sees at most 512 units past the caret.

@@ -470,15 +470,22 @@ public final class AvoInputService extends InputMethodService {
             connection.getCursorCapsMode(0); // An ordered editor query that returns no text.
             return (SurroundingText) null;
         }, live -> {
-            if (!composing) {
-                // The report can show the old selection or just its caret. The editor's
-                // composing span identifies the applied mark at its current position.
+            boolean unreportedRange = !selectionReported && replaced > 0;
+            if (!composing || unreportedRange) {
+                // A batched editor can accept the IPC request without applying the mark.
+                // Its live span or the changed target text must confirm ownership.
                 int caret = live == null ? -1 : live.getOffset() + live.getSelectionEnd();
                 int first = caret - text.length();
-                boolean displaced = changedRange && Math.min(start, end) == first && Math.abs(end - start) == replaced;
-                if (!textEndsAtCaret(live, first, text) || !(hasComposingSpan(live, first, caret) || displaced)) {
-                    markSequence = 0;
-                    return;
+                boolean displaced = Math.min(start, end) == first && Math.abs(end - start) == replaced;
+                boolean changedAtCaret = changedRange && (displaced || unreportedRange && first == target);
+                if (!textEndsAtCaret(live, first, text) || !(changedAtCaret || hasComposingSpan(live, first, caret))) {
+                    // A length filter may keep only part of the mark at the requested range.
+                    if (!unreportedRange || first >= target || live == null || live.getSelectionStart() != live.getSelectionEnd()
+                            || !hasComposingSpan(live, target, caret)) {
+                        clearMark();
+                        return;
+                    }
+                    first = target;
                 }
                 composing = true;
                 markSequence = ack;
@@ -488,7 +495,7 @@ public final class AvoInputService extends InputMethodService {
             if (!select) return;
             // A filter can shorten the mark. Clamp its selection to the editor's span.
             int from, length;
-            if (selectionReported) {
+            if (selectionReported || unreportedRange) {
                 if (markStart < 0 || markEnd < markStart) return;
                 from = markStart;
                 length = markEnd - markStart;

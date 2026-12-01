@@ -41,6 +41,7 @@ public final class Editor extends Activity {
     private boolean clipboardChanged;
     private String prefixOn;
     private boolean holdMarkRead;
+    private boolean batchingSelection;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -162,7 +163,7 @@ public final class Editor extends Activity {
                 boolean result = super.endBatchEdit();
                 boolean lateMark = (mode.equals("lateMark") || mode.equals("lateCaret"))
                         && BaseInputConnection.getComposingSpanStart(field.getText()) >= 0;
-                if (previousStart != previousEnd && (lateMark || mode.equals("rejectMark"))) {
+                if (!batchingSelection && previousStart != previousEnd && (lateMark || mode.equals("rejectMark"))) {
                     // The selection callback can lag behind the editor read that acknowledges a mark.
                     int start = mode.equals("lateCaret") ? previousEnd : previousStart;
                     getSystemService(InputMethodManager.class).updateSelection(field, start, previousEnd, -1, -1);
@@ -222,7 +223,8 @@ public final class Editor extends Activity {
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             if ((getPackageName() + ".BATCH").equals(intent.getAction())) {
-                if (intent.getBooleanExtra("begin", false)) field.beginBatchEdit();
+                batchingSelection = intent.getBooleanExtra("begin", false);
+                if (batchingSelection) field.beginBatchEdit();
                 else field.endBatchEdit();
                 return;
             }
