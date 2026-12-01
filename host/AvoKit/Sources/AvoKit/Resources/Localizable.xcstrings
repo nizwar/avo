@@ -8,6 +8,12 @@
             "state" : "translated",
             "value" : "%1$@ (build %2$@)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（内部版本 %@）"
+          }
         }
       }
     },
@@ -17,6 +23,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ tidak ada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不存在。"
           }
         }
       }
@@ -28,6 +40,12 @@
             "state" : "translated",
             "value" : "%@ tidak cocok dengan checksum SHA-256 rilisnya. Coba unduh lagi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 与版本的 SHA-256 校验和不匹配。尝试再次下载。"
+          }
         }
       }
     },
@@ -37,6 +55,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ tidak tampak seperti bagian dari image Android."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 看起来不像 Android 镜像的一部分。"
           }
         }
       }
@@ -48,6 +72,12 @@
             "state" : "translated",
             "value" : "Checksum %@ tidak cocok."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 校验和验证失败。"
+          }
         }
       }
     },
@@ -57,6 +87,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ukuran %@ salah."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 尺寸错误。"
           }
         }
       }
@@ -68,6 +104,12 @@
             "state" : "translated",
             "value" : "%@ berisi file Avo sendiri atau data Android. Pilih folder lain untuk dibagikan."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 保存的是 Avo 自己的文件或者 Android 的数据。选择另一个文件夹进行共享。"
+          }
         }
       }
     },
@@ -77,6 +119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ berisi data Android lain, bukan data yang dipakai Avo di sana. Pilih lagi di Pengaturan › Storage untuk memakainya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 保存有除此处使用的数据 Avo 之外的其他 Android 数据。在“设置”>“存储”中再次选择它即可使用它。"
           }
         }
       }
@@ -89,6 +137,12 @@
             "state" : "translated",
             "value" : "%@ menghalangi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 碍事。"
+          }
         }
       }
     },
@@ -98,6 +152,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ tidak ditemukan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 丢失"
           }
         }
       }
@@ -109,6 +169,12 @@
             "state" : "translated",
             "value" : "%@ bukan tautan rilis GitHub."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不是 GitHub 发布链接。"
+          }
         }
       }
     },
@@ -118,6 +184,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ bukan folder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不是文件夹。"
           }
         }
       }
@@ -129,6 +201,12 @@
             "state" : "translated",
             "value" : "%@ tidak terinstal."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 未安装。"
+          }
         }
       }
     },
@@ -138,6 +216,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ termasuk aplikasi sistem Android dan tidak bisa diuninstal. Reset Android menghapus aplikasi Google."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 是 Android 系统应用的一部分，无法卸载。重置 Android 会删除 Google 应用。"
           }
         }
       }
@@ -155,6 +239,12 @@
             "state" : "translated",
             "value" : "%@ terlalu besar (%@)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 出乎意料地大（%@）。"
+          }
         }
       }
     },
@@ -164,6 +254,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ melewati batas waktu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 超时。"
           }
         }
       }
@@ -175,6 +271,12 @@
             "state" : "translated",
             "value" : "Disk %1$lld GB langsung memakai seluruh ukurannya di “%2$@”, yang hanya punya %3$@ ruang kosong."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld GB 磁盘在“%@”上占据其完整大小，其中有 %@ 可用。"
+          }
         }
       }
     },
@@ -184,6 +286,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Checkpoint sedang dipulihkan. Coba lagi setelah selesai."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查点正在恢复。完成后重试。"
           }
         }
       }
@@ -195,6 +303,12 @@
             "state" : "translated",
             "value" : "Sebuah perintah di Android tidak selesai."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 中的命令未完成。"
+          }
         }
       }
     },
@@ -204,6 +318,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jari bernama “%@” sudah terdaftar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名为“%@”的手指已被注册。"
           }
         }
       }
@@ -215,6 +335,12 @@
             "state" : "translated",
             "value" : "Nama jari tidak boleh berisi baris baru atau karakter kontrol lain."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手指的名称不能包含换行符或其他控制字符。"
+          }
         }
       }
     },
@@ -224,6 +350,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Izinkan Avo di Pengaturan Sistem › Privasi & Keamanan › Kamera, atau pilih kamera lain di Avo › Pengaturan › Perangkat."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在系统设置 > 隐私与安全性 > 摄像头中允许 Avo，或在 Avo > 设置 > 设备中选择其他摄像头。"
           }
         }
       }
@@ -235,6 +367,12 @@
             "state" : "translated",
             "value" : "Android sudah punya “%@”. Pilih jari lain untuk ditambahkan."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 已有“%@”。选择要添加的另一个手指。"
+          }
         }
       }
     },
@@ -244,6 +382,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android menjawab dengan cara yang tidak dipahami Avo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 以 Avo 不明白的方式回答。"
           }
         }
       }
@@ -255,6 +399,12 @@
             "state" : "translated",
             "value" : "Android menutup koneksi sebelum Avo selesai."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 在 Avo 完成之前关闭了连接。"
+          }
         }
       }
     },
@@ -264,6 +414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android tidak dapat memeriksa kunci layar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 无法检查屏幕锁定。"
           }
         }
       }
@@ -275,6 +431,12 @@
             "state" : "translated",
             "value" : "Android tidak bisa mengindeks file yang dibagikan."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 无法索引共享文件。"
+          }
         }
       }
     },
@@ -284,6 +446,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android tidak bisa menyimpan file."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 无法保存文件。"
           }
         }
       }
@@ -295,6 +463,12 @@
             "state" : "translated",
             "value" : "Android tidak bisa menyimpan file: %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 无法保存文件：%@。"
+          }
         }
       }
     },
@@ -304,6 +478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android tidak bisa dimulai: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 无法启动：%@"
           }
         }
       }
@@ -315,6 +495,12 @@
             "state" : "translated",
             "value" : "Android tidak mengizinkan Avo terhubung."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 没有让 Avo 连接。"
+          }
         }
       }
     },
@@ -324,6 +510,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android tidak bisa mencantumkan aplikasinya"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 未列出其应用"
           }
         }
       }
@@ -335,6 +527,12 @@
             "state" : "translated",
             "value" : "Android tidak memberikan daftar aplikasinya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 未列出其应用。"
+          }
         }
       }
     },
@@ -344,6 +542,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android tidak memberikan daftar sidik jarinya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 没有列出其指纹。"
           }
         }
       }
@@ -355,6 +559,12 @@
             "state" : "translated",
             "value" : "Android tidak merespons."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 没有回复。"
+          }
         }
       }
     },
@@ -364,6 +574,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android tidak memberi tahu volumenya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 没有说它的体积。"
           }
         }
       }
@@ -375,6 +591,12 @@
             "state" : "translated",
             "value" : "Android tidak menerima perubahan ini: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 未取零：%@"
+          }
         }
       }
     },
@@ -384,6 +606,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android gagal menguninstal %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 未卸载 %@"
           }
         }
       }
@@ -395,6 +623,12 @@
             "state" : "translated",
             "value" : "Android tidak mendukung ini: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 不支持此：%@"
+          }
         }
       }
     },
@@ -404,6 +638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android belum punya aplikasi atau data, jadi belum ada yang bisa disimpan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 还没有应用或数据，所以没有什么可保留的。"
           }
         }
       }
@@ -415,6 +655,12 @@
             "state" : "translated",
             "value" : "Android sedang diubah; instalasi tidak bisa dihentikan lagi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 已被更改；安装无法再停止。"
+          }
         }
       }
     },
@@ -424,6 +670,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kunci Android sedang dibuka."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 已解锁。"
           }
         }
       }
@@ -435,6 +687,12 @@
             "state" : "translated",
             "value" : "Android terkunci oleh kunci layarnya. Buka kuncinya di Avo untuk membuka aplikasi Anda."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 被屏幕锁定锁定。在 Avo 中解锁以打​​开你的应用。"
+          }
         }
       }
     },
@@ -444,6 +702,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android tidak berjalan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 未运行。"
           }
         }
       }
@@ -455,6 +719,12 @@
             "state" : "translated",
             "value" : "penyimpanan Android penuh; uninstal aplikasi atau hapus datanya untuk memberi ruang, atau gunakan Ubah Ukuran di Pengaturan › Storage, yang menghapus data Android"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 存储空间不足；卸载应用或清除其数据以腾出空间，或使用“设置”>“存储”中的“更改大小”，这会删除 Android 的数据"
+          }
         }
       }
     },
@@ -464,6 +734,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android sedang dimulai ulang"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 正在重启"
           }
         }
       }
@@ -475,6 +751,12 @@
             "state" : "translated",
             "value" : "Android sedang berjalan. Hentikan Android untuk mengubah tempat datanya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 正在运行。停止 Android 以更改其数据所在位置。"
+          }
         }
       }
     },
@@ -484,6 +766,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android sedang dimulai atau dihentikan. Coba lagi sebentar lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 正在启动或停止。稍后再试一次。"
           }
         }
       }
@@ -495,6 +783,12 @@
             "state" : "translated",
             "value" : "Android menunggu karena disk Mac penuh. Kosongkan sebagian ruang, lalu Android berjalan lagi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 正在等待，因为 Mac 的磁盘已满。释放一些空间，Android 继续。"
+          }
         }
       }
     },
@@ -504,6 +798,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android menunggu karena “%@” penuh. Kosongkan sebagian ruang di sana, lalu Android berjalan lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 正在等待，因为“%@”已满。释放一些空间，Android 继续。"
           }
         }
       }
@@ -515,6 +815,12 @@
             "state" : "translated",
             "value" : "Android menyimpan penyimpanannya di disk ini. Avo sedang menghentikan Android; keluarkan disk lagi sebentar lagi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 将其存储保留在该磁盘上。Avo 正在停止 Android；稍后再次弹出磁盘。"
+          }
         }
       }
     },
@@ -524,6 +830,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android terus memulai ulang, jadi Avo menghentikannya. Jalankan Android untuk mencoba lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 不断重启，所以 Avo 将其停止。启动 Android 重试。"
           }
         }
       }
@@ -541,6 +853,12 @@
             "state" : "translated",
             "value" : "Android butuh ruang kosong %@ di %@, tetapi hanya ada %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 需要 %@ 中免费的 %@，但有 %@。"
+          }
         }
       }
     },
@@ -550,6 +868,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android tidak lagi punya widget ini."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 不再有这个小组件。"
           }
         }
       }
@@ -561,6 +885,12 @@
             "state" : "translated",
             "value" : "Android menolak permintaan Avo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 拒绝了 Avo 的请求。"
+          }
         }
       }
     },
@@ -570,6 +900,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android melaporkan kesalahan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 报错。"
           }
         }
       }
@@ -581,6 +917,12 @@
             "state" : "translated",
             "value" : "Android memulai ulang saat dinyalakan dengan Magisk, jadi Avo menyalakannya lagi tanpa root. Aplikasi dan data Anda tetap seperti semula."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 在用 Magisk 启动时重新启动，所以 Avo 在没有 root 的情况下再次启动。你的应用和数据保持原样。"
+          }
         }
       }
     },
@@ -590,6 +932,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android dimulai ulang agar partisi sistemnya bisa ditulisi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 重新启动以使其系统分区可写。"
           }
         }
       }
@@ -601,6 +949,12 @@
             "state" : "translated",
             "value" : "Android dimulai ulang dengan aplikasi Google."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 将随 Google 应用一起重启。"
+          }
         }
       }
     },
@@ -610,6 +964,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android dimulai ulang dengan verified boot nonaktif."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 重新启动并验证启动关闭。"
           }
         }
       }
@@ -621,6 +981,12 @@
             "state" : "translated",
             "value" : "Android dimulai ulang tanpa aplikasi Google."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 在没有 Google 应用的情况下重新启动。"
+          }
         }
       }
     },
@@ -630,6 +996,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android tidak menampilkan apa pun dengan GPU dalam satu menit."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 一分钟内 GPU 上没有任何显示。"
           }
         }
       }
@@ -641,6 +1013,12 @@
             "state" : "translated",
             "value" : "Android memakai image ini. Pilih image lain terlebih dahulu."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 以此镜像开头。首先选择另一个。"
+          }
         }
       }
     },
@@ -650,6 +1028,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android masih mencantumkan Google Play: aplikasi Google ini tidak diinstal oleh Avo ini, jadi Avo tidak punya daftar file-nya. Reset Android untuk menghapusnya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 仍列出 Google Play：这些 Google 应用不是由该 Avo 安装的，因此它没有其文件列表。重置 Android 将其删除。"
           }
         }
       }
@@ -661,6 +1045,12 @@
             "state" : "translated",
             "value" : "Android berhenti merespons"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 停止响应"
+          }
         }
       }
     },
@@ -670,6 +1060,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android dihentikan agar “%@” bisa dikeluarkan. Keluarkan lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 已停止，因此可以弹出“%@”。再次弹出。"
           }
         }
       }
@@ -681,6 +1077,12 @@
             "state" : "translated",
             "value" : "Android berhenti dua kali dalam 10 menit saat memakai GPU."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 使用 GPU 时，10 分钟内停止两次。"
+          }
         }
       }
     },
@@ -690,6 +1092,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android berhenti saat dimulai dengan GPU."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 在 GPU 上启动时停止。"
           }
         }
       }
@@ -701,6 +1109,12 @@
             "state" : "translated",
             "value" : "Android menerima kunci layar, tetapi layar kuncinya tetap tampil. Coba lagi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 锁屏了，但锁屏一直亮着。再试一次。"
+          }
         }
       }
     },
@@ -710,6 +1124,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reset Android selesai, tetapi Avo tidak bisa menghapus %@ di samping datanya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 已重置，但 Avo 无法删除 %@ 及其数据旁边的内容。"
           }
         }
       }
@@ -721,6 +1141,12 @@
             "state" : "translated",
             "value" : "Android dihentikan sebelum siap."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 还没准备好就被停止了。"
+          }
         }
       }
     },
@@ -730,6 +1156,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android dihentikan saat aplikasi Google sedang diinstal. Avo menyelesaikan atau membatalkan instalasinya saat Android dijalankan berikutnya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 在安装 Google 应用时被停止。Avo 会在 Android 下次启动时完成或撤消安装。"
           }
         }
       }
@@ -741,6 +1173,12 @@
             "state" : "translated",
             "value" : "Android dihentikan saat aplikasi Google sedang dihapus. Avo menyelesaikan penghapusannya saat Android dimulai lagi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 已停止，同时 Google 应用正在被删除。Avo 会在 Android 下次启动时完成删除它们。"
+          }
         }
       }
     },
@@ -750,6 +1188,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android dihentikan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 已被停用。"
           }
         }
       }
@@ -761,6 +1205,12 @@
             "state" : "translated",
             "value" : "Setelan Android menambahkan jari yang menyentuh sensor. Pilih salah satu jari Anda."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的设置添加了触摸传感器的手指。选择一根手指。"
+          }
         }
       }
     },
@@ -770,6 +1220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jawaban Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的回答"
           }
         }
       }
@@ -781,6 +1237,12 @@
             "state" : "translated",
             "value" : "Checkpoint Android tidak bisa ikut ke “%@”. Simpan salinan lama untuk menyimpannya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的检查点不能出现在“%@”上。保留旧副本以保留它们。"
+          }
         }
       }
     },
@@ -790,6 +1252,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data Android tidak bisa berada di folder yang disinkronkan ke cloud (iCloud Drive, Dropbox, Google Drive …): datanya terus berubah selama Android berjalan. Pilih folder di Mac ini atau di sebuah drive."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的数据不能位于同步到云端的文件夹中（iCloud Drive、Dropbox、Google Drive ...）：它在 Android 运行时一直在变化。选择此 Mac 或驱动器上的文件夹。"
           }
         }
       }
@@ -801,6 +1269,12 @@
             "state" : "translated",
             "value" : "Data Android tidak bisa berada di volume jaringan. Pilih drive yang tersambung ke Mac ini."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的数据不能在网络宗卷上。选择连接到该 Mac 的驱动器。"
+          }
         }
       }
     },
@@ -810,6 +1284,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data Android sedang dihapus. Coba lagi setelah selesai."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的数据正在被删除。完成后重试。"
           }
         }
       }
@@ -821,6 +1301,12 @@
             "state" : "translated",
             "value" : "Data Android tidak tersedia."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的数据不可用。"
+          }
         }
       }
     },
@@ -830,6 +1316,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data Android sudah ada di sana."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 数据已存在。"
           }
         }
       }
@@ -841,6 +1333,12 @@
             "state" : "translated",
             "value" : "Reset pabrik Android tidak selesai: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 恢复出厂设置未完成：%@"
+          }
         }
       }
     },
@@ -850,6 +1348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Penyimpanan Android bisa tumbuh hingga %1$@; “%2$@” punya %3$@ ruang kosong. Android kehabisan ruang jika drive penuh."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的存储空间可以增长到 %@；“%@”有免费的 %@。当驱动器已满时，Android 空间不足。"
           }
         }
       }
@@ -861,6 +1365,12 @@
             "state" : "translated",
             "value" : "Penyimpanan Android bisa tumbuh hingga %1$lld GB; “%2$@” punya %3$@ ruang kosong. Android kehabisan ruang jika drive penuh."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的存储空间可以增长到 %lld GB；“%@”有免费的 %@。当驱动器已满时，Android 空间不足。"
+          }
         }
       }
     },
@@ -870,6 +1380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Folder penyimpanan Android tidak ada: %@. Pilih tempat data Android."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的存储文件夹丢失：%@。选择 Android 的数据所在位置。"
           }
         }
       }
@@ -881,6 +1397,12 @@
             "state" : "translated",
             "value" : "Penyimpanan Android sudah dibuat (%@). Ukurannya hanya bisa berubah bila data Android dihapus: gunakan Ubah Ukuran… di Pengaturan › Storage."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的存储已创建（%@）。仅当 Android 的数据被删除时，其大小才会改变：使用“设置”>“存储”中的“更改大小…”。"
+          }
         }
       }
     },
@@ -890,6 +1412,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Penyimpanan Android ada di “%@”, yang tidak tersambung. Sambungkan, atau pilih tempat data Android."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的存储位于“%@”上，未连接。连接它，或者选择 Android 的数据所在的位置。"
           }
         }
       }
@@ -901,6 +1429,12 @@
             "state" : "translated",
             "value" : "Penyimpanan Android harus antara %1$lld dan %2$lld GB."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的存储空间必须在 %lld 和 %lld GB 之间。"
+          }
         }
       }
     },
@@ -910,6 +1444,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partisi sistem Android tetap hanya-baca"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的系统分区保持只读状态"
           }
         }
       }
@@ -921,6 +1461,12 @@
             "state" : "translated",
             "value" : "Jawab pertanyaan macOS untuk melihat kamera Mac di sini."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答 macOS 的问题可以在这里查看 Mac 的摄像头。"
+          }
         }
       }
     },
@@ -930,6 +1476,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo Widgets tidak menjawab."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo Widgets 没有回答。"
           }
         }
       }
@@ -941,6 +1493,12 @@
             "state" : "translated",
             "value" : "Avo tidak dapat mengatur volume Android ini."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 无法设置该 Android 的音量。"
+          }
         }
       }
     },
@@ -950,6 +1508,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo tidak dapat membuka kunci Android ini."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 无法解锁此 Android。"
           }
         }
       }
@@ -961,6 +1525,12 @@
             "state" : "translated",
             "value" : "Avo tidak menemukan %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 找不到 %@。"
+          }
         }
       }
     },
@@ -970,6 +1540,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reset Android tidak bisa dilakukan selama datanya tidak bisa dijangkau. %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当无法访问 Avo 的数据时，无法重置 Android。%@"
           }
         }
       }
@@ -981,6 +1557,12 @@
             "state" : "translated",
             "value" : "Avo tidak bisa memakai kamera Mac"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 无法使用 Mac 的摄像头"
+          }
         }
       }
     },
@@ -990,6 +1572,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo tidak bisa menghubungi Android (%@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 无法联系 Android (%@)。"
           }
         }
       }
@@ -1001,6 +1589,12 @@
             "state" : "translated",
             "value" : "Avo tidak bisa menghapus data Android: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 无法删除 Android 的数据：%@"
+          }
         }
       }
     },
@@ -1010,6 +1604,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo tidak bisa menghubungi server build Android Google: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 无法访问 Google 的 Android 构建服务器：%@"
           }
         }
       }
@@ -1021,6 +1621,12 @@
             "state" : "translated",
             "value" : "Avo tidak mengirim laporan ini ke mana pun. Lampirkan ke pesan Anda untuk pengembang Avo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 不会将此报告发送到任何地方。将其附加到你给 Avo 开发人员的消息中。"
+          }
         }
       }
     },
@@ -1030,6 +1636,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo tidak mengenal Android %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 不认识 Android %@。"
           }
         }
       }
@@ -1041,6 +1653,12 @@
             "state" : "translated",
             "value" : "Avo sedang mengubah aplikasi Google."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 已经在更改 Google 应用。"
+          }
         }
       }
     },
@@ -1050,6 +1668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo sudah sedang memindahkan tempat data Android."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 已经在更改 Android 的数据所在位置。"
           }
         }
       }
@@ -1061,6 +1685,12 @@
             "state" : "translated",
             "value" : "Avo meminta izin memakai kamera"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 要求使用相机"
+          }
         }
       }
     },
@@ -1070,6 +1700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo sedang mengubah aplikasi Google, dan selama itu Avo memulai ulang Android sendiri. Tunggu sampai selesai."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 正在更改 Google 应用，并会自行重启 Android。请等待完成。"
           }
         }
       }
@@ -1081,6 +1717,12 @@
             "state" : "translated",
             "value" : "Avo sedang memindahkan tempat data Android. Android berjalan setelah selesai."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 正在更改 Android 的数据所在位置。完成后，Android 启动。"
+          }
         }
       }
     },
@@ -1090,6 +1732,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo sedang memindahkan tempat data Android. Lakukan Reset Android setelah selesai."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 正在更改 Android 的数据所在位置。完成后重置 Android。"
           }
         }
       }
@@ -1101,6 +1749,12 @@
             "state" : "translated",
             "value" : "Avo sedang menyalin data Android di disk ini. Keluarkan setelah penyalinan selesai."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 正在将 Android 的数据复制到该磁盘上。复制完成后将其弹出。"
+          }
         }
       }
     },
@@ -1110,6 +1764,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo sedang ditutup."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 正在退出。"
           }
         }
       }
@@ -1121,6 +1781,12 @@
             "state" : "translated",
             "value" : "Avo sedang memulai ulang untuk menyelesaikan pembaruannya. Coba lagi sebentar lagi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 正在重新启动以完成更新。稍后再试一次。"
+          }
         }
       }
     },
@@ -1130,6 +1796,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo menyimpan paling banyak %lld jari. Hapus salah satunya dulu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 最多保留 %lld 个指纹。请先移除一个。"
           }
         }
       }
@@ -1141,6 +1813,12 @@
             "state" : "translated",
             "value" : "Laporan masalah Avo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 问题报告"
+          }
         }
       }
     },
@@ -1150,6 +1828,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo hanya menghapus image yang dipasangnya sendiri."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 仅删除它自己安装的镜像。"
           }
         }
       }
@@ -1161,6 +1845,12 @@
             "state" : "translated",
             "value" : "Layanan latar belakang Avo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 的后台服务"
+          }
         }
       }
     },
@@ -1170,6 +1860,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Layanan latar belakang Avo tidak bisa dihubungi (%@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 后台服务无法访问（%@）。"
           }
         }
       }
@@ -1181,6 +1877,12 @@
             "state" : "translated",
             "value" : "Log Avo dari 3 jam terakhir"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 最近 3 小时的日志"
+          }
         }
       }
     },
@@ -1190,6 +1892,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Penyimpanan Avo sendiri sudah berisi salinan data Android. Pakai salinan itu, atau gantikan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 自己的存储已经保存了 Android 的数据副本。使用它，或者更换它。"
           }
         }
       }
@@ -1201,6 +1909,12 @@
             "state" : "translated",
             "value" : "Pengaturan Avo, serta status, renderer, dan penyimpanan Android"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 的设置，以及 Android 的状态、渲染器和存储"
+          }
         }
       }
     },
@@ -1210,6 +1924,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kamera belakang"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "后置相机"
           }
         }
       }
@@ -1221,6 +1941,12 @@
             "state" : "translated",
             "value" : "Sebelum mengganti profil perangkat"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改设备配置之前"
+          }
         }
       }
     },
@@ -1230,6 +1956,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sebelum menginstal aplikasi Google"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装 Google 应用之前"
           }
         }
       }
@@ -1241,6 +1973,12 @@
             "state" : "translated",
             "value" : "Sebelum menghapus aplikasi Google"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 Google 应用之前"
+          }
         }
       }
     },
@@ -1250,6 +1988,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sebelum memulihkan checkpoint"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复检查点之前"
           }
         }
       }
@@ -1261,6 +2005,12 @@
             "state" : "translated",
             "value" : "Sebelum memulai %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动前 %@"
+          }
         }
       }
     },
@@ -1270,6 +2020,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sebelum memulai versi Android lain"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在启动另一个 Android 版本之前"
           }
         }
       }
@@ -1281,6 +2037,12 @@
             "state" : "translated",
             "value" : "Sebelum mengaktifkan root"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启 root 之前"
+          }
         }
       }
     },
@@ -1290,6 +2052,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Build %@ tidak punya image Android untuk diunduh."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "构建 %@ 没有 Android 镜像可供下载。"
           }
         }
       }
@@ -1301,6 +2069,12 @@
             "state" : "translated",
             "value" : "Jumlah core CPU harus antara 1 dan %lld."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU 核心数必须介于 1 和 %lld 之间。"
+          }
         }
       }
     },
@@ -1310,6 +2084,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tidak bisa membuat %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法创建 %@。"
           }
         }
       }
@@ -1321,6 +2101,12 @@
             "state" : "translated",
             "value" : "Mengubah izin aplikasi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改应用的权限"
+          }
         }
       }
     },
@@ -1330,6 +2116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Checkpoint"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查点"
           }
         }
       }
@@ -1341,6 +2133,12 @@
             "state" : "translated",
             "value" : "Checkpoint memerlukan data Android di drive APFS; saat ini data ada di drive berformat %@. Pindahkan di Pengaturan › Storage › Lokasi untuk memakai checkpoint."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查点需要 APFS 驱动器上的 Android 数据；它位于格式化为 %@ 的驱动器上。将其移至设置 › 存储 › 位置以使用检查点。"
+          }
         }
       }
     },
@@ -1350,6 +2148,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pilih profil perangkat."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择设备配置。"
           }
         }
       }
@@ -1361,6 +2165,12 @@
             "state" : "translated",
             "value" : "Pilih folder di luar folder data Android."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 Android 数据文件夹之外的文件夹。"
+          }
         }
       }
     },
@@ -1370,6 +2180,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pilih folder di luar folder Avo sendiri."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 Avo 自己文件夹之外的文件夹。"
           }
         }
       }
@@ -1381,6 +2197,12 @@
             "state" : "translated",
             "value" : "Pilih zip image Android (%@) atau folder berisi file .img-nya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 Android 镜像 zip (%@) 或包含 .img 文件的文件夹。"
+          }
         }
       }
     },
@@ -1390,6 +2212,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menghapus data aplikasi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除应用的数据"
           }
         }
       }
@@ -1401,6 +2229,12 @@
             "state" : "translated",
             "value" : "Sambungkan lagi, atau pilih kamera lain di Avo › Pengaturan › Perangkat."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新连接，或者在 Avo › 设置 › 设备中选择其他摄像头。"
+          }
         }
       }
     },
@@ -1410,6 +2244,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menyalin aplikasi Google ke Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 Google 应用复制到 Android"
           }
         }
       }
@@ -1421,6 +2261,12 @@
             "state" : "translated",
             "value" : "Penyalinan ke partisi sistem"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制到系统分区"
+          }
         }
       }
     },
@@ -1430,6 +2276,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keluarkan “%@” hanya saat Android berhenti. Jika Anda mengeluarkannya saat Android berjalan, Avo menghentikan Android terlebih dahulu dan meminta Anda mengeluarkannya lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅当 Android 停止时才弹出“%@”。如果在 Android 运行时弹出，Avo 会先停止 Android 并要求你再次弹出。"
           }
         }
       }
@@ -1441,6 +2293,12 @@
             "state" : "translated",
             "value" : "Menghapus data Android"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 Android 的数据"
+          }
         }
       }
     },
@@ -1450,6 +2308,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Batas FPS harus 30, atau antara 60 dan 120."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FPS 限制必须为 30，或在 60 到 120 之间。"
           }
         }
       }
@@ -1461,6 +2325,12 @@
             "state" : "translated",
             "value" : "Jari %lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指纹 %lld"
+          }
         }
       }
     },
@@ -1470,6 +2340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kamera depan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前置摄像头"
           }
         }
       }
@@ -1481,6 +2357,12 @@
             "state" : "translated",
             "value" : "GitHub menjawab dengan status HTTP %lld."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 回复 HTTP 状态 %lld。"
+          }
         }
       }
     },
@@ -1490,6 +2372,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GitHub tidak punya rilis di %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 在 %@ 上没有发布。"
           }
         }
       }
@@ -1501,6 +2389,12 @@
             "state" : "translated",
             "value" : "GitHub menolak permintaan ini (terlalu banyak permintaan dari jaringan ini). Coba lagi nanti."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 拒绝请求（来自该网络的请求太多）。稍后再试。"
+          }
         }
       }
     },
@@ -1510,6 +2404,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jawaban GitHub bukan data rilis."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 的回答不是发布。"
           }
         }
       }
@@ -1521,6 +2421,12 @@
             "state" : "translated",
             "value" : "Beri nama jari ini."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请为指纹命名。"
+          }
         }
       }
     },
@@ -1530,6 +2436,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplikasi Google sedang diinstal."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google 应用已安装。"
           }
         }
       }
@@ -1541,6 +2453,12 @@
             "state" : "translated",
             "value" : "Aplikasi Google sudah terinstal. Untuk menginstal paket lain, reset Android terlebih dahulu."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google 应用已安装。要安装其他软件包，请先重置 Android。"
+          }
         }
       }
     },
@@ -1550,6 +2468,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplikasi Google belum bisa dihapus (%@). Avo mencoba lagi saat Android dimulai lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google 应用暂时无法移除（%@）。Avo 会在 Android 下次启动时重试。"
           }
         }
       }
@@ -1561,6 +2485,12 @@
             "state" : "translated",
             "value" : "Aplikasi Google untuk %@ masih ada di penyimpanan Android. Reset Android terlebih dahulu, lalu instal aplikasi Google untuk Android yang berjalan sekarang."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google 的 %@ 应用仍在 Android 的存储中。先重置 Android，然后为现在运行的 Android 安装 Google 应用。"
+          }
         }
       }
     },
@@ -1570,6 +2500,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplikasi Google dari instalasi sebelumnya masih ada di penyimpanan Android. Reset Android terlebih dahulu, lalu instal lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "早期安装的 Google 应用仍在 Android 的存储中。先重置 Android，然后重新安装。"
           }
         }
       }
@@ -1587,6 +2523,12 @@
             "state" : "translated",
             "value" : "Aplikasi Google gagal diinstal, dan Avo belum bisa memulihkan Android (%@). Avo mencoba lagi saat Android dijalankan berikutnya. %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google 应用尚未安装，Avo 尚无法恢复 Android (%@)。Avo 下次启动 Android 时会重试。%@"
+          }
         }
       }
     },
@@ -1596,6 +2538,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplikasi Google gagal diinstal: Android dihentikan selama instalasi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google 应用未安装：Android 在安装过程中停止。"
           }
         }
       }
@@ -1607,6 +2555,12 @@
             "state" : "translated",
             "value" : "Aplikasi Google gagal diinstal; Android tidak diubah."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google 应用未安装；Android 未更改。"
+          }
         }
       }
     },
@@ -1617,6 +2571,12 @@
             "state" : "translated",
             "value" : "Aplikasi Google gagal diinstal; Android sudah dipulihkan. %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google 应用未安装；Android 已恢复。%@"
+          }
         }
       }
     },
@@ -1626,6 +2586,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Server build Android Google menolak permintaan (HTTP %lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google 的 Android 构建服务器拒绝了请求（HTTP %lld）。"
           }
         }
       }
@@ -1643,6 +2609,12 @@
             "state" : "translated",
             "value" : "Server build Android Google menolak permintaan (HTTP %lld): %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google 的 Android 构建服务器拒绝了请求（HTTP %lld）：%@"
+          }
         }
       }
     },
@@ -1652,6 +2624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Game berat paling lancar dengan RAM minimal 8 GB."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大型游戏在至少 8 GB RAM 下运行效果最佳。"
           }
         }
       }
@@ -1663,6 +2641,12 @@
             "state" : "translated",
             "value" : "Instalasi aplikasi Google dihentikan. Android tidak diubah."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装停止。Android 未更改。"
+          }
         }
       }
     },
@@ -1672,6 +2656,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Instalasi gagal: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装失败：%@"
           }
         }
       }
@@ -1683,6 +2673,12 @@
             "state" : "translated",
             "value" : "Nama file tidak valid di manifest image: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "镜像清单中的文件名无效：%@"
+          }
         }
       }
     },
@@ -1693,6 +2689,12 @@
             "state" : "translated",
             "value" : "Manifest-nya tidak bisa dibaca oleh versi Avo ini."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的清单不是这个版本的 Avo 读取的。"
+          }
         }
       }
     },
@@ -1702,6 +2704,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Image vbmeta-nya tidak menyebutkan build Android yang mana."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的 vbmeta 镜像没有说明它是哪个 Android 版本。"
           }
         }
       }
@@ -1719,6 +2727,12 @@
             "state" : "translated",
             "value" : "Ini %1$@, dan Avo memerlukan Android %2$lld atau yang lebih baru."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它是 %@，Avo 需要 Android %lld 或更高版本。"
+          }
         }
       }
     },
@@ -1730,6 +2744,12 @@
             "state" : "translated",
             "value" : "Ini %@, sedangkan Avo memerlukan Android 16 atau yang lebih baru."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它是 %@，Avo 需要 Android 16 或更高版本。"
+          }
         }
       }
     },
@@ -1739,6 +2759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ini build %@. Avo memerlukan build userdebug, yang memungkinkannya menyiapkan Android sebagai root."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是 %@ 版本。Avo 需要 userdebug 构建，以便将 Android 设置为 root。"
           }
         }
       }
@@ -1756,6 +2782,12 @@
             "state" : "translated",
             "value" : "Ini image untuk %@, bukan untuk Apple silicon. Gunakan image Cuttlefish arm64 (%@)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是 %@ 的镜像，而不是 Apple 芯片的镜像。使用 arm64 Cuttlefish 镜像（%@）。"
+          }
         }
       }
     },
@@ -1765,6 +2797,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ini bukan image AOSP Cuttlefish (perangkatnya %@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它不是 AOSP Cuttlefish 镜像（设备是 %@）。"
           }
         }
       }
@@ -1776,6 +2814,12 @@
             "state" : "translated",
             "value" : "Jari telunjuk kiri"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左手食指"
+          }
         }
       }
     },
@@ -1785,6 +2829,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jari kelingking kiri"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左手小指"
           }
         }
       }
@@ -1796,6 +2846,12 @@
             "state" : "translated",
             "value" : "Jari tengah kiri"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左中指"
+          }
         }
       }
     },
@@ -1805,6 +2861,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jari manis kiri"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左手无名指"
           }
         }
       }
@@ -1816,6 +2878,12 @@
             "state" : "translated",
             "value" : "Ibu jari kiri"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左手拇指"
+          }
         }
       }
     },
@@ -1825,6 +2893,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac OS Diperluas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 操作系统扩展"
           }
         }
       }
@@ -1836,6 +2910,12 @@
             "state" : "translated",
             "value" : "Magisk tidak bisa diunduh dari GitHub"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magisk 无法从 GitHub 下载"
+          }
         }
       }
     },
@@ -1845,6 +2925,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Magisk tidak bisa mem-patch ramdisk boot Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magisk 无法修补 Android 的 boot ramdisk"
           }
         }
       }
@@ -1856,6 +2942,12 @@
             "state" : "translated",
             "value" : "Ramdisk boot hasil patch Magisk bukan boot image"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magisk 的已修补启动 ramdisk 不是启动镜像"
+          }
         }
       }
     },
@@ -1865,6 +2957,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lebih dari %lld core performa Mac ini bisa membuat macOS melambat."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比 Mac 的 %lld 性能核心更多的核心可能会减慢 macOS 的速度。"
           }
         }
       }
@@ -1876,6 +2974,12 @@
             "state" : "translated",
             "value" : "Memindahkan data Android butuh %1$@ di “%2$@”, yang hanya punya %3$@ ruang kosong."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移动 Android 的数据需要“%@”上的 %@，其中有免费的 %@。"
+          }
         }
       }
     },
@@ -1885,6 +2989,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pemindahan dihentikan. Data Android tetap di tempatnya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移动停止了。Android 的数据保持原样。"
           }
         }
       }
@@ -1896,6 +3006,12 @@
             "state" : "translated",
             "value" : "Tidak pernah disertakan: data Android dan file aplikasi Anda, kunci yang dipakai Avo untuk ADB, sidik jari Anda, dan akun Anda. Alamat email, nama akun, token, dan lokasi dihapus dari log, dan folder rumah Anda ditampilkan sebagai ~."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切勿在其中：Android 的数据和你的应用文件、Avo 用于 ADB 的密钥、你的指纹和你的帐户。电子邮件地址、帐户名、令牌和位置将从日志中取出，并且你的主文件夹显示为 ~."
+          }
         }
       }
     },
@@ -1905,6 +3021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tidak ada layar Mac ini yang ber-refresh seirama dengan %lld fps, jadi gerakan bisa sedikit tersendat."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这款 Mac 的屏幕刷新率与 %lld 的 fps 不同步，所以运动时会有点抖动。"
           }
         }
       }
@@ -1916,6 +3038,12 @@
             "state" : "translated",
             "value" : "Membuka aplikasi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开应用"
+          }
         }
       }
     },
@@ -1925,6 +3053,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Membuka notifikasi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开通知"
           }
         }
       }
@@ -1936,6 +3070,12 @@
             "state" : "translated",
             "value" : "Port %lld sudah dipakai app lain. Pilih port lain."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端口 %lld 已被另一个应用使用。选择另一个端口。"
+          }
         }
       }
     },
@@ -1945,6 +3085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RAM harus kelipatan 256 MB."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAM 必须是 256 MB 的倍数。"
           }
         }
       }
@@ -1956,6 +3102,12 @@
             "state" : "translated",
             "value" : "RAM harus antara 2 dan 16 GB."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAM 必须介于 2 到 16 GB 之间。"
+          }
         }
       }
     },
@@ -1965,6 +3117,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Membaca izin aplikasi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读取应用的权限"
           }
         }
       }
@@ -1976,6 +3134,12 @@
             "state" : "translated",
             "value" : "Rilis %@ tidak berisi paket .zip."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 %@ 没有.zip 包。"
+          }
         }
       }
     },
@@ -1985,6 +3149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menghapus aplikasi Google"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 Google 应用"
           }
         }
       }
@@ -1996,6 +3166,12 @@
             "state" : "translated",
             "value" : "Mengubah ukuran jendela aplikasi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "调整应用窗口的大小"
+          }
         }
       }
     },
@@ -2005,6 +3181,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Memulai ulang Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重启 Android"
           }
         }
       }
@@ -2016,6 +3198,12 @@
             "state" : "translated",
             "value" : "Pemulihan Android"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在恢复 Android"
+          }
         }
       }
     },
@@ -2025,6 +3213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pemulihan checkpoint terhenti di tengah jalan, dan Avo tidak bisa menyelesaikannya. Pulihkan checkpoint lagi, atau reset Android."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复检查点被缩短，Avo 无法完成。重新恢复检查点，或者重置 Android。"
           }
         }
       }
@@ -2036,6 +3230,12 @@
             "state" : "translated",
             "value" : "Jari telunjuk kanan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右手食指"
+          }
         }
       }
     },
@@ -2045,6 +3245,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jari kelingking kanan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右手小指"
           }
         }
       }
@@ -2056,6 +3262,12 @@
             "state" : "translated",
             "value" : "Jari tengah kanan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右手中指"
+          }
         }
       }
     },
@@ -2065,6 +3277,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jari manis kanan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右手无名指"
           }
         }
       }
@@ -2076,6 +3294,12 @@
             "state" : "translated",
             "value" : "Ibu jari kanan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右手拇指"
+          }
         }
       }
     },
@@ -2085,6 +3309,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Root tidak bisa diaktifkan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "root 无法开启"
           }
         }
       }
@@ -2096,6 +3326,12 @@
             "state" : "translated",
             "value" : "Membagikan file"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享文件"
+          }
         }
       }
     },
@@ -2105,6 +3341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ketajaman harus antara 0 dan 100."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清晰度必须介于 0 到 100 之间。"
           }
         }
       }
@@ -2116,6 +3358,12 @@
             "state" : "translated",
             "value" : "Path socket terlalu panjang: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "套接字路径太长：%@"
+          }
         }
       }
     },
@@ -2125,6 +3373,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menjalankan Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在启动 Android"
           }
         }
       }
@@ -2136,6 +3390,12 @@
             "state" : "translated",
             "value" : "Menjalankan engine VM"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动 VM 引擎"
+          }
         }
       }
     },
@@ -2145,6 +3405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menghentikan aplikasi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止应用"
           }
         }
       }
@@ -2156,6 +3422,12 @@
             "state" : "translated",
             "value" : "Checkpoint itu sudah tidak ada."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "那个检查点已经不存在了。"
+          }
         }
       }
     },
@@ -2165,6 +3437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jari itu sudah tidak terdaftar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该手指不再被注册。"
           }
         }
       }
@@ -2176,6 +3454,12 @@
             "state" : "translated",
             "value" : "Tempat itu tidak ada di Bumi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "那个地方不在地球上。"
+          }
         }
       }
     },
@@ -2186,6 +3470,12 @@
             "state" : "translated",
             "value" : "Rute itu tidak bisa diputar."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "那个路线不能玩。"
+          }
         }
       }
     },
@@ -2195,6 +3485,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Itu bukan kunci layar Android. Coba lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "那不是 Android 的锁屏。再试一次。"
           }
         }
       }
@@ -2212,6 +3508,12 @@
             "state" : "translated",
             "value" : "Port ADB harus antara %lld dan %lld."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ADB 端口必须位于 %lld 和 %lld 之间。"
+          }
         }
       }
     },
@@ -2221,6 +3523,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data Android di %1$@ tidak lengkap: %2$@ tidak ada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 中的 Android 数据不完整：%@ 丢失。"
           }
         }
       }
@@ -2232,6 +3540,12 @@
             "state" : "translated",
             "value" : "Data Android di %@ dibuat oleh versi Avo yang lebih baru. Perbarui Avo untuk memakainya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 中的 Android 数据是由较新版本的 Avo 制作的。更新 Avo 即可使用。"
+          }
         }
       }
     },
@@ -2241,6 +3555,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Image Android tidak bisa disimpan: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 镜像无法保存：%@"
           }
         }
       }
@@ -2252,6 +3572,12 @@
             "state" : "translated",
             "value" : "Image Android belum diunduh."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 镜像尚未下载。"
+          }
         }
       }
     },
@@ -2261,6 +3587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tanda tangan image Android tidak valid."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 镜像签名无效。"
           }
         }
       }
@@ -2272,6 +3604,12 @@
             "state" : "translated",
             "value" : "Renderer GPU tidak bisa dimulai."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU 渲染器无法启动。"
+          }
         }
       }
     },
@@ -2281,6 +3619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GPU berhenti merespons saat Android dimulai."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU 停止响应，而 Android 启动。"
           }
         }
       }
@@ -2292,6 +3636,12 @@
             "state" : "translated",
             "value" : "Disk Mac hanya punya %@ ruang kosong. Jika penuh, Android menunggu sampai Anda mengosongkan sebagian ruang."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 的磁盘上只有 %@ 可用。当空间已满时，Android 会等待你释放一些空间。"
+          }
         }
       }
     },
@@ -2301,6 +3651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "File Magisk yang diunduh bukan file yang diharapkan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载的 Magisk 不是预期的文件"
           }
         }
       }
@@ -2312,6 +3668,12 @@
             "state" : "translated",
             "value" : "Engine VM berhenti dengan status %lld."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VM 引擎退出，状态为 %lld。"
+          }
         }
       }
     },
@@ -2321,6 +3683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Engine VM tidak ada di build Avo ini."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本的 Avo 中未安装 VM 引擎。"
           }
         }
       }
@@ -2332,6 +3700,12 @@
             "state" : "translated",
             "value" : "Engine VM menolak permintaan Avo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VM 引擎拒绝了 Avo 的请求。"
+          }
         }
       }
     },
@@ -2341,6 +3715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Engine VM berhenti saat dimulai; lihat %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VM 引擎在启动时停止；见 %@。"
           }
         }
       }
@@ -2352,6 +3732,12 @@
             "state" : "translated",
             "value" : "Jendela aplikasi tidak bisa dibuka: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用窗口无法打开：%@"
+          }
         }
       }
     },
@@ -2361,6 +3747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bundel tidak berisi APK dasar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该捆绑包不包含基本 APK。"
           }
         }
       }
@@ -2372,6 +3764,12 @@
             "state" : "translated",
             "value" : "Pemanggil tidak diizinkan berkomunikasi dengan daemon Avo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不允许调用者与 Avo 守护进程通话。"
+          }
         }
       }
     },
@@ -2382,6 +3780,12 @@
             "state" : "translated",
             "value" : "Kamera tidak terhubung"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相机未连接"
+          }
         }
       }
     },
@@ -2391,6 +3795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salinan %@ tidak cocok dengan data Android. Tidak ada yang berubah; data Android tetap di tempatnya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的副本与 Android 的数据不匹配。一切都没有改变；Android 的数据保持原样。"
           }
         }
       }
@@ -2403,6 +3813,12 @@
             "state" : "translated",
             "value" : "Disk data bisa diperbesar tetapi tidak bisa diperkecil (saat ini %lld GB)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据盘可以放大但不能缩小（目前 %lld GB）。"
+          }
         }
       }
     },
@@ -2414,6 +3830,12 @@
             "state" : "translated",
             "value" : "Disk data minimal 8 GB."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据盘至少 8GB。"
+          }
         }
       }
     },
@@ -2423,6 +3845,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unduhan berhenti sebelum selesai."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载提前结束了。"
           }
         }
       }
@@ -2434,6 +3862,12 @@
             "state" : "translated",
             "value" : "Unduhan gagal: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载失败：%@"
+          }
         }
       }
     },
@@ -2443,6 +3877,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unduhan %@ rusak (checksum-nya tidak cocok). Unduh lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载的 %@ 已损坏（校验和不匹配）。再次下载。"
           }
         }
       }
@@ -2454,6 +3894,12 @@
             "state" : "translated",
             "value" : "Bagian akhir log Android (logcat), yang juga ditulisi aplikasi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 日志 (logcat) 的末尾，应用也会写入该日志"
+          }
         }
       }
     },
@@ -2463,6 +3909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Log mesin VM (termasuk pengendali Bluetooth) dan bagian akhir log kernel Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引擎日志（蓝牙控制器也是如此）和 Android 内核日志的结尾"
           }
         }
       }
@@ -2474,6 +3926,12 @@
             "state" : "translated",
             "value" : "File ini bukan paket APK, XAPK, APKM, atau APKS."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该文件不是 APK、XAPK、APKM 或 APKS 包。"
+          }
         }
       }
     },
@@ -2483,6 +3941,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "File ini bukan paket Android (bukan arsip ZIP)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该文件不是 Android 包（不是 ZIP 存档）。"
           }
         }
       }
@@ -2500,6 +3964,12 @@
             "state" : "translated",
             "value" : "File ini Android %@ build %@, bukan build yang diharapkan Avo (%@)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些文件是 Android %@ 构建 %@，而不是预期的构建 Avo (%@)。"
+          }
         }
       }
     },
@@ -2509,6 +3979,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manifest image tidak mencakup %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "镜像清单不包含 %@。"
           }
         }
       }
@@ -2526,6 +4002,12 @@
             "state" : "translated",
             "value" : "Ukuran tampilan harus antara %lld%% dan %lld%%."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "界面大小必须在 %lld%% 到 %lld%% 之间。"
+          }
         }
       }
     },
@@ -2535,6 +4017,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bahasa untuk terjemahan ini belum diunduh."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未下载此翻译的语言。"
           }
         }
       }
@@ -2546,6 +4034,12 @@
             "state" : "translated",
             "value" : "Nama dan versi aplikasi yang terinstal"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装应用的名称和版本"
+          }
         }
       }
     },
@@ -2555,6 +4049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paket tidak bisa dibaca: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取包：%@。"
           }
         }
       }
@@ -2566,6 +4066,12 @@
             "state" : "translated",
             "value" : "Paket ini berisi nama file yang tidak aman: %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该包的文件名不安全：%@。"
+          }
         }
       }
     },
@@ -2575,6 +4081,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paket ini berisi file yang tidak dipasang Avo (%@). Gunakan paket MindTheGapps."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该软件包包含 Avo 未安装的文件 (%@)。使用 MindTheGapps 包。"
           }
         }
       }
@@ -2592,6 +4104,12 @@
             "state" : "translated",
             "value" : "Paket ini dibuat untuk %@, sedangkan Android di sini %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该软件包是为 %@ 构建的，但这里的 Android 是 %@。"
+          }
         }
       }
     },
@@ -2601,6 +4119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paket rusak (checksum %@ tidak cocok)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包已损坏（%@ 校验和失败）。"
           }
         }
       }
@@ -2612,6 +4136,12 @@
             "state" : "translated",
             "value" : "Paket rusak: %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包裹损坏：%@。"
+          }
         }
       }
     },
@@ -2621,6 +4151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paket ini terenkripsi. File APKM terenkripsi butuh APKMirror Installer dan tidak bisa diinstal oleh Avo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该包已加密。加密的 APKM 文件需要 APKMirror Installer，不能通过 Avo 安装。"
           }
         }
       }
@@ -2632,6 +4168,12 @@
             "state" : "translated",
             "value" : "Paket ini untuk %1$@, tetapi Android ini memakai API level %2$lld."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该软件包适用于 %@，但该 Android 的 API 级别为 %lld。"
+          }
         }
       }
     },
@@ -2641,6 +4183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paket ini untuk %1$@, tetapi Android ini memakai API level %2$lld. Pakai %3$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该软件包适用于 %@，但该 Android 的 API 级别为 %lld。使用 %@。"
           }
         }
       }
@@ -2652,6 +4200,12 @@
             "state" : "translated",
             "value" : "Paket tidak berisi %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包裹缺少 %@。"
+          }
         }
       }
     },
@@ -2661,6 +4215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paket memakai metode kompresi yang tidak didukung (%lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该软件包使用了不受支持的压缩方法 (%lld)。"
           }
         }
       }
@@ -2672,6 +4232,12 @@
             "state" : "translated",
             "value" : "Paket tidak diserahkan ke folder cache Avo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装包没有交给 Avo 的缓存文件夹。"
+          }
         }
       }
     },
@@ -2681,6 +4247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rilis ini tidak menyertakan checksum SHA-256 untuk %@, jadi Avo tidak bisa memverifikasi unduhannya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该版本没有发布 %@ 的 SHA-256 校验和，因此 Avo 无法验证下载。"
           }
         }
       }
@@ -2698,6 +4270,12 @@
             "state" : "translated",
             "value" : "Skala render harus antara %lld%% dan %lld%%."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "渲染缩放必须在 %lld%% 到 %lld%% 之间。"
+          }
         }
       }
     },
@@ -2714,6 +4292,12 @@
             "state" : "translated",
             "value" : "Resolusi harus berupa bilangan genap antara %1$@ dan %2$@ piksel di sisi pendek."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分辨率必须是短边 %@ 和 %@ 像素之间的偶数。"
+          }
         }
       }
     },
@@ -2723,6 +4307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Folder bersama tidak ada: %@. Android berjalan tanpanya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少共享文件夹：%@。Android 没有它就启动。"
           }
         }
       }
@@ -2734,6 +4324,12 @@
             "state" : "translated",
             "value" : "Folder bersama ada di “%@”, yang tidak tersambung. Android berjalan tanpanya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享文件夹位于“%@”，未连接。Android 没有它就启动。"
+          }
         }
       }
     },
@@ -2743,6 +4339,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zip ini tidak berisi %@, jadi bukan image Android yang bisa dipakai Avo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该 zip 没有 %@，因此它不是 Avo 可以使用的 Android 镜像。"
           }
         }
       }
@@ -2754,6 +4356,12 @@
             "state" : "translated",
             "value" : "Zip ini rusak, atau bukan zip image Android."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zip 已损坏，或者不是 Android 镜像 zip。"
+          }
         }
       }
     },
@@ -2764,6 +4372,12 @@
             "state" : "translated",
             "value" : "Saat ini tidak ada build Android %@ yang bisa diunduh."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前没有 %@ 的 Android 版本可供下载。"
+          }
         }
       }
     },
@@ -2773,6 +4387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tidak ada data Android di folder ini."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该文件夹中没有 Android 数据。"
           }
         }
       }
@@ -2790,6 +4410,12 @@
             "state" : "translated",
             "value" : "Ruang disk tidak cukup. Android butuh %@, sedangkan yang tersedia %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有足够的可用磁盘空间。Android 需要 %@，%@ 免费。"
+          }
         }
       }
     },
@@ -2799,6 +4425,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tidak ada image Android di folder ini. Avo mencari boot.img, init_boot.img, vendor_boot.img, super.img, dan vbmeta.img."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该文件夹中没有 Android 镜像。Avo 查找 boot.img、init_boot.img、vendor_boot.img、super.img 和 vbmeta.img。"
           }
         }
       }
@@ -2810,6 +4442,12 @@
             "state" : "translated",
             "value" : "Android ini tidak bisa digoyangkan."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个 Android 是不能动摇的。"
+          }
         }
       }
     },
@@ -2819,6 +4457,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data Android ini terakhir dipakai oleh %1$@, lebih baru daripada semua Android di Mac ini (yang terbaru %2$@). Android tidak bisa kembali ke versi lama tanpa menghapus datanya. Unduh %3$@ di Pengaturan › Android terlebih dahulu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Android 数据最后被 %@ 使用，比此 Mac 上的任何 Android 都更新（最新的是 %@）。Android 在不删除数据的情况下无法返回到旧版本。首先在“设置”>“Android”中下载“%@”。"
           }
         }
       }
@@ -2830,6 +4474,12 @@
             "state" : "translated",
             "value" : "Data Android ini terakhir dipakai oleh %1$@, lebih baru daripada Android yang akan berjalan. Android tidak bisa kembali ke versi lama tanpa menghapus datanya. Pilih %2$@ di Pengaturan › Android terlebih dahulu."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Android 数据最后一次被 %@ 使用，比现在启动的 Android 更新。Android 在不删除数据的情况下无法返回到旧版本。首先在“设置”>“Android”中选择“%@”。"
+          }
         }
       }
     },
@@ -2839,6 +4489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data Android ini terakhir dipakai oleh %1$@. Unduh %2$@ di Pengaturan › Android terlebih dahulu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Android 数据最后一次被 %@ 使用。首先在“设置”>“Android”中下载“%@”。"
           }
         }
       }
@@ -2850,6 +4506,12 @@
             "state" : "translated",
             "value" : "Android ini tidak punya sensor sidik jari yang bisa dipakai Avo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Android 没有指纹传感器，Avo 可以使用。"
+          }
         }
       }
     },
@@ -2859,6 +4521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Image Android ini tidak bisa dipasangi aplikasi Google."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Android 镜像无法获取 Google 应用。"
           }
         }
       }
@@ -2870,6 +4538,12 @@
             "state" : "translated",
             "value" : "Android ini tidak menampilkan widget."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个 Android 没有显示任何小组件。"
+          }
         }
       }
     },
@@ -2879,6 +4553,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac ini bisa memberi Android paling banyak %lld GB."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个 Mac 最多可以给 Android %lld GB。"
           }
         }
       }
@@ -2890,6 +4570,12 @@
             "state" : "translated",
             "value" : "Layar Mac ini ber-refresh di %1$lld Hz, tidak seirama dengan %2$lld fps, jadi gerakan bisa sedikit tersendat."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这款 Mac 的屏幕刷新频率为 %lld Hz，与 %lld fps 不同步，因此运动时会出现轻微抖动。"
+          }
         }
       }
     },
@@ -2900,6 +4586,12 @@
             "state" : "translated",
             "value" : "Layar Mac ini menampilkan hingga %1$lld Hz. Android berjalan di %2$lld fps; jendela menampilkan %3$lld di antaranya. Game merespons sedikit lebih cepat; Android memakai daya sedikit lebih banyak."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Mac 的屏幕最高显示 %lld Hz。Android 以 %lld fps 运行；窗口显示其中的 %lld。游戏响应速度稍快一些；Android 使用的电量稍多一些。"
+          }
         }
       }
     },
@@ -2909,6 +4601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Layar-layar Mac ini menampilkan hingga %1$lld Hz. Android berjalan di %2$lld fps; jendela menampilkan hingga %3$lld di antaranya. Game merespons sedikit lebih cepat; Android memakai daya sedikit lebih banyak."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Mac 的屏幕显示最高可达 %lld Hz。Android 以 %lld fps 运行；windows 最多显示 %lld。游戏响应速度稍快一些；Android 使用的电量稍多一些。"
           }
         }
       }
@@ -2926,6 +4624,12 @@
             "state" : "translated",
             "value" : "Aplikasi ini butuh Android API %lld; image Android menyediakan API %lld."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此应用需要 Android API %lld；Android 镜像提供了 API %lld。"
+          }
         }
       }
     },
@@ -2935,6 +4639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplikasi ini hanya berisi kode %@. Avo menjalankan Android ARM 64-bit, jadi aplikasi ini tidak bisa berjalan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此应用仅包含 %@ 代码。Avo 运行 64 位 ARM Android，因此应用无法启动。"
           }
         }
       }
@@ -2952,6 +4662,12 @@
             "state" : "translated",
             "value" : "Data checkpoint ini dari %1$@, lebih baru daripada Android yang dimulai sekarang (%2$@). Pilih dulu %3$@ di Versi Android."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该检查点的数据来自 %@，比现在开始的 Android（%@）更新。首先选择 Android 版本下的 %@。"
+          }
         }
       }
     },
@@ -2961,6 +4677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Engine ini tidak bisa menghentikan Android sejenak. Hentikan Android terlebih dahulu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该引擎无法让 Android 静止不动。先关掉 Android。"
           }
         }
       }
@@ -2972,6 +4694,12 @@
             "state" : "translated",
             "value" : "File ini tidak bisa diinstal: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法安装此文件：%@"
+          }
         }
       }
     },
@@ -2981,6 +4709,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "File ini tidak berisi tempat apa pun."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该文件中没有位置。"
           }
         }
       }
@@ -2992,6 +4726,12 @@
             "state" : "translated",
             "value" : "File ini bukan rute GPX atau KML."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该文件不是 GPX 或 KML 路由。"
+          }
         }
       }
     },
@@ -3001,6 +4741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Folder ini sudah berisi data Android. Pakai data itu, atau pilih folder lain."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该文件夹已包含 Android 数据。使用它，或选择另一个文件夹。"
           }
         }
       }
@@ -3012,6 +4758,12 @@
             "state" : "translated",
             "value" : "Ini bukan paket MindTheGapps: build.prop atau folder system tidak ada. Pilih file .zip-nya, atau folder hasil ekstraknya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是 MindTheGapps 包：build.prop 或系统文件夹丢失。选择 .zip 或其解压到的文件夹。"
+          }
         }
       }
     },
@@ -3021,6 +4773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laporan ini berisi:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这份报告认为："
           }
         }
       }
@@ -3032,6 +4790,12 @@
             "state" : "translated",
             "value" : "Versi macOS ini hanya menerjemahkan di jendela app."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本的 macOS 仅在应用窗口中翻译。"
+          }
         }
       }
     },
@@ -3041,6 +4805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terlalu banyak percobaan yang salah. Android menerima percobaan berikutnya sekitar satu menit lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "错误的尝试太多了。Android 大约一分钟后接受下一个。"
           }
         }
       }
@@ -3052,6 +4822,12 @@
             "state" : "translated",
             "value" : "Menguninstal aplikasi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卸载应用"
+          }
         }
       }
     },
@@ -3061,6 +4837,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profil perangkat tidak dikenal."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知的设备配置。"
           }
         }
       }
@@ -3072,6 +4854,12 @@
             "state" : "translated",
             "value" : "Gunakan nama yang lebih pendek (paling banyak %lld karakter)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用较短的名称（最多 %lld 个字符）。"
+          }
         }
       }
     },
@@ -3081,6 +4869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versi Avo, macOS, dan Android, serta model, memori, dan core Mac ini"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo、macOS 和 Android 的版本，以及该 Mac 的型号、内存和内核"
           }
         }
       }
@@ -3092,6 +4886,12 @@
             "state" : "translated",
             "value" : "Menunggu Android selesai boot"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待 Android 启动"
+          }
         }
       }
     },
@@ -3101,6 +4901,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apa yang terjadi:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发生了什么："
           }
         }
       }
@@ -3112,6 +4918,12 @@
             "state" : "translated",
             "value" : "Jendela minimal 240 × 240 poin."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "窗口必须至少为 240 × 240 点。"
+          }
         }
       }
     },
@@ -3121,6 +4933,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "volume jaringan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网络宗卷"
           }
         }
       }
@@ -3132,6 +4950,12 @@
             "state" : "translated",
             "value" : "versi yang lebih baru sudah terinstal"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装较新版本"
+          }
         }
       }
     },
@@ -3142,6 +4966,12 @@
             "state" : "translated",
             "value" : "split APK yang dibutuhkan tidak ada di bundel"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捆绑包中缺少必需的拆分 APK"
+          }
         }
       }
     },
@@ -3151,6 +4981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "versi yang terinstal ditandatangani dengan kunci lain; uninstal dulu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装的版本使用不同的密钥进行签名；先卸载它"
           }
         }
       }
@@ -3163,6 +4999,12 @@
             "state" : "translated",
             "value" : "paling banyak %lld kontrol bisa aktif bersamaan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次最多可以激活 %lld 控件"
+          }
         }
       }
     },
@@ -3172,6 +5014,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "avbctl tidak bisa membaca status verified boot"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avbctl 无法读取已验证的启动状态"
           }
         }
       }
@@ -3183,6 +5031,12 @@
             "state" : "translated",
             "value" : "avbctl tidak bisa menonaktifkan verified boot"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avbctl 无法关闭验证启动"
+          }
         }
       }
     },
@@ -3192,6 +5046,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "penyalinan ke partisi sistem gagal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制到系统分区失败"
           }
         }
       }
@@ -3203,6 +5063,12 @@
             "state" : "translated",
             "value" : "data game-nya (OBB) tidak bisa disalin ke Android, jadi Avo menguninstal aplikasinya lagi: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其游戏数据（OBB）无法复制到 Android，因此 Avo 再次卸载该应用：%@"
+          }
         }
       }
     },
@@ -3212,6 +5078,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "data game-nya (OBB) tidak bisa disalin ke Android: %@. Avo menguninstal aplikasinya saat Android dimulai lagi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其游戏数据（OBB）无法复制到 Android：%@。Avo 会在 Android 下次启动时卸载此应用。"
           }
         }
       }
@@ -3223,6 +5095,12 @@
             "state" : "translated",
             "value" : "macOS tidak dapat menerjemahkan antarbahasa ini."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 无法在这些语言之间进行翻译。"
+          }
         }
       }
     },
@@ -3232,6 +5110,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS tidak mengizinkan Avo memakai %@. Izinkan Avo di Pengaturan Sistem › Privasi & Keamanan › File & Folder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 不允许 Avo 使用 %@。在系统设置 › 隐私与安全性 › 文件和文件夹中允许 Avo。"
           }
         }
       }
@@ -3243,6 +5127,12 @@
             "state" : "translated",
             "value" : "macOS tidak mengizinkan Avo memakai %@. Izinkan Avo di Volume yang Dapat Dilepas atau Volume Jaringan pada Pengaturan Sistem › Privasi & Keamanan › File & Folder."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 不允许 Avo 使用 %@。在系统设置 › 隐私与安全性 › 文件和文件夹中的可移除宗卷或网络宗卷下允许 Avo。"
+          }
         }
       }
     },
@@ -3252,6 +5142,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tidak ada jawaban"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有答案"
           }
         }
       }
@@ -3263,6 +5159,12 @@
             "state" : "translated",
             "value" : "daftar file instalasi gagal dibaca"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读取安装文件列表失败"
+          }
         }
       }
     },
@@ -3272,6 +5174,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "penghapusan file yang sudah disalin gagal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除复制的文件失败"
           }
         }
       }
@@ -3283,6 +5191,12 @@
             "state" : "translated",
             "value" : "aplikasi tidak punya kode ARM 64-bit"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该应用没有 64 位 ARM 代码"
+          }
         }
       }
     },
@@ -3292,6 +5206,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "aplikasi butuh versi Android yang lebih baru"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该应用需要更新的 Android 版本"
           }
         }
       }
@@ -3303,6 +5223,12 @@
             "state" : "translated",
             "value" : "aplikasinya sudah diperbarui, tetapi data game-nya (OBB) tidak bisa disalin ke Android: %@. Instal lagi untuk menyalinnya"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用已更新，但其游戏数据（OBB）无法复制到 Android：%@。再次安装复制即可"
+          }
         }
       }
     },
@@ -3312,6 +5238,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "file sudah disalin, tetapi Android tidak mencantumkan Layanan Google Play dan Play Store."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件已复制，但 Android 未列出 Google Play services 和 Play Store。"
           }
         }
       }
@@ -3323,6 +5255,12 @@
             "state" : "translated",
             "value" : "instalasinya tidak selesai"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装没有完成"
+          }
         }
       }
     },
@@ -3332,6 +5270,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "paket tidak ditandatangani"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包裹未签名"
           }
         }
       }
@@ -3343,6 +5287,12 @@
             "state" : "translated",
             "value" : "“%1$@” hanya punya %2$@ ruang kosong. Jika penuh, Android menunggu sampai Anda mengosongkan sebagian ruang di sana."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”只剩 %@ 可用空间。空间满时，Android 会等待你释放一些空间。"
+          }
         }
       }
     },
@@ -3352,6 +5302,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%1$@” diformat sebagai %2$@. Avo dibuat untuk drive APFS; format sebagai APFS di Utilitas Disk jika Android bermasalah dengannya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”的格式为 %@。Avo 是为 APFS 驱动器制作的；如果 Android 有问题，请在“磁盘工具”中将其格式化为 APFS。"
           }
         }
       }
@@ -3363,6 +5319,12 @@
             "state" : "translated",
             "value" : "“%@” diformat sebagai ExFAT. Format ini tidak punya file sparse, jadi disk data Android langsung memakai seluruh ukurannya di drive, dan tidak punya jurnal, jadi mencabut drive saat Android berjalan bisa merusaknya. APFS lebih baik: format drive sebagai APFS di Utilitas Disk."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”的格式为 ExFAT。它没有稀疏文件，因此 Android 的数据磁盘在驱动器上占据其全部大小，并且没有日志，因此在 Android 运行时拔出驱动器可能会损坏它。APFS 更好：在“磁盘工具”中将驱动器格式化为 APFS。"
+          }
         }
       }
     },
@@ -3372,6 +5334,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” diformat sebagai MS-DOS (FAT), yang tidak bisa menyimpan file lebih dari 4 GB, sedangkan disk data Android lebih besar. Format drive sebagai APFS di Utilitas Disk."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”的格式为 MS-DOS（FAT），不能容纳超过 4GB 的文件，而 Android 的数据盘更大。在“磁盘工具”中将驱动器格式化为 APFS。"
           }
         }
       }
@@ -3383,6 +5351,12 @@
             "state" : "translated",
             "value" : "“%@” diformat sebagai Mac OS Diperluas, yang tidak punya file sparse: disk data Android langsung memakai seluruh ukurannya di drive. APFS membuatnya hanya sebesar yang disimpan Android."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”的格式为 Mac OS Extended，它没有稀疏文件：Android 的数据磁盘在驱动器上占据其完整大小。APFS 保持它与 Android 存储的一样小。"
+          }
         }
       }
     },
@@ -3392,6 +5366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” hanya bisa dibaca."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”是只读的。"
           }
         }
       }
@@ -3403,6 +5383,12 @@
             "state" : "translated",
             "value" : "“%@” terputus saat dipakai Android. Sambungkan lagi, lalu jalankan Android."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”在 Android 使用期间断开。重新连接，然后启动 Android。"
+          }
         }
       }
     },
@@ -3412,6 +5398,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Jeda saat tidak dipakai” harus Tidak pernah atau 5, 15, atau 30 menit."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“空闲时暂停”必须为“从不”或 5、15 或 30 分钟。"
           }
         }
       }

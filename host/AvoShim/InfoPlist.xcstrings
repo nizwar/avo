@@ -15,6 +15,12 @@
             "state" : "translated",
             "value" : "Aplikasi Android di jendela ini meminta akses kamera."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此窗口中的 Android 应用请求使用相机。"
+          }
         }
       }
     },
@@ -32,6 +38,12 @@
             "state" : "translated",
             "value" : "Aplikasi Android di jendela ini meminta lokasi Anda."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此窗口中的 Android 应用请求获取你的位置。"
+          }
         }
       }
     },
@@ -48,6 +60,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplikasi Android di jendela ini meminta akses mikrofon."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此窗口中的 Android 应用请求使用麦克风。"
           }
         }
       }
