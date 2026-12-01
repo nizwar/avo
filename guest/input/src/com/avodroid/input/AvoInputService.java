@@ -232,13 +232,12 @@ public final class AvoInputService extends InputMethodService {
 
     private void restoreSelection(InputConnection connection, JSONObject basis, int from, int to, int offset, String text) {
         int oldStart = basis.optInt("start"), oldEnd = basis.optInt("end");
-        if (oldStart == from && oldEnd == to) return;
         // A wider read can still locate the old caret after an insertion before the requested range.
         int padding = Math.min(512, (MAX_CONTEXT_LENGTH - text.length()) / 2);
         int before = from - offset, after = text.length() - (to - offset);
         readForEdit(() -> connection.getSurroundingText(before + padding, after + padding, 0), live -> {
             if (live == null || live.getOffset() < 0) {
-                if (selectionReported && start == from && end == to) undoProvisionalSelection(connection, from, to);
+                if (selectionReported && start == from && end == to) undoProvisionalSelection(connection, from, to, oldStart, oldEnd);
                 return;
             }
             int first = live.getSelectionStart(), last = live.getSelectionEnd();
@@ -250,17 +249,28 @@ public final class AvoInputService extends InputMethodService {
             // Undo only our provisional selection, including one that moved with the original text.
             if (unique && (inPlace || first - before == original)) {
                 int shift = live.getOffset() + original - offset;
-                connection.setSelection(oldStart + shift, oldEnd + shift);
-            } else if (inPlace) undoProvisionalSelection(connection, from, to);
+                setEditorSelection(connection, oldStart + shift, oldEnd + shift);
+            } else if (inPlace) undoProvisionalSelection(connection, from, to, oldStart, oldEnd);
         });
     }
 
-    private void undoProvisionalSelection(InputConnection connection, int from, int to) {
-        // A formatter can change the source text without moving the user's caret.
-        // Android reports the selection displaced by our request even in that case.
+    private void undoProvisionalSelection(InputConnection connection, int from, int to, int oldStart, int oldEnd) {
+        int anchor = to, edge = to;
         if (selectionReported && start == from && end == to && displacedStart >= 0 && displacedEnd >= 0) {
-            connection.setSelection(displacedStart, displacedEnd);
-        } else if (from != to) connection.setSelection(to, to);
+            // A formatter can both resize and sort the displaced selection. Use its
+            // current bounds with the anchor that the user was extending.
+            boolean flipped = oldStart > oldEnd && displacedStart < displacedEnd;
+            anchor = flipped ? displacedEnd : displacedStart;
+            edge = flipped ? displacedStart : displacedEnd;
+        } else if (Math.min(oldStart, oldEnd) == from && Math.max(oldStart, oldEnd) == to) {
+            anchor = oldStart;
+            edge = oldEnd;
+        }
+        if (anchor != from || edge != to) setEditorSelection(connection, anchor, edge);
+    }
+
+    private void setEditorSelection(InputConnection connection, int anchor, int edge) {
+        if (connection.setSelection(anchor, edge)) { start = anchor; end = edge; }
     }
 
     private void clearMark() {
@@ -272,11 +282,12 @@ public final class AvoInputService extends InputMethodService {
     }
 
     private void checkContext(InputConnection connection, int a, int b, int offset, String text, Consumer<Boolean> complete) {
-        int before = Math.min(a, b) - offset, after = text.length() - (Math.max(a, b) - offset);
+        int left = Math.min(a, b), right = Math.max(a, b);
+        int before = left - offset, after = text.length() - (right - offset);
         readForEdit(() -> connection.getSurroundingText(before, after, 0), live -> {
             boolean matches = live != null && live.getOffset() >= 0
-                    && (long) live.getOffset() + live.getSelectionStart() == a
-                    && (long) live.getOffset() + live.getSelectionEnd() == b
+                    && (long) live.getOffset() + Math.min(live.getSelectionStart(), live.getSelectionEnd()) == left
+                    && (long) live.getOffset() + Math.max(live.getSelectionStart(), live.getSelectionEnd()) == right
                     && live.getText().toString().regionMatches(offset - live.getOffset(), text, 0, text.length());
             complete.accept(matches);
         });
@@ -448,7 +459,7 @@ public final class AvoInputService extends InputMethodService {
                 length = text.length();
             }
             int first = from + Math.min(a, length), last = from + Math.min(b, length);
-            if (connection.setSelection(first, last)) { start = first; end = last; }
+            setEditorSelection(connection, first, last);
         });
     }
 
@@ -559,8 +570,12 @@ public final class AvoInputService extends InputMethodService {
                 }
                 // Some editors provide their first absolute selection with the surrounding text.
                 settleMarkEnd(context);
-                start = context.getOffset() + context.getSelectionStart();
-                end = context.getOffset() + context.getSelectionEnd();
+                int firstSelected = context.getOffset() + context.getSelectionStart();
+                int lastSelected = context.getOffset() + context.getSelectionEnd();
+                // BaseInputConnection sorts the selection in surrounding text. Keep the
+                // direction reported or requested for this same range.
+                boolean alreadyReversed = start > end && firstSelected == end && lastSelected == start;
+                if (!alreadyReversed) { start = firstSelected; end = lastSelected; }
                 // Android counts UTF-16 units. A cut surrogate would become a different
                 // character on the UTF-8 wire and make a later replacement fail validation.
                 String text = context.getText().toString();

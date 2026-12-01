@@ -219,18 +219,31 @@ with connection() as keyboard:
             keyboard.edit("commit", text="!")
             expect("ab!c", "SEED")
 
-        editor(range_editor="formatter")
-        keyboard.attach()
-        keyboard.edit("commit", text="ßbcd")
-        for _ in range(2):
-            keyboard.edit("keyDown", keyCode=21, metaState=0x41)  # Shift+Left
-            state = keyboard.context(keyboard.edit("keyUp", keyCode=21, metaState=0x41))
-        assert {state["start"], state["end"]} == {2, 4}, state
-        restored = keyboard.context(keyboard.edit("commit", text="中", **{"from": 1, "to": 2}))
-        # The formatter expands ß to SS. The selected cd moves one unit with its original direction.
-        assert (restored["start"], restored["end"]) == (state["start"] + 1, state["end"] + 1), restored
-        keyboard.edit("commit", text="!")
-        expect("SSb!", "SEED")
+        left, shift_left, shift_right = (21, 0), (21, 0x41), (22, 0x41)
+        for mode, source, arrows, original, expected_range, expected in (
+            ("formatter", "ßbcd", [shift_left] * 2, (4, 2), (5, 3), "SS!"),
+            ("formatter", "ßbcd", [shift_left] * 4, (4, 0), (5, 0), "!"),
+            ("selection", "abcd", [shift_left] * 2, (4, 2), (5, 3), "Xa!"),
+            ("selection", "abcd", [left, left, shift_right, shift_right], (2, 4), (3, 5), "Xab!d"),
+            ("selection", "abcd", [left, left, left, shift_right], (1, 2), (2, 3), "Xa!bcd"),
+            ("selection", "abcd", [left, left, shift_left], (2, 1), (3, 2), "X!cd"),
+        ):
+            editor(range_editor=mode)
+            keyboard.attach()
+            keyboard.edit("commit", text=source)
+            for key, meta in arrows:
+                keyboard.edit("keyDown", keyCode=key, metaState=meta)
+                state = keyboard.context(keyboard.edit("keyUp", keyCode=key, metaState=meta))
+            assert (state["start"], state["end"]) == original, state
+            if mode == "selection":
+                shell(f"am broadcast --receiver-foreground -a {package}.PREFIX -p {package} --es when select")
+            restored = keyboard.context(keyboard.edit("commit", text="中", **{"from": 1, "to": 2}))
+            assert (restored["start"], restored["end"]) == expected_range, restored
+            # Shift+Left extends a backward selection and shrinks a forward selection.
+            keyboard.edit("keyDown", keyCode=21, metaState=0x41)
+            keyboard.edit("keyUp", keyCode=21, metaState=0x41)
+            keyboard.edit("commit", text="!")
+            expect(expected, "SEED")
 
         editor(max_length=3)
         keyboard.attach()
