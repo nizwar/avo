@@ -396,8 +396,10 @@ Input from a window, in order of precedence:
    With another keyboard selected, Avo forwards physical key events to Android.
    Each stock-image app display hosts its keyboard locally so Android can deliver
    the editor’s composing range to the input method, including in WebView.
-   If a public editor exposes only plain text and declines cursor updates,
-   Avo Input preserves the typed text when a candidate arrives.
+   In public fields, Avo Input tags each preedit with an Android composing
+   span. If the editor replaces that span, a late candidate preserves the
+   editor’s text. Editors that return plain text can confirm their current
+   composition through a cursor update. If they decline, the typed text stays.
 
 The guest focuses each display separately (`config_perDisplayFocusEnabled`),
 so typing goes to the app in the window you are typing in. With the GPU

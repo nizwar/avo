@@ -390,6 +390,29 @@ with connection() as keyboard:
                 assert "markSequence" not in receipt, receipt
             expect(expected, "SEED")
 
+        # The editor can replace the Mac's mark with its own while keeping the same caret.
+        for mode, typed, limit, left, action in (
+            ("native", "xy", 0, 1, "commit"),             # Wider than the original xy.
+            ("plainSurrounding", "xy", 0, 3, "cancel"),   # Only the last letter.
+            ("native", "xy", 0, 2, "mark"),               # Same text and bounds, new owner.
+            ("native", "xy", 3, 1, "cancel"),             # A filter kept only x.
+            ("native", "x" * 4097, 0, 1, "commit"),       # The far edge is outside a cursor read.
+        ):
+            editor(range_editor=mode, max_length=limit)
+            keyboard.attach()
+            keyboard.context(keyboard.edit("commit", text="AB"))
+            retained = ("AB" + typed)[:limit or None]
+            with editor_batch():
+                marked = keyboard.edit("mark", text=typed)
+                assert marked.get("markSequence") == keyboard.sequence, marked
+                right = utf16(retained)
+                shell(f"am broadcast --receiver-foreground -a {package}.REPLACE_MARK -p {package} --ei from {left} --ei to {right}")
+                assert shell(f"run-as {package} cat files/region") == f"{left},{right}"
+                receipt = keyboard.edit(action, text="字", afterMark=keyboard.sequence)
+                assert "markSequence" not in receipt, receipt
+            keyboard.edit("commit", text="!")
+            expect((retained + "!")[:limit or None], "SEED")
+
         # Chromium can end a composition without changing either the text or the caret.
         for retire, select_all in ((False, False), (True, False), (True, True)):
             editor(web=True, range_editor="native")

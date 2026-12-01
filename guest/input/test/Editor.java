@@ -38,6 +38,7 @@ public final class Editor extends Activity {
     private EditText field;
     private EditText nextField;
     private Editable unreportedText;
+    private InputConnection nativeConnection;
     private WebView web;
     private InputConnection webConnection;
     private boolean initialized;
@@ -81,7 +82,10 @@ public final class Editor extends Activity {
             }
             field = new EditText(this) {
                 @Override public InputConnection onCreateInputConnection(EditorInfo info) {
-                    if (unreportedText == null) return rangeEditor(super.onCreateInputConnection(info));
+                    if (unreportedText == null) {
+                        nativeConnection = super.onCreateInputConnection(info);
+                        return rangeEditor(nativeConnection);
+                    }
                     info.inputType = InputType.TYPE_CLASS_TEXT;
                     if (getIntent().getBooleanExtra("noLearning", false)) {
                         info.imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING;
@@ -121,6 +125,7 @@ public final class Editor extends Activity {
         if (getIntent().hasExtra("rangeEditor")) {
             filter.addAction(getPackageName() + ".BATCH");
             filter.addAction(getPackageName() + ".END_MARK");
+            filter.addAction(getPackageName() + ".REPLACE_MARK");
             filter.addAction(getPackageName() + ".PREFIX");
             filter.addAction(getPackageName() + ".REPORT_SELECTION");
         }
@@ -271,6 +276,12 @@ public final class Editor extends Activity {
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
+            if ((getPackageName() + ".REPLACE_MARK").equals(intent.getAction())) {
+                nativeConnection.setComposingRegion(intent.getIntExtra("from", -1), intent.getIntExtra("to", -1));
+                Editable value = field.getText();
+                write("region", BaseInputConnection.getComposingSpanStart(value) + "," + BaseInputConnection.getComposingSpanEnd(value));
+                return;
+            }
             if ((getPackageName() + ".END_MARK").equals(intent.getAction())) {
                 boolean all = intent.getBooleanExtra("selectAll", false);
                 if (web == null) {
