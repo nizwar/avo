@@ -41,8 +41,7 @@ public final class AvoInputService extends InputMethodService {
     private enum MarkStatus { ACTIVE, ENDED, UNAVAILABLE }
     private record ObservedMark(MarkStyle style, EditRange sample, JSONObject filteredBasis) {}
     private ObservedMark observedMark;
-    private record CursorRange(int from, long to, int start, int end) {}
-    private CompletableFuture<CursorRange> cursorRequest;
+    private CompletableFuture<MarkStatus> cursorRequest;
     private final SparseLongArray keyDownTimes = new SparseLongArray();
     private int start, end, markStart, markEnd;
     private int displacedStart = -1, displacedEnd = -1;
@@ -201,28 +200,22 @@ public final class AvoInputService extends InputMethodService {
         ObservedMark mark = observedMark;
         int before = mark.style == MarkStyle.PLAIN ? mark.sample.before(Math.min(start, end)) : 1;
         int after = mark.style == MarkStyle.PLAIN ? mark.sample.after(Math.max(start, end)) : 1;
-        CompletableFuture<CursorRange> request = mark.style == MarkStyle.PLAIN ? new CompletableFuture<>() : null;
+        CompletableFuture<MarkStatus> request = mark.style == MarkStyle.PLAIN ? new CompletableFuture<>() : null;
         cursorRequest = request;
         // An editor can end composition or move the selection after the mark receipt
         // and hold its notification until after this candidate. Sample beside the live selection.
         readForEdit(() -> {
-            boolean requested = request != null && connection.requestCursorUpdates(InputConnection.CURSOR_UPDATE_IMMEDIATE
-                    | InputConnection.CURSOR_UPDATE_FILTER_INSERTION_MARKER);
+            if (request != null && connection.requestCursorUpdates(InputConnection.CURSOR_UPDATE_IMMEDIATE
+                    | InputConnection.CURSOR_UPDATE_FILTER_INSERTION_MARKER)) return awaitCursor(request);
             int flags = mark.style == MarkStyle.SURROUNDING ? InputConnection.GET_TEXT_WITH_STYLES : 0;
             SurroundingText live = connection.getSurroundingText(before, after, flags);
             if (live == null || live.getOffset() < 0) return MarkStatus.ENDED;
             int a = live.getOffset() + live.getSelectionStart(), b = live.getOffset() + live.getSelectionEnd();
             if (Math.min(a, b) < from || Math.max(a, b) > to) return MarkStatus.ENDED;
-            if (mark.style == MarkStyle.PLAIN) {
-                if (!mark.sample.matches(live)) return MarkStatus.ENDED;
-                if (!requested) return MarkStatus.UNAVAILABLE;
-            }
-            boolean matches = switch (mark.style) {
-                case SURROUNDING -> hasVisibleComposingSpan(live, from, to);
-                case CURSOR -> cursorHasStyle(connection, live, from, to);
-                case PLAIN -> cursorMatches(request, from, to, a, b);
-            };
-            return matches ? MarkStatus.ACTIVE : MarkStatus.ENDED;
+            if (mark.style == MarkStyle.PLAIN) return mark.sample.matches(live) ? MarkStatus.UNAVAILABLE : MarkStatus.ENDED;
+            boolean styled = mark.style == MarkStyle.SURROUNDING ? hasVisibleComposingSpan(live, from, to)
+                    : cursorHasStyle(connection, live, from, to);
+            return styled ? MarkStatus.ACTIVE : MarkStatus.ENDED;
         }, current -> {
             cursorRequest = null;
             if (current != MarkStatus.ACTIVE) {
@@ -240,26 +233,26 @@ public final class AvoInputService extends InputMethodService {
 
     @Override public void onUpdateCursorAnchorInfo(CursorAnchorInfo info) {
         super.onUpdateCursorAnchorInfo(info);
-        if (cursorRequest == null || info == null) return;
-        int from = info.getComposingTextStart();
+        if (cursorRequest == null || info == null || observedMark == null) return;
+        EditRange expected = observedMark.sample;
         CharSequence text = info.getComposingText();
-        cursorRequest.complete(new CursorRange(from, (long) from + (text == null ? 0 : text.length()),
-                info.getSelectionStart(), info.getSelectionEnd()));
+        int a = info.getSelectionStart(), b = info.getSelectionEnd();
+        // The anchor contains text, range and selection from one editor snapshot.
+        boolean matches = text != null && info.getComposingTextStart() == expected.from && text.length() == expected.to - expected.from
+                && Math.min(a, b) >= expected.from && Math.max(a, b) <= expected.to
+                && TextUtils.regionMatches(text, expected.offset - expected.from, expected.text, 0, expected.text.length());
+        cursorRequest.complete(matches ? MarkStatus.ACTIVE : MarkStatus.ENDED);
     }
 
-    private static boolean cursorMatches(CompletableFuture<CursorRange> request, int from, int to, int a, int b) {
+    private static MarkStatus awaitCursor(CompletableFuture<MarkStatus> request) {
         try {
-            // A supported immediate update can arrive after the surrounding-text reply.
-            // Bound an unresponsive editor by the same two seconds Android gives its text queries.
-            CursorRange current = request.get(2, TimeUnit.SECONDS);
-            return current != null && current.from == from && current.to == to
-                    && Math.min(current.start, current.end) == Math.min(a, b)
-                    && Math.max(current.start, current.end) == Math.max(a, b);
+            // Use Android's remote editor query deadline for an accepted request that never delivers.
+            return request.get(2, TimeUnit.SECONDS);
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
-            return false;
+            return MarkStatus.ENDED;
         } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException unavailable) {
-            return false;
+            return MarkStatus.ENDED;
         }
     }
 
@@ -412,7 +405,7 @@ public final class AvoInputService extends InputMethodService {
         composing = false;
         checkingMarkEnd = false;
         observedMark = null;
-        if (cursorRequest != null) { cursorRequest.complete(null); cursorRequest = null; }
+        if (cursorRequest != null) { cursorRequest.complete(MarkStatus.ENDED); cursorRequest = null; }
         markSequence = 0;
         markStart = markEnd = -1;
         beforeMarkStart = beforeMarkEnd = -1;
