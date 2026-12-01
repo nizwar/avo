@@ -394,6 +394,10 @@ Input from a window, in order of precedence:
    events. On stock images, Avo Input (the default on a fresh data disk) sends
    marked and committed text from macOS to the focused editor’s `InputConnection`.
    With another keyboard selected, Avo forwards physical key events to Android.
+   Each stock-image app display hosts its keyboard locally so Android can deliver
+   the editor’s composing range to the input method, including in WebView.
+   If a public editor exposes only plain text and declines cursor updates,
+   Avo Input preserves the typed text when a candidate arrives.
 
 The guest focuses each display separately (`config_perDisplayFocusEnabled`),
 so typing goes to the app in the window you are typing in. With the GPU

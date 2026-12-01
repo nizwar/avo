@@ -65,11 +65,15 @@ public final class Main {
             System.out.println(task < 0 ? "no task on display " + display : "focused task " + task + " on display " + display);
             System.exit(task < 0 ? 1 : 0);
         }
+        if (args.length == 2 && args[0].equals("display-ime")) {
+            hostDisplayIme(Integer.parseInt(args[1]));
+            System.exit(0);
+        }
         if (args.length < 1 || args.length > 2 || !args[0].equals("locales")) {
-            System.err.println("usage: locales [TAGS] | audiofocus | focus-display ID");
+            System.err.println("usage: locales [TAGS] | audiofocus | focus-display ID | display-ime ID");
             System.exit(2);
         }
-        Object activity = activityManager();
+        Object activity = service("activity", "android.app.IActivityManager");
         if (args.length == 2) {
             Configuration config = new Configuration();
             config.setLocales(LocaleList.forLanguageTags(args[1]));
@@ -85,10 +89,7 @@ public final class Main {
 
     /** IAudioService.setMultiAudioFocusEnabled(true): a no-op when it is on already. */
     private static void shareAudioFocus() throws Exception {
-        IBinder binder = (IBinder) Class.forName("android.os.ServiceManager")
-                .getMethod("getService", String.class).invoke(null, "audio");
-        Object audio = Class.forName("android.media.IAudioService$Stub")
-                .getMethod("asInterface", IBinder.class).invoke(null, binder);
+        Object audio = service("audio", "android.media.IAudioService");
         audio.getClass().getMethod("setMultiAudioFocusEnabled", boolean.class).invoke(audio, true);
     }
 
@@ -97,10 +98,7 @@ public final class Main {
      * its task id, or -1 when the display shows none.
      */
     private static int focusDisplay(int display) throws Exception {
-        IBinder binder = (IBinder) Class.forName("android.os.ServiceManager")
-                .getMethod("getService", String.class).invoke(null, "activity_task");
-        Object tasks = Class.forName("android.app.IActivityTaskManager$Stub")
-                .getMethod("asInterface", IBinder.class).invoke(null, binder);
+        Object tasks = service("activity_task", "android.app.IActivityTaskManager");
         List<?> roots = (List<?>) tasks.getClass().getMethod("getAllRootTaskInfosOnDisplay", int.class)
                 .invoke(tasks, display);
         // Top first.
@@ -113,10 +111,21 @@ public final class Main {
         return -1;
     }
 
-    private static Object activityManager() throws Exception {
+    /** WindowManager persists this per physical display. Cross-display cursor updates are unavailable. */
+    private static void hostDisplayIme(int display) throws Exception {
+        if (display <= 0) throw new IllegalArgumentException("expected an app display");
+        Object windows = service("window", "android.view.IWindowManager");
+        int policy = (int) windows.getClass().getMethod("getDisplayImePolicy", int.class).invoke(windows, display);
+        if (policy == 1 /* DISPLAY_IME_POLICY_FALLBACK_DISPLAY */) {
+            windows.getClass().getMethod("setDisplayImePolicy", int.class, int.class)
+                    .invoke(windows, display, 0 /* DISPLAY_IME_POLICY_LOCAL */);
+        }
+    }
+
+    private static Object service(String name, String type) throws Exception {
         IBinder binder = (IBinder) Class.forName("android.os.ServiceManager")
-                .getMethod("getService", String.class).invoke(null, "activity");
-        return Class.forName("android.app.IActivityManager$Stub")
+                .getMethod("getService", String.class).invoke(null, name);
+        return Class.forName(type + "$Stub")
                 .getMethod("asInterface", IBinder.class).invoke(null, binder);
     }
 

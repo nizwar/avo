@@ -311,6 +311,12 @@ private final class ModelEngineSocket: @unchecked Sendable {
         let log = android.engineLog.withLock { $0 }
         #expect(Array(log.prefix(3)) == ["display 1 1280 720 60", "display 1 off", "display 1 720 1280 60"])
         #expect(log.last == "display 1 1600 720 60")
+        let commands = android.commands.withLock { $0 }
+        let policies = commands.filter { $0 == MacState.displayIMECommand(101) }
+        #expect(policies.count == log.filter { !$0.hasSuffix(" off") }.count)
+        let firstPolicy = try #require(commands.firstIndex(of: MacState.displayIMECommand(101)))
+        let firstActivity = try #require(commands.firstIndex { $0.hasPrefix("am start") })
+        #expect(firstPolicy < firstActivity)
         // Unplug, plug, unplug, plug…: never two of either in a row.
         #expect(zip(log, log.dropFirst()).allSatisfy { $0.hasSuffix(" off") != $1.hasSuffix(" off") })
         #expect(log.filter { $0.hasSuffix(" off") }.count <= 3)

@@ -5,6 +5,8 @@ import android.content.*;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.InputType;
@@ -36,6 +38,7 @@ public final class Editor extends Activity {
     private EditText nextField;
     private Editable unreportedText;
     private WebView web;
+    private InputConnection webConnection;
     private boolean initialized;
     private int pasteKeys;
     private boolean clipboardChanged;
@@ -52,12 +55,18 @@ public final class Editor extends Activity {
         } catch (SecurityException expected) {}
         clipboard = getSystemService(ClipboardManager.class);
         if (getIntent().getBooleanExtra("web", false)) {
-            web = new WebView(this);
+            web = new WebView(this) {
+                @Override public InputConnection onCreateInputConnection(EditorInfo info) {
+                    webConnection = super.onCreateInputConnection(info);
+                    return webConnection;
+                }
+            };
             web.getSettings().setJavaScriptEnabled(true);
             web.setWebViewClient(new WebViewClient() {
                 @Override public void onPageFinished(WebView view, String url) {
                     web.requestFocus();
-                    web.evaluateJavascript("document.querySelector('input').focus()", ignored -> write("page", "ready"));
+                    web.evaluateJavascript("document.querySelector('input').focus(); window.ended = 0;"
+                            + "document.addEventListener('compositionend', () => window.ended++)", ignored -> write("page", "ready"));
                 }
             });
             setContentView(web);
@@ -110,6 +119,7 @@ public final class Editor extends Activity {
         filter.addAction(getPackageName() + ".RESTART");
         if (getIntent().hasExtra("rangeEditor")) {
             filter.addAction(getPackageName() + ".BATCH");
+            filter.addAction(getPackageName() + ".END_MARK");
             filter.addAction(getPackageName() + ".PREFIX");
             filter.addAction(getPackageName() + ".REPORT_SELECTION");
         }
@@ -120,8 +130,21 @@ public final class Editor extends Activity {
     private InputConnection rangeEditor(InputConnection base) {
         String mode = getIntent().getStringExtra("rangeEditor");
         if (base == null || mode == null) return base;
+        boolean unstyled = mode.equals("noMarkInfo");
         return new InputConnectionWrapper(base, false) {
             int previousStart, previousEnd;
+            @Override public CharSequence getTextBeforeCursor(int count, int flags) {
+                return super.getTextBeforeCursor(count, unstyled ? 0 : flags);
+            }
+            @Override public CharSequence getTextAfterCursor(int count, int flags) {
+                return super.getTextAfterCursor(count, unstyled ? 0 : flags);
+            }
+            @Override public CharSequence getSelectedText(int flags) {
+                return super.getSelectedText(unstyled ? 0 : flags);
+            }
+            @Override public boolean requestCursorUpdates(int mode, int filter) {
+                return !unstyled && super.requestCursorUpdates(mode, filter);
+            }
             @Override public SurroundingText getSurroundingText(int before, int after, int flags) {
                 if (holdMarkRead && (flags & InputConnection.GET_TEXT_WITH_STYLES) != 0) {
                     holdMarkRead = false;
@@ -129,7 +152,7 @@ public final class Editor extends Activity {
                     try (FileInputStream release = openFileInput("resume")) { release.read(); }
                     catch (IOException error) { throw new IllegalStateException(error); }
                 }
-                SurroundingText snapshot = super.getSurroundingText(before, after, flags);
+                SurroundingText snapshot = super.getSurroundingText(before, after, unstyled || mode.equals("plainSurrounding") ? 0 : flags);
                 // The idle context read is symmetric. Mutate after the ranged edit's read.
                 if ("read".equals(prefixOn) && before != after) {
                     prefixOn = null;
@@ -223,11 +246,36 @@ public final class Editor extends Activity {
         return super.dispatchKeyEvent(key);
     }
 
+    private void onWebConnection(Runnable operation) {
+        Handler handler = webConnection.getHandler();
+        if (handler == null || handler.getLooper() == Looper.myLooper()) operation.run();
+        else handler.post(operation);
+    }
+
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
+            if ((getPackageName() + ".END_MARK").equals(intent.getAction())) {
+                boolean all = intent.getBooleanExtra("selectAll", false);
+                if (web == null) {
+                    field.clearComposingText();
+                    if (all) field.selectAll();
+                } else onWebConnection(() -> {
+                    webConnection.finishComposingText();
+                    webConnection.getSurroundingText(1, 1, 0);
+                    runOnUiThread(() -> web.evaluateJavascript((all ? "document.querySelector('input').select();" : "") + "window.ended",
+                            count -> write("ended", count)));
+                });
+                return;
+            }
             if ((getPackageName() + ".BATCH").equals(intent.getAction())) {
                 batchingSelection = intent.getBooleanExtra("begin", false);
-                if (batchingSelection) field.beginBatchEdit();
+                if (web != null) {
+                    boolean begin = batchingSelection;
+                    onWebConnection(() -> {
+                        if (begin) webConnection.beginBatchEdit(); else webConnection.endBatchEdit();
+                        write("batched", begin ? "on" : "off");
+                    });
+                } else if (batchingSelection) field.beginBatchEdit();
                 else field.endBatchEdit();
                 return;
             }

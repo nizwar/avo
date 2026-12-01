@@ -1321,7 +1321,7 @@ actor HostAgent: DisplayResizing {
         frames.assign(scanout: scanout, to: launch.displayID)
         do {
             try await engine.send("display \(scanout) \(width) \(height) \(displayRate)")
-            let (androidID, uniqueID) = try await waitForDisplay(scanout: scanout)
+            let (androidID, uniqueID) = try await prepareDisplay(scanout: scanout)
             // The window may have resized or closed meanwhile.
             guard var display = displays[launch.displayID] else { throw AvoError.displayUnavailable("closed") }
             display.androidID = androidID
@@ -1410,7 +1410,7 @@ actor HostAgent: DisplayResizing {
         try await waitForDisplayRemoved(scanout: display.scanout, uniqueID: display.uniqueID)
         guard displays[id] != nil else { return } // closed meanwhile
         try await engine.send("display \(display.scanout) \(mode.width) \(mode.height) \(displayRate)")
-        let (androidID, uniqueID) = try await waitForDisplay(scanout: display.scanout)
+        let (androidID, uniqueID) = try await prepareDisplay(scanout: display.scanout)
         guard var current = displays[id] else { return }
         current.androidID = androidID
         current.uniqueID = uniqueID
@@ -2259,8 +2259,8 @@ actor HostAgent: DisplayResizing {
         if gamepadDisplay == id || displays.isEmpty { await drive(gamepad: GamepadState(pad: 0, connected: false)) }
     }
 
-    /// The Android display behind `scanout` (its HWC port), once it appears.
-    private func waitForDisplay(scanout: Int) async throws -> (Int, String) {
+    /// Wait for the app's display and put its keyboard there before the first editor opens.
+    private func prepareDisplay(scanout: Int) async throws -> (Int, String) {
         let deadline = SuspendingClock.now + .seconds(15)
         while SuspendingClock.now < deadline {
             let physical = try await shell("dumpsys SurfaceFlinger --display-id")
@@ -2268,6 +2268,9 @@ actor HostAgent: DisplayResizing {
                 let uniqueID = "local:\(id)"
                 let displays = try await shell("cmd display get-displays")
                 if let androidID = Self.logicalDisplayID(uniqueID: uniqueID, in: displays) {
+                    if await pushMacHelper(), (try? await adbShell(MacState.displayIMECommand(androidID)))?.succeeded != true {
+                        logger.notice("Android could not set the keyboard policy for display \(androidID)")
+                    }
                     return (androidID, uniqueID)
                 }
             }
@@ -3163,7 +3166,7 @@ actor HostAgent: DisplayResizing {
     private var macWanted: MacState?
     private var macApplied: MacState?
     private var macSync: Task<Void, Never>?
-    private var macHelperPushed = false
+    private var macHelperInstall: Task<Bool, Never>?
 
     /// Brings Android in step with the Mac: what differs from what this boot
     /// has is applied, one change at a time and the latest last, so a quick
@@ -3283,14 +3286,18 @@ actor HostAgent: DisplayResizing {
 
     /// avo-macstate.jar on Android, once per agent (it may be an older one).
     private func pushMacHelper() async -> Bool {
-        if macHelperPushed { return true }
-        guard let adb = await liveADB(), let jar = Data(base64Encoded: MacStateHelper.jar),
-              (try? await adb.push(AsyncStream { $0.yield(jar); $0.finish() }, to: MacState.helperJar)) != nil else {
-            logger.error("could not put the Mac state helper on Android")
-            return false
+        if let macHelperInstall { return await macHelperInstall.value }
+        let install = Task {
+            guard let adb = await liveADB(), let jar = Data(base64Encoded: MacStateHelper.jar),
+                  (try? await adb.push(AsyncStream { $0.yield(jar); $0.finish() }, to: MacState.helperJar)) != nil else {
+                macHelperInstall = nil
+                logger.error("could not put the Mac state helper on Android")
+                return false
+            }
+            return true
         }
-        macHelperPushed = true
-        return true
+        macHelperInstall = install
+        return await install.value
     }
 
     /// Every app keeps audio focus (MacState.audioFocusCommand). On a phone

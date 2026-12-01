@@ -36,13 +36,21 @@ def busy_editor():
 
 
 @contextlib.contextmanager
-def editor_batch():
+def editor_batch(web=False):
     action = f"am broadcast --receiver-foreground -a {package}.BATCH -p {package}"
+    if web:
+        shell(f"run-as {package} rm -f files/batched files/ended")
     shell(action + " --ez begin true")
+    if web:
+        wait_file("batched")
     try:
         yield
     finally:
+        if web:
+            shell(f"run-as {package} rm -f files/batched")
         shell(action + " --ez begin false")
+        if web:
+            wait_file("batched")
 
 
 def editor(web=False, clip="text", password=False, unknown_selection=False, no_learning=False, max_length=0,
@@ -361,6 +369,76 @@ with connection() as keyboard:
                 assert (receipt["markStart"], receipt["markEnd"]) == (1, 1 + utf16(normalized)), receipt
                 keyboard.edit("commit", text="Z", afterMark=keyboard.sequence)
             expect("QZ", "SEED")
+
+        # An accepted mark can also end while the editor is still batching its notifications.
+        for mode, typed, limit, caps, action, select_all, expected in (
+            ("native", "x", 0, False, "commit", False, "ABx"),
+            ("native", "x", 0, False, "commit", True, "ABx"),
+            ("native", "x", 0, False, "cancel", True, "ABx"),
+            ("plainSurrounding", "xy", 0, False, "mark", False, "ABxy"),
+            ("native", "xy", 3, False, "commit", False, "ABx"),
+            ("native", "ß", 0, True, "commit", False, "ABSS"),
+        ):
+            editor(range_editor=mode, max_length=limit, all_caps=caps)
+            keyboard.attach()
+            keyboard.context(keyboard.edit("commit", text="AB"))
+            with editor_batch():
+                first = keyboard.context(keyboard.edit("mark", text=typed))
+                assert first.get("markSequence") == keyboard.sequence, first
+                shell(f"am broadcast --receiver-foreground -a {package}.END_MARK -p {package} --ez selectAll {str(select_all).lower()}")
+                receipt = keyboard.edit(action, text="你", afterMark=keyboard.sequence)
+                assert "markSequence" not in receipt, receipt
+            expect(expected, "SEED")
+
+        # Chromium can end a composition without changing either the text or the caret.
+        for retire, select_all in ((False, False), (True, False), (True, True)):
+            editor(web=True, range_editor="native")
+            keyboard.attach()
+            keyboard.context(keyboard.edit("commit", text="A"))
+            with editor_batch(web=True):
+                marked = keyboard.context(keyboard.edit("mark", text="xy"))
+                assert marked.get("markSequence") == keyboard.sequence, marked
+                if retire:
+                    shell(f"am broadcast --receiver-foreground -a {package}.END_MARK -p {package} --ez selectAll {str(select_all).lower()}")
+                    wait_file("ended")
+                    assert shell(f"run-as {package} cat files/ended") == "1"
+                keyboard.edit("commit", text="字", afterMark=keyboard.sequence)
+            expect("Axy" if retire else "A字", "SEED")
+
+        editor(range_editor="noMarkInfo")
+        keyboard.attach()
+        keyboard.context(keyboard.edit("commit", text="A"))
+        with editor_batch():
+            marked = keyboard.context(keyboard.edit("mark", text="xy"))
+            assert marked.get("markSequence") == keyboard.sequence, marked
+            keyboard.edit("commit", text="字", afterMark=keyboard.sequence)
+            keyboard.edit("commit", text="!")
+        expect("Axy!", "SEED")
+
+        # The public context window bounds reads, including when a filter keeps a longer prefix.
+        for initial, limit, kept in (("AB", 0, 4097), ("ABC", 3, 0), ("AB", 3, 1), ("A", 2050, 2049)):
+            editor(range_editor="native", max_length=limit)
+            keyboard.attach()
+            keyboard.context(keyboard.edit("commit", text=initial))
+            with editor_batch():
+                marked = keyboard.edit("mark", text="x" * 4097)
+                seq = keyboard.sequence
+                assert marked.get("markSequence") == (seq if kept else None), marked
+                assert (marked["markStart"], marked["markEnd"]) == ((len(initial), len(initial) + kept) if kept else (-1, -1)), marked
+                if not kept:
+                    shell(f"input -d {options.display} keycombination KEYCODE_CTRL_LEFT KEYCODE_A")
+                keyboard.edit("commit", text="你", afterMark=seq)
+            expect(initial + "你" if kept else initial, "SEED")
+
+        for web, count, caret, limit in ((True, 1537, 1537, 0), (True, 4097, 0, 0), (False, 5100, 0, 5001)):
+            editor(web=web, range_editor="native", max_length=limit)
+            keyboard.attach()
+            keyboard.context(keyboard.edit("commit", text="A"))
+            with editor_batch(web=web):
+                marked = keyboard.edit("mark", text="x" * count, caretStart=caret, caretEnd=caret)
+                assert marked.get("markSequence") == keyboard.sequence, marked
+                keyboard.edit("commit", text="字", afterMark=keyboard.sequence)
+            expect("A字", "SEED")
 
         # A full field rejects the mark. Its next selection report can be the first to say so.
         editor(max_length=3)
