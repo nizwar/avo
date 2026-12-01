@@ -390,6 +390,42 @@ with connection() as keyboard:
                 assert "markSequence" not in receipt, receipt
             expect(expected, "SEED")
 
+        # As with LatinIME, moving out of the word finishes it before the next keystroke.
+        for field, motion, selection, expected in (
+            ("native", "keyevent KEYCODE_MOVE_HOME", (0, 0), "xAB xy"),
+            ("native", "keycombination KEYCODE_CTRL_LEFT KEYCODE_A", (0, 5), "x"),
+            ("web", "keyevent KEYCODE_MOVE_HOME", (0, 0), "xAB xy"),
+            ("password", "keyevent KEYCODE_MOVE_HOME", (0, 0), "xAB xy"),
+        ):
+            editor(web=field == "web", password=field == "password")
+            keyboard.attach()
+            keyboard.edit("commit", text="AB ")
+            state = keyboard.edit("mark", text="xy")
+            mark = keyboard.sequence
+            assert state.get("markSequence") == mark, state
+            shell(f"input -d {options.display} {motion}")
+            while (state.get("start"), state.get("end")) != selection or state.get("contextPending"):
+                state = keyboard.read()
+            assert "markSequence" not in state and state["markStart"] == state["markEnd"] == -1, state
+            keyboard.edit("commit", text="旧", afterMark=mark)
+            keyboard.edit("commit", text="x")
+            expect(expected, "SEED")
+
+        # Moving within the word keeps its candidates, even if an older caret report arrives.
+        editor(range_editor="native")
+        keyboard.attach()
+        keyboard.edit("commit", text="AB ")
+        state = keyboard.context(keyboard.edit("mark", text="xy"))
+        mark = keyboard.sequence
+        shell(f"input -d {options.display} keyevent KEYCODE_DPAD_LEFT")
+        while (state["start"], state["end"]) != (4, 4):
+            state = keyboard.context(keyboard.read())
+        shell(f"am broadcast --receiver-foreground -a {package}.REPORT_SELECTION -p {package} --ei caret 0")
+        state = keyboard.context(keyboard.read())
+        assert (state["start"], state["end"], state.get("markSequence")) == (4, 4, mark), state
+        keyboard.edit("commit", text="字", afterMark=mark)
+        expect("AB 字", "SEED")
+
         # The editor can replace the Mac's mark with its own while keeping the same caret.
         for mode, typed, limit, left, action in (
             ("native", "xy", 0, 1, "commit"),             # Wider than the original xy.

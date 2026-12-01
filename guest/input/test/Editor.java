@@ -308,14 +308,18 @@ public final class Editor extends Activity {
                 return;
             }
             if ((getPackageName() + ".REPORT_SELECTION").equals(intent.getAction())) {
+                int caret = intent.getIntExtra("caret", -1);
                 if (web != null) {
-                    int caret = intent.getIntExtra("caret", -1);
                     getSystemService(InputMethodManager.class).updateSelection(web, caret, caret, -1, -1);
                     return;
                 }
                 int from = BaseInputConnection.getComposingSpanStart(field.getText());
                 int to = BaseInputConnection.getComposingSpanEnd(field.getText());
                 if (from >= 0 && to > from) {
+                    if (caret >= 0) {
+                        getSystemService(InputMethodManager.class).updateSelection(field, caret, caret, from, to);
+                        return;
+                    }
                     if (intent.getBooleanExtra("atCaret", false)) from = to;
                     holdMarkRead = intent.getBooleanExtra("holdRead", false);
                     if (intent.getBooleanExtra("retire", false)) {

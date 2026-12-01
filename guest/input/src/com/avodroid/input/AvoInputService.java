@@ -711,16 +711,26 @@ public final class AvoInputService extends InputMethodService {
                 && live.getText().toString().regionMatches(live.getSelectionEnd() - checked, text, text.length() - checked, checked);
     }
 
-    private void settleMarkEnd(SurroundingText live, boolean cursorStyled) {
+    private boolean selectionOutsideMark(int anchor, int edge) {
+        return markSequence != 0 && markStart >= 0 && markEnd > markStart && anchor >= 0 && edge >= 0
+                && (Math.min(anchor, edge) < markStart || Math.max(anchor, edge) > markEnd);
+    }
+
+    private void settleMarkEnd(InputConnection connection, SurroundingText live, boolean cursorStyled) {
         if (!checkingMarkEnd) return;
         checkingMarkEnd = false;
+        boolean movedOutside = selectionOutsideMark(start, end);
         if (live != null && live.getOffset() >= 0) {
             int a = live.getOffset() + live.getSelectionStart(), b = live.getOffset() + live.getSelectionEnd();
-            if ((observedMark != null && observedMark.source.visibleIn(live, markStart, markEnd)) || cursorStyled) return;
+            if (movedOutside) {
+                // A delayed report can place the caret outside a word it is still editing.
+                if (!selectionOutsideMark(a, b)) return;
+            } else if ((observedMark != null && observedMark.source.visibleIn(live, markStart, markEnd)) || cursorStyled) return;
             // Editors can omit styles. A displaced selection does not describe a live caret
             // still inside the acknowledged mark. Never carry it onto an unrelated selection.
             if (a == b && a >= markStart && a <= markEnd && (start != a || end != b)) return;
         }
+        if (movedOutside && connection != null) connection.finishComposingText();
         clearMark();
     }
 
@@ -743,7 +753,6 @@ public final class AvoInputService extends InputMethodService {
             } else publish();
             return;
         }
-        checkingMarkEnd = false;
         // Android can report the preceding edit's selection after the new mark was sent.
         // Its first composing range or a different selection identifies the new state.
         if (composing && markSequence != 0 && candidatesStart < 0 && beforeMarkStart >= 0
@@ -759,6 +768,7 @@ public final class AvoInputService extends InputMethodService {
         if (!hasMark && !(editPending && markSequence == ack)) markSequence = 0;
         if (start == newStart && end == newEnd && markStart == candidatesStart && markEnd == candidatesEnd
                 && composing == hasMark) return;
+        checkingMarkEnd = false;
         start = newStart; end = newEnd; markStart = candidatesStart; markEnd = candidatesEnd;
         composing = hasMark;
         if (attached) publish();
@@ -789,11 +799,16 @@ public final class AvoInputService extends InputMethodService {
         // Android includes the entire selection in addition to the text requested on each side.
         int selected = start >= 0 && end >= 0 ? Math.abs(end - start) : 0;
         boolean readContext = connection != null && !privateEditor(info) && selected <= MAX_CONTEXT_LENGTH;
-        // The first snapshot releases the Mac's queued input. A replacement of existing text
-        // needs its original contents. Later edits can be acknowledged while context refreshes.
-        if (!readContext && checkingMarkEnd) clearMark();
-        if (!checkingMarkEnd && (sentInitialState || !readContext)) publishState(state(readContext));
-        if (!readContext) return;
+        // Moving outside the word finishes it even when the editor still reports a composing span.
+        if (selectionOutsideMark(start, end)) checkingMarkEnd = true;
+        if (!readContext) {
+            settleMarkEnd(connection, null, false);
+            publishState(state(false));
+            return;
+        }
+        // The first snapshot releases the Mac's queued input. Later edits can be acknowledged
+        // while context refreshes unless the composition is still being checked.
+        if (!checkingMarkEnd && sentInitialState) publishState(state(true));
         int side = Math.min(512, (MAX_CONTEXT_LENGTH - selected) / 2);
         int flags = checkingMarkEnd ? InputConnection.GET_TEXT_WITH_STYLES : 0;
         ComposingText cursorMark = checkingMarkEnd && observedMark != null && observedMark.style == MarkStyle.CURSOR ? observedMark.source : null;
@@ -805,12 +820,12 @@ public final class AvoInputService extends InputMethodService {
             AvoInputProvider.main.post(() -> {
                 if (!attached || active != this || revision != version) return;
                 if (context == null || context.getOffset() < 0 || context.getText().length() > MAX_CONTEXT_LENGTH) {
-                    settleMarkEnd(null, false);
+                    settleMarkEnd(connection, null, false);
                     publishState(state(false));
                     return;
                 }
                 // Some editors provide their first absolute selection with the surrounding text.
-                settleMarkEnd(context, cursorStyled);
+                settleMarkEnd(connection, context, cursorStyled);
                 int firstSelected = context.getOffset() + context.getSelectionStart();
                 int lastSelected = context.getOffset() + context.getSelectionEnd();
                 // BaseInputConnection sorts the selection in surrounding text. Keep the
