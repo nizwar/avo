@@ -102,7 +102,10 @@ public final class Editor extends Activity {
         IntentFilter filter = new IntentFilter(getPackageName() + ".READ");
         filter.addAction(getPackageName() + ".BUSY");
         filter.addAction(getPackageName() + ".RESTART");
-        if (getIntent().hasExtra("rangeEditor")) filter.addAction(getPackageName() + ".PREFIX");
+        if (getIntent().hasExtra("rangeEditor")) {
+            filter.addAction(getPackageName() + ".PREFIX");
+            filter.addAction(getPackageName() + ".REPORT_SELECTION");
+        }
         if (nextField != null) filter.addAction(getPackageName() + ".NEXT_FIELD");
         registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
     }
@@ -206,6 +209,19 @@ public final class Editor extends Activity {
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
+            if ((getPackageName() + ".REPORT_SELECTION").equals(intent.getAction())) {
+                int from = BaseInputConnection.getComposingSpanStart(field.getText());
+                int to = BaseInputConnection.getComposingSpanEnd(field.getText());
+                if (from >= 0 && to > from) {
+                    if (intent.getBooleanExtra("atCaret", false)) from = to;
+                    if (intent.getBooleanExtra("retire", false)) {
+                        field.clearComposingText();
+                        field.setSelection(from, to);
+                    }
+                    getSystemService(InputMethodManager.class).updateSelection(field, from, to, -1, -1);
+                }
+                return;
+            }
             if ((getPackageName() + ".PREFIX").equals(intent.getAction())) {
                 prefixOn = intent.getStringExtra("when");
                 return;

@@ -178,6 +178,25 @@ with connection() as keyboard:
                 keyboard.edit("commit", text="!")
                 expect(expected, "SEED")
 
+        # Deliver the same no-mark report after the mark receipt, with and without
+        # actually ending composition in the editor.
+        for retire, report_caret in ((False, False), (True, False), (False, True), (True, True)):
+            editor(range_editor="selection")
+            keyboard.attach()
+            keyboard.context(keyboard.edit("commit", text="abc"))
+            shell(f"am broadcast --receiver-foreground -a {package}.PREFIX -p {package} --es when write")
+            receipt = keyboard.context(keyboard.edit("mark", text="中", **{"from": 1, "to": 2}))
+            mark = keyboard.sequence
+            assert receipt.get("markSequence") == mark and receipt["text"] == "Xa中c", receipt
+            shell(f"am broadcast --receiver-foreground -a {package}.REPORT_SELECTION -p {package} "
+                  f"--ez retire {str(retire).lower()} --ez atCaret {str(report_caret).lower()}")
+            current = keyboard.context(keyboard.read())
+            assert current.get("markSequence") == (None if retire else mark), current
+            keyboard.edit("commit", text="字", afterMark=mark)
+            keyboard.edit("commit", text="!")
+            expected = "Xa中!c" if report_caret else "Xa!c"
+            expect(expected if retire else "Xa字!c", "SEED")
+
         for marked in ("b", "中"):
             editor(range_editor="rejectMark")
             keyboard.attach()

@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.SystemClock;
 import android.text.InputType;
+import android.text.Spanned;
 import android.util.SparseLongArray;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
@@ -30,6 +31,8 @@ public final class AvoInputService extends InputMethodService {
     private boolean composing;
     private boolean selectionReported;
     private boolean editPending;
+    private boolean checkingMarkEnd;
+    private JSONObject editWaitingForMark;
     private final SparseLongArray keyDownTimes = new SparseLongArray();
     private int start, end, markStart, markEnd;
     private int displacedStart = -1, displacedEnd = -1;
@@ -55,11 +58,8 @@ public final class AvoInputService extends InputMethodService {
         start = info.initialSelStart;
         end = info.initialSelEnd;
         editorHasCaret = start >= 0 && start == end;
-        composing = false;
         selectionReported = start >= 0 && end >= 0;
-        markSequence = 0;
-        markStart = markEnd = -1;
-        beforeMarkStart = beforeMarkEnd = -1;
+        clearMark();
         if (sameEditor) {
             // Android restarted the connection to this field. Its contents may have changed;
             // the authenticated target and the order of incoming keystrokes have not.
@@ -83,6 +83,7 @@ public final class AvoInputService extends InputMethodService {
             });
         }
         attached = false;
+        editWaitingForMark = null;
         session = null;
         revision++;
         super.onFinishInput();
@@ -104,8 +105,8 @@ public final class AvoInputService extends InputMethodService {
             active.attached = false;
             InputConnection connection = active.getCurrentInputConnection();
             if (connection != null) connection.finishComposingText();
-            active.composing = false;
-            active.markStart = active.markEnd = -1;
+            active.clearMark();
+            active.editWaitingForMark = null;
         }
     }
 
@@ -113,6 +114,7 @@ public final class AvoInputService extends InputMethodService {
         attached = false;
         sentInitialState = false;
         editPending = false;
+        editWaitingForMark = null;
         keyDownTimes.clear();
         ack = 0;
         markSequence = 0;
@@ -145,6 +147,11 @@ public final class AvoInputService extends InputMethodService {
         }
         long sequence = edit.optLong("sequence", -1);
         if (!ime.attached || ime.editPending || sequence != ime.ack + 1) return;
+        if (ime.checkingMarkEnd) {
+            // The Mac sends one edit per receipt. Keep it behind the outstanding editor read.
+            if (ime.editWaitingForMark == null) ime.editWaitingForMark = edit;
+            return;
+        }
         ime.ack = sequence;
         // A queued candidate for a rejected or retired mark must not replace a different selection.
         if (edit.has("afterMark") && edit.optLong("afterMark") != ime.markSequence) {
@@ -258,6 +265,7 @@ public final class AvoInputService extends InputMethodService {
 
     private void clearMark() {
         composing = false;
+        checkingMarkEnd = false;
         markSequence = 0;
         markStart = markEnd = -1;
         beforeMarkStart = beforeMarkEnd = -1;
@@ -404,20 +412,21 @@ public final class AvoInputService extends InputMethodService {
         JSONObject basis = edit.optJSONObject("basis");
         boolean changedRange = replaced > 0 && basis != null && (replaced != text.length()
                 || !basis.optString("text").startsWith(text, target - basis.optInt("offset")));
-        boolean readText = (select || changedRange) && anchor >= 0 && text.length() <= MAX_CONTEXT_LENGTH
+        boolean readText = (select || replaced > 0) && anchor >= 0 && text.length() <= MAX_CONTEXT_LENGTH
                 && !privateEditor(getCurrentInputEditorInfo());
         // Read after endBatchEdit. Reports for the previous edit can arrive while this mark
         // is in flight. Settle its ownership before acknowledging it to the Mac.
         readForEdit(() -> {
-            if (readText) return connection.getSurroundingText(text.length(), 0, 0);
+            if (readText) return connection.getSurroundingText(text.length(), 0, InputConnection.GET_TEXT_WITH_STYLES);
             connection.getCursorCapsMode(0); // An ordered editor query that returns no text.
             return (SurroundingText) null;
         }, live -> {
             if (!composing) {
                 // An editor can still be reporting the displaced selection after writing the mark.
-                // Recover it only when the live caret and the changed text confirm that replacement.
+                // A composing span also confirms a replacement that kept the original text.
                 int displaced = Math.min(start, end);
-                if (!changedRange || Math.abs(end - start) != replaced || !textEndsAtCaret(live, displaced, text)) {
+                if (Math.abs(end - start) != replaced || !textEndsAtCaret(live, displaced, text)
+                        || !(changedRange || hasComposingSpan(live, displaced, displaced + text.length()))) {
                     markSequence = 0;
                     return;
                 }
@@ -449,8 +458,43 @@ public final class AvoInputService extends InputMethodService {
                 && live.getText().toString().startsWith(text, anchor - live.getOffset());
     }
 
+    private static boolean hasComposingSpan(SurroundingText live, int first, int last) {
+        if (live == null || live.getOffset() < 0 || !(live.getText() instanceof Spanned text)) return false;
+        int from = first - live.getOffset(), to = last - live.getOffset();
+        if (from < 0 || to <= from || to > text.length()) return false;
+        for (Object span : text.getSpans(from, to, Object.class)) {
+            if ((text.getSpanFlags(span) & Spanned.SPAN_COMPOSING) != 0
+                    && text.getSpanStart(span) <= from && text.getSpanEnd(span) >= to) return true;
+        }
+        return false;
+    }
+
+    private void settleMarkEnd(SurroundingText live) {
+        if (!checkingMarkEnd) return;
+        checkingMarkEnd = false;
+        if (live != null && live.getOffset() >= 0) {
+            int a = live.getOffset() + live.getSelectionStart(), b = live.getOffset() + live.getSelectionEnd();
+            if (hasComposingSpan(live, markStart, markEnd)) return;
+            // Editors can omit styles. A displaced selection does not describe a live caret
+            // still inside the acknowledged mark. Never carry it onto an unrelated selection.
+            if (a == b && a >= markStart && a <= markEnd && (start != a || end != b)) return;
+        }
+        clearMark();
+    }
+
     @Override public void onUpdateSelection(int oldStart, int oldEnd, int newStart, int newEnd, int candidatesStart, int candidatesEnd) {
         super.onUpdateSelection(oldStart, oldEnd, newStart, newEnd, candidatesStart, candidatesEnd);
+        if (candidatesStart < 0 && composing && markSequence != 0 && !editPending
+                && attached && !privateEditor(getCurrentInputEditorInfo())) {
+            // A selection report can predate an already acknowledged mark. Verify the reported
+            // selection and composing spans before retiring the Mac's candidate.
+            checkingMarkEnd = true;
+            start = newStart;
+            end = newEnd;
+            publish();
+            return;
+        }
+        checkingMarkEnd = false;
         // Android can report the preceding edit's selection after the new mark was sent.
         // Its first composing range or a different selection identifies the new state.
         if (composing && markSequence != 0 && candidatesStart < 0 && beforeMarkStart >= 0
@@ -480,6 +524,11 @@ public final class AvoInputService extends InputMethodService {
     private void publishState(JSONObject state) {
         sentInitialState = true;
         AvoInputProvider.publish(state);
+        if (editWaitingForMark != null) {
+            JSONObject edit = editWaitingForMark;
+            editWaitingForMark = null;
+            AvoInputProvider.main.post(() -> receive(edit));
+        }
     }
 
     private void publish() {
@@ -493,19 +542,23 @@ public final class AvoInputService extends InputMethodService {
         boolean readContext = connection != null && !privateEditor(info) && selected <= MAX_CONTEXT_LENGTH;
         // The first snapshot releases the Mac's queued input. A replacement of existing text
         // needs its original contents. Later edits can be acknowledged while context refreshes.
-        if (sentInitialState || !readContext) publishState(state(readContext));
+        if (!readContext && checkingMarkEnd) clearMark();
+        if (!checkingMarkEnd && (sentInitialState || !readContext)) publishState(state(readContext));
         if (!readContext) return;
         int side = Math.min(512, (MAX_CONTEXT_LENGTH - selected) / 2);
+        int flags = checkingMarkEnd ? InputConnection.GET_TEXT_WITH_STYLES : 0;
         // An editor may be busy. Fetch reconversion context off the IME thread and discard late replies.
         contextReader.post(() -> {
-            SurroundingText context = connection.getSurroundingText(side, side, 0);
+            SurroundingText context = connection.getSurroundingText(side, side, flags);
             AvoInputProvider.main.post(() -> {
                 if (!attached || active != this || revision != version) return;
                 if (context == null || context.getOffset() < 0 || context.getText().length() > MAX_CONTEXT_LENGTH) {
+                    settleMarkEnd(null);
                     publishState(state(false));
                     return;
                 }
                 // Some editors provide their first absolute selection with the surrounding text.
+                settleMarkEnd(context);
                 start = context.getOffset() + context.getSelectionStart();
                 end = context.getOffset() + context.getSelectionEnd();
                 // Android counts UTF-16 units. A cut surrogate would become a different
