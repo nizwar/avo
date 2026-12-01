@@ -13,6 +13,7 @@ import android.text.InputType;
 import android.text.Selection;
 import android.view.KeyEvent;
 import android.view.inputmethod.BaseInputConnection;
+import android.view.inputmethod.CursorAnchorInfo;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputConnectionWrapper;
@@ -130,9 +131,10 @@ public final class Editor extends Activity {
     private InputConnection rangeEditor(InputConnection base) {
         String mode = getIntent().getStringExtra("rangeEditor");
         if (base == null || mode == null) return base;
-        boolean unstyled = mode.equals("noMarkInfo");
+        boolean unstyled = mode.equals("noMarkInfo") || mode.equals("dropFirstCursor");
         return new InputConnectionWrapper(base, false) {
             int previousStart, previousEnd;
+            boolean skipCursor = mode.equals("dropFirstCursor");
             @Override public CharSequence getTextBeforeCursor(int count, int flags) {
                 return super.getTextBeforeCursor(count, unstyled ? 0 : flags);
             }
@@ -142,8 +144,23 @@ public final class Editor extends Activity {
             @Override public CharSequence getSelectedText(int flags) {
                 return super.getSelectedText(unstyled ? 0 : flags);
             }
-            @Override public boolean requestCursorUpdates(int mode, int filter) {
-                return !unstyled && super.requestCursorUpdates(mode, filter);
+            @Override public boolean requestCursorUpdates(int update, int filter) {
+                if (skipCursor) {
+                    skipCursor = false;
+                    return true;
+                }
+                if (mode.equals("dropFirstCursor")) {
+                    field.post(() -> {
+                        Editable text = field.getText();
+                        int from = BaseInputConnection.getComposingSpanStart(text), to = BaseInputConnection.getComposingSpanEnd(text);
+                        CursorAnchorInfo.Builder anchor = new CursorAnchorInfo.Builder()
+                                .setSelectionRange(field.getSelectionStart(), field.getSelectionEnd());
+                        if (from >= 0 && to > from) anchor.setComposingText(from, text.subSequence(from, to).toString());
+                        getSystemService(InputMethodManager.class).updateCursorAnchorInfo(field, anchor.build());
+                    });
+                    return true;
+                }
+                return !mode.equals("noMarkInfo") && super.requestCursorUpdates(update, filter);
             }
             @Override public SurroundingText getSurroundingText(int before, int after, int flags) {
                 if (holdMarkRead && (flags & InputConnection.GET_TEXT_WITH_STYLES) != 0) {

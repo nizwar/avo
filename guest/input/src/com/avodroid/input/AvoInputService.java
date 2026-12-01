@@ -222,8 +222,18 @@ public final class AvoInputService extends InputMethodService {
         // An editor can end composition or move the selection after the mark receipt
         // and hold its notification until after this candidate. Sample beside the live selection.
         readForEdit(() -> {
-            if (request != null && connection.requestCursorUpdates(InputConnection.CURSOR_UPDATE_IMMEDIATE
-                    | InputConnection.CURSOR_UPDATE_FILTER_INSERTION_MARKER)) return awaitCursor(request);
+            if (request != null) {
+                int mode = InputConnection.CURSOR_UPDATE_IMMEDIATE | InputConnection.CURSOR_UPDATE_FILTER_INSERTION_MARKER;
+                if (connection.requestCursorUpdates(mode)) {
+                    // Android can suppress an identical WebView anchor before it records the
+                    // immediate request. Order a retry after the editor has processed that request.
+                    if (!request.isDone()) {
+                        connection.getCursorCapsMode(0);
+                        if (!request.isDone()) connection.requestCursorUpdates(mode);
+                    }
+                    return awaitCursor(request);
+                }
+            }
             int flags = mark.style == MarkStyle.SURROUNDING ? InputConnection.GET_TEXT_WITH_STYLES : 0;
             SurroundingText live = connection.getSurroundingText(before, after, flags);
             if (live == null || live.getOffset() < 0) return MarkStatus.ENDED;
@@ -260,7 +270,7 @@ public final class AvoInputService extends InputMethodService {
             Thread.currentThread().interrupt();
             return MarkStatus.ENDED;
         } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException unavailable) {
-            return MarkStatus.ENDED;
+            return MarkStatus.UNAVAILABLE;
         }
     }
 

@@ -416,15 +416,16 @@ with connection() as keyboard:
         keyboard.edit("commit", text="字", afterMark=keyboard.sequence)
         expect("A字", "SEED")
 
-        editor(range_editor="noMarkInfo")
-        keyboard.attach()
-        keyboard.context(keyboard.edit("commit", text="A"))
-        with editor_batch():
-            marked = keyboard.context(keyboard.edit("mark", text="xy"))
-            assert marked.get("markSequence") == keyboard.sequence, marked
-            keyboard.edit("commit", text="字", afterMark=keyboard.sequence)
-            keyboard.edit("commit", text="!")
-        expect("Axy!", "SEED")
+        for mode, expected in (("noMarkInfo", "Axy!"), ("dropFirstCursor", "A字!")):
+            editor(range_editor=mode)
+            keyboard.attach()
+            keyboard.context(keyboard.edit("commit", text="A"))
+            with editor_batch() if mode == "noMarkInfo" else contextlib.nullcontext():
+                marked = keyboard.context(keyboard.edit("mark", text="xy"))
+                assert marked.get("markSequence") == keyboard.sequence, marked
+                keyboard.edit("commit", text="字", afterMark=keyboard.sequence)
+                keyboard.edit("commit", text="!")
+            expect(expected, "SEED")
 
         # The public context window bounds reads, including when a filter keeps a longer prefix.
         for initial, limit, kept in (("AB", 0, 4097), ("ABC", 3, 0), ("AB", 3, 1), ("A", 2050, 2049)):
