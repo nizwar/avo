@@ -105,6 +105,7 @@ public final class Editor extends Activity {
         filter.addAction(getPackageName() + ".BUSY");
         filter.addAction(getPackageName() + ".RESTART");
         if (getIntent().hasExtra("rangeEditor")) {
+            filter.addAction(getPackageName() + ".BATCH");
             filter.addAction(getPackageName() + ".PREFIX");
             filter.addAction(getPackageName() + ".REPORT_SELECTION");
         }
@@ -125,7 +126,8 @@ public final class Editor extends Activity {
                     catch (IOException error) { throw new IllegalStateException(error); }
                 }
                 SurroundingText snapshot = super.getSurroundingText(before, after, flags);
-                if (before == 3 && after == 0 && "read".equals(prefixOn)) {
+                // The idle context read is symmetric. Mutate after the ranged edit's read.
+                if ("read".equals(prefixOn) && before != after) {
                     prefixOn = null;
                     field.post(() -> field.getText().insert(0, "X"));
                 }
@@ -219,6 +221,11 @@ public final class Editor extends Activity {
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
+            if ((getPackageName() + ".BATCH").equals(intent.getAction())) {
+                if (intent.getBooleanExtra("begin", false)) field.beginBatchEdit();
+                else field.endBatchEdit();
+                return;
+            }
             if ((getPackageName() + ".REPORT_SELECTION").equals(intent.getAction())) {
                 int from = BaseInputConnection.getComposingSpanStart(field.getText());
                 int to = BaseInputConnection.getComposingSpanEnd(field.getText());

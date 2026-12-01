@@ -191,8 +191,8 @@ public final class AvoInputService extends InputMethodService {
             publish();
             return;
         }
-        checkContext(connection, a, b, offset, text, matches -> {
-            if (!matches) return;
+        checkContext(connection, a, b, offset, text, original -> {
+            if (original == null) return;
             String action = edit.optString("action");
             if (!"commit".equals(action) && !"mark".equals(action)) {
                 applyBatch(connection, edit, from);
@@ -202,56 +202,93 @@ public final class AvoInputService extends InputMethodService {
             // before a composing span moves that span along with its original text.
             clearMark();
             if (from == to || !connection.setComposingRegion(from, to)) {
-                selectForEdit(connection, edit, from, to, offset, text);
+                selectForEdit(connection, edit, from, to, offset, text, original);
                 return;
             }
             checkContext(connection, a, b, offset, text, unchanged -> {
-                if (!unchanged) {
+                if (unchanged == null) {
                     connection.finishComposingText();
                     clearMark();
                 } else if (markStart == from && markEnd == to) {
                     applyBatch(connection, edit, from);
                 } else {
-                    selectForEdit(connection, edit, from, to, offset, text);
+                    selectForEdit(connection, edit, from, to, offset, text, unchanged);
                 }
             });
         });
     }
 
     /** Some editors omit composing-range reports or ignore the request. Read back their selection. */
-    private void selectForEdit(InputConnection connection, JSONObject edit, int from, int to, int offset, String text) {
+    private void selectForEdit(InputConnection connection, JSONObject edit, int from, int to, int offset, String text,
+                              SurroundingText original) {
+        boolean sawEnd = text.length() < MAX_CONTEXT_LENGTH
+                && (long) original.getOffset() + original.getText().length() == (long) offset + text.length();
         selectionReported = false;
         displacedStart = displacedEnd = -1;
         if (!connection.finishComposingText() || !connection.setSelection(from, to)) return;
         clearMark();
         checkContext(connection, from, to, offset, text, selected -> {
-            if (selected) applyBatch(connection, edit, from);
-            else restoreSelection(connection, edit.optJSONObject("basis"), from, to, offset, text);
+            if (selected != null) applyBatch(connection, edit, from);
+            else restoreSelection(connection, edit.optJSONObject("basis"), from, to, offset, text, sawEnd);
         });
     }
 
-    private void restoreSelection(InputConnection connection, JSONObject basis, int from, int to, int offset, String text) {
+    private void restoreSelection(InputConnection connection, JSONObject basis, int from, int to, int offset,
+                                  String text, boolean sawEnd) {
         int oldStart = basis.optInt("start"), oldEnd = basis.optInt("end");
         // A wider read can still locate the old caret after an insertion before the requested range.
         int padding = Math.min(512, (MAX_CONTEXT_LENGTH - text.length()) / 2);
         int before = from - offset, after = text.length() - (to - offset);
         readForEdit(() -> connection.getSurroundingText(before + padding, after + padding, 0), live -> {
-            if (live == null || live.getOffset() < 0) {
+            if (live == null || live.getOffset() < 0 || live.getText().length() > MAX_CONTEXT_LENGTH) {
                 if (selectionReported && start == from && end == to) undoProvisionalSelection(connection, from, to, oldStart, oldEnd);
                 return;
             }
             int first = live.getSelectionStart(), last = live.getSelectionEnd();
             if (last - first != to - from) return;
             String actual = live.getText().toString();
-            int original = actual.indexOf(text);
-            boolean unique = original >= 0 && actual.indexOf(text, original + 1) < 0;
+            int original = uniqueIndex(actual, text);
             boolean inPlace = (long) live.getOffset() + first == from;
             // Undo only our provisional selection, including one that moved with the original text.
-            if (unique && (inPlace || first - before == original)) {
+            if (original >= 0 && (inPlace || first - before == original)) {
                 int shift = live.getOffset() + original - offset;
                 setEditorSelection(connection, oldStart + shift, oldEnd + shift);
-            } else if (inPlace) undoProvisionalSelection(connection, from, to, oldStart, oldEnd);
+            } else if (inPlace) {
+                // A formatter can change the source and batch away the displaced-selection
+                // report. Locate both ends in the surviving text before using that report.
+                int windowEnd = -1;
+                if (sawEnd && actual.length() - last < after + padding) {
+                    windowEnd = actual.length();
+                } else {
+                    // A clipped window can still be located by the text beyond the target.
+                    String tail = text.substring(to - offset);
+                    int match = uniqueIndex(actual, tail);
+                    if (match >= 0 && text.indexOf(tail) == to - offset) windowEnd = match + tail.length();
+                }
+                int anchor = formattedPosition(oldStart, offset, text, live.getOffset(), actual, windowEnd);
+                int edge = formattedPosition(oldEnd, offset, text, live.getOffset(), actual, windowEnd);
+                boolean ordered = oldStart <= oldEnd ? anchor <= edge : anchor >= edge;
+                if (anchor >= 0 && edge >= 0 && ordered) setEditorSelection(connection, anchor, edge);
+                else undoProvisionalSelection(connection, from, to, oldStart, oldEnd);
+            }
         });
+    }
+
+    private static int uniqueIndex(String text, String fragment) {
+        if (fragment.isEmpty()) return -1;
+        int match = text.indexOf(fragment);
+        return match >= 0 && text.indexOf(fragment, match + 1) < 0 ? match : -1;
+    }
+
+    /** Map a position only when the text between it and a known edge still matches. */
+    private static int formattedPosition(int position, int offset, String original, int liveOffset, String actual, int windowEnd) {
+        int index = position - offset;
+        boolean samePrefix = offset == 0 && liveOffset == 0 && actual.regionMatches(0, original, 0, index);
+        int remaining = original.length() - index;
+        int suffixStart = windowEnd - remaining;
+        if (windowEnd < 0 || !actual.regionMatches(suffixStart, original, index, remaining)) return samePrefix ? position : -1;
+        int fromEnd = liveOffset + suffixStart;
+        return samePrefix && fromEnd != position ? -1 : fromEnd;
     }
 
     private void undoProvisionalSelection(InputConnection connection, int from, int to, int oldStart, int oldEnd) {
@@ -281,15 +318,17 @@ public final class AvoInputService extends InputMethodService {
         beforeMarkStart = beforeMarkEnd = -1;
     }
 
-    private void checkContext(InputConnection connection, int a, int b, int offset, String text, Consumer<Boolean> complete) {
+    private void checkContext(InputConnection connection, int a, int b, int offset, String text, Consumer<SurroundingText> complete) {
         int left = Math.min(a, b), right = Math.max(a, b);
         int before = left - offset, after = text.length() - (right - offset);
-        readForEdit(() -> connection.getSurroundingText(before, after, 0), live -> {
+        // One extra UTF-16 unit distinguishes a complete suffix from a clipped host window.
+        int probeAfter = text.length() < MAX_CONTEXT_LENGTH ? after + 1 : after;
+        readForEdit(() -> connection.getSurroundingText(before, probeAfter, 0), live -> {
             boolean matches = live != null && live.getOffset() >= 0
                     && (long) live.getOffset() + Math.min(live.getSelectionStart(), live.getSelectionEnd()) == left
                     && (long) live.getOffset() + Math.max(live.getSelectionStart(), live.getSelectionEnd()) == right
                     && live.getText().toString().regionMatches(offset - live.getOffset(), text, 0, text.length());
-            complete.accept(matches);
+            complete.accept(matches ? live : null);
         });
     }
 

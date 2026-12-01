@@ -35,6 +35,16 @@ def busy_editor():
     wait_file("busy")
 
 
+@contextlib.contextmanager
+def editor_batch():
+    action = f"am broadcast --receiver-foreground -a {package}.BATCH -p {package}"
+    shell(action + " --ez begin true")
+    try:
+        yield
+    finally:
+        shell(action + " --ez begin false")
+
+
 def editor(web=False, clip="text", password=False, unknown_selection=False, no_learning=False, max_length=0,
            two_fields=False, range_editor=None):
     shell(f"am force-stop {package}; run-as {package} rm -f files/ready files/page files/result")
@@ -220,30 +230,40 @@ with connection() as keyboard:
             expect("ab!c", "SEED")
 
         left, shift_left, shift_right = (21, 0), (21, 0x41), (22, 0x41)
-        for mode, source, arrows, original, expected_range, expected in (
-            ("formatter", "ßbcd", [shift_left] * 2, (4, 2), (5, 3), "SS!"),
-            ("formatter", "ßbcd", [shift_left] * 4, (4, 0), (5, 0), "!"),
-            ("selection", "abcd", [shift_left] * 2, (4, 2), (5, 3), "Xa!"),
-            ("selection", "abcd", [left, left, shift_right, shift_right], (2, 4), (3, 5), "Xab!d"),
-            ("selection", "abcd", [left, left, left, shift_right], (1, 2), (2, 3), "Xa!bcd"),
-            ("selection", "abcd", [left, left, shift_left], (2, 1), (3, 2), "X!cd"),
+        long_tail = "Z" * 600  # The host sees at most 512 units past the caret.
+        for mode, action, source, arrows, original, expected_range, expected in (
+            ("formatter", "commit", "abc", [], (3, 3), (3, 3), "Abc!"),
+            ("formatter", "mark", "ßßß", [], (3, 3), (4, 4), "SSßß!"),
+            ("formatter", "commit", "ßbd" + long_tail, [(122, 0)] + [(22, 0)] * 3, (3, 3), (4, 4), "SSbd!" + long_tail),
+            ("formatter", "commit", "ßbcd", [shift_left] * 2, (4, 2), (5, 3), "SS!"),
+            ("formatter", "mark", "ßbcd", [shift_left] * 4, (4, 0), (5, 0), "!"),
+            ("selection", "commit", "abcd", [shift_left] * 2, (4, 2), (5, 3), "Xa!"),
+            ("selection", "commit", "abcd", [left, left, shift_right, shift_right], (2, 4), (3, 5), "Xab!d"),
+            ("selection", "commit", "abcd", [left, left, left, shift_right], (1, 2), (2, 3), "Xa!bcd"),
+            ("selection", "commit", "abcd", [left, left, shift_left], (2, 1), (3, 2), "X!cd"),
         ):
-            editor(range_editor=mode)
-            keyboard.attach()
-            keyboard.edit("commit", text=source)
-            for key, meta in arrows:
-                keyboard.edit("keyDown", keyCode=key, metaState=meta)
-                state = keyboard.context(keyboard.edit("keyUp", keyCode=key, metaState=meta))
-            assert (state["start"], state["end"]) == original, state
-            if mode == "selection":
-                shell(f"am broadcast --receiver-foreground -a {package}.PREFIX -p {package} --es when select")
-            restored = keyboard.context(keyboard.edit("commit", text="中", **{"from": 1, "to": 2}))
-            assert (restored["start"], restored["end"]) == expected_range, restored
-            # Shift+Left extends a backward selection and shrinks a forward selection.
-            keyboard.edit("keyDown", keyCode=21, metaState=0x41)
-            keyboard.edit("keyUp", keyCode=21, metaState=0x41)
-            keyboard.edit("commit", text="!")
-            expect(expected, "SEED")
+            for batched in (False, True):
+                editor(range_editor=mode)
+                keyboard.attach()
+                state = keyboard.context(keyboard.edit("commit", text=source))
+                for key, meta in arrows:
+                    keyboard.edit("keyDown", keyCode=key, metaState=meta)
+                    state = keyboard.context(keyboard.edit("keyUp", keyCode=key, metaState=meta))
+                assert (state["start"], state["end"]) == original, state
+                if mode == "selection":
+                    shell(f"am broadcast --receiver-foreground -a {package}.PREFIX -p {package} --es when select")
+                # Android can coalesce all selection updates until the editor ends a batch.
+                with editor_batch() if batched else contextlib.nullcontext():
+                    restored = keyboard.context(keyboard.edit(action, text="中", **{"from": 1, "to": 2}))
+                assert (restored["start"], restored["end"]) == expected_range, restored
+                if action == "mark":
+                    keyboard.edit("commit", text="候选", afterMark=keyboard.sequence)
+                if original[0] != original[1]:
+                    # Shift+Left extends a backward selection and shrinks a forward selection.
+                    keyboard.edit("keyDown", keyCode=21, metaState=0x41)
+                    keyboard.edit("keyUp", keyCode=21, metaState=0x41)
+                keyboard.edit("commit", text="!")
+                expect(expected, "SEED")
 
         editor(max_length=3)
         keyboard.attach()
