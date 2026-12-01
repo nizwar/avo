@@ -84,6 +84,9 @@ public final class Editor extends Activity {
             field.setSingleLine(true);
             int maxLength = getIntent().getIntExtra("maxLength", 0);
             if (maxLength > 0) field.setFilters(new InputFilter[]{new InputFilter.LengthFilter(maxLength)});
+            if (getIntent().getBooleanExtra("allCaps", false)) {
+                field.setFilters(new InputFilter[]{new InputFilter.AllCaps(java.util.Locale.ROOT)});
+            }
             if (getIntent().getBooleanExtra("password", false)) {
                 field.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
             }

@@ -46,13 +46,13 @@ def editor_batch():
 
 
 def editor(web=False, clip="text", password=False, unknown_selection=False, no_learning=False, max_length=0,
-           two_fields=False, range_editor=None):
+           two_fields=False, range_editor=None, all_caps=False):
     shell(f"am force-stop {package}; run-as {package} rm -f files/ready files/page files/result")
     range_option = f" --es rangeEditor {range_editor}" if range_editor else ""
     shell(f"am start -W --display {options.display} -n {package}/.Editor --ez web {str(web).lower()} "
           f"--es clip {clip} --ez password {str(password).lower()} --ez unknownSelection {str(unknown_selection).lower()} "
           f"--ez noLearning {str(no_learning).lower()} --ei maxLength {max_length} "
-          f"--ez twoFields {str(two_fields).lower()}{range_option}")
+          f"--ez twoFields {str(two_fields).lower()} --ez allCaps {str(all_caps).lower()}{range_option}")
     wait_file("ready")
     if web:
         wait_file("page")
@@ -308,6 +308,59 @@ with connection() as keyboard:
         keyboard.edit("mark", text="ni", **{"from": 0, "to": 3, "basis": predicted})
         keyboard.edit("commit", text="你", afterMark=keyboard.sequence)
         expect("A中B", "SEED")
+
+        # The editor can hold selection reports through both the mark and its queued candidate.
+        for explicit in (False, True):
+            for source, marked, span, expected in (
+                ("ABC", "ni", None, "ABC"),
+                ("AB", "🙂", None, "AB"),       # One UTF-16 unit cannot hold the emoji.
+                ("AB", "x", (2, 3), "AB你"),
+                ("AB", "xy", (2, 3), "AB你"),  # Only the retained x belongs to the mark.
+            ):
+                editor(range_editor="native", max_length=3)
+                keyboard.attach()
+                initial = keyboard.context(keyboard.edit("commit", text=source))
+                at = at_caret(initial["generation"], initial["start"]) if explicit else {}
+                with editor_batch():
+                    receipt = keyboard.context(keyboard.edit("mark", text=marked, **at))
+                    mark = keyboard.sequence
+                    assert receipt.get("markSequence") == (mark if span else None), receipt
+                    assert (receipt["markStart"], receipt["markEnd"]) == (span or (-1, -1)), receipt
+                    if source == "ABC":
+                        shell(f"input -d {options.display} keycombination KEYCODE_CTRL_LEFT KEYCODE_A")
+                    keyboard.edit("commit", text="你", afterMark=mark)
+                expect(expected, "SEED")
+
+        # A filter can leave visible preedit text in an editor that ignores composing regions.
+        for followup, expected in (("mark", "AB你"), ("cancel", "AB"), ("select-all", "ABx")):
+            editor(range_editor="selection", max_length=3)
+            keyboard.attach()
+            keyboard.context(keyboard.edit("commit", text="AB"))
+            with editor_batch():
+                clipped = keyboard.context(keyboard.edit("mark", text="xy"))
+                assert clipped["text"] == "ABx" and clipped.get("markSequence") == keyboard.sequence, clipped
+                if followup == "cancel":
+                    keyboard.edit("cancel", afterMark=keyboard.sequence)
+                else:
+                    if followup == "mark":
+                        updated = keyboard.edit("mark", text="z", afterMark=keyboard.sequence)
+                        assert updated.get("markSequence") == keyboard.sequence, updated
+                    else:
+                        shell(f"input -d {options.display} keycombination KEYCODE_CTRL_LEFT KEYCODE_A")
+                    keyboard.edit("commit", text="你", afterMark=keyboard.sequence)
+            expect(expected, "SEED")
+
+        # Normalization can also change the UTF-16 length of an accepted mark.
+        for marked, normalized in (("ab", "AB"), ("ß", "SS")):
+            editor(range_editor="native", all_caps=True)
+            keyboard.attach()
+            keyboard.context(keyboard.edit("commit", text="Q"))
+            with editor_batch():
+                receipt = keyboard.context(keyboard.edit("mark", text=marked))
+                assert receipt["text"] == "Q" + normalized and receipt.get("markSequence") == keyboard.sequence, receipt
+                assert (receipt["markStart"], receipt["markEnd"]) == (1, 1 + utf16(normalized)), receipt
+                keyboard.edit("commit", text="Z", afterMark=keyboard.sequence)
+            expect("QZ", "SEED")
 
         # A full field rejects the mark. Its next selection report can be the first to say so.
         editor(max_length=3)
