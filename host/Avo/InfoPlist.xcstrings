@@ -9,6 +9,12 @@
             "state" : "translated",
             "value" : "Paket Android"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 安装包"
+          }
         }
       }
     },
@@ -19,6 +25,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bundel Paket Android (APKM)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 安装包合集（APKM）"
           }
         }
       }
@@ -31,6 +43,12 @@
             "state" : "translated",
             "value" : "Bundel Paket Android (XAPK)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 安装包合集（XAPK）"
+          }
         }
       }
     },
@@ -41,6 +59,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set Split APK Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 拆分 APK 集"
           }
         }
       }
@@ -60,6 +84,12 @@
             "state" : "translated",
             "value" : "Saat Bluetooth Android menyala, app-nya bisa menemukan dan memakai perangkat Bluetooth yang terlihat oleh Mac ini, seperti jam, sensor, dan beacon."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Android 中开启蓝牙后，其应用可查找并使用此 Mac 可见的蓝牙设备，例如手表、传感器和信标。"
+          }
         }
       }
     },
@@ -76,6 +106,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kontributor Avo. Lisensi Apache 2.0."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 贡献者。Apache License 2.0。"
           }
         }
       }
@@ -95,6 +131,12 @@
             "state" : "translated",
             "value" : "App Android yang memakai kamera, seperti panggilan video dan pemindai, melihat kamera Mac ini selama memakainya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要使用相机的 Android 应用（如视频通话和扫描类应用）在使用期间会访问此 Mac 的相机。"
+          }
         }
       }
     },
@@ -113,6 +155,12 @@
             "state" : "translated",
             "value" : "App Android yang merekam, seperti pesan suara dan panggilan, mendengar mikrofon Mac ini selama merekam."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音类 Android 应用（如语音备忘录和通话）只会在录音期间使用此 Mac 的麦克风。"
+          }
         }
       }
     },
@@ -130,6 +178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data Android dapat disimpan di drive eksternal (Pengaturan › Storage › Lokasi). Avo membaca dan menulisnya di sana selama Android berjalan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 数据可以保存在外置驱动器上（设置 › 存储 › 位置）。Android 运行期间，Avo 会读写该位置的数据。"
           }
         }
       }

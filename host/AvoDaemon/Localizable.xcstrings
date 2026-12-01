@@ -26,6 +26,18 @@
             "state" : "translated",
             "value" : "%lld jendela terbuka"
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 个打开的窗口"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -35,6 +47,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Image Android belum terpasang"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 镜像未安装"
           }
         }
       }
@@ -46,6 +64,12 @@
             "state" : "translated",
             "value" : "Android tidak merespons"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 无响应"
+          }
         }
       }
     },
@@ -55,6 +79,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android dijeda"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 已暂停"
           }
         }
       }
@@ -66,6 +96,12 @@
             "state" : "translated",
             "value" : "Android sedang dijeda…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 正在暂停…"
+          }
         }
       }
     },
@@ -75,6 +111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android berjalan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 正在运行"
           }
         }
       }
@@ -104,6 +146,18 @@
             "state" : "translated",
             "value" : "Android berjalan · %lld jendela terbuka"
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Android 正在运行 · %lld 个打开的窗口"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -113,6 +167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android sedang dimulai…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在启动 Android…"
           }
         }
       }
@@ -124,6 +184,12 @@
             "state" : "translated",
             "value" : "Android berhenti"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 已停止"
+          }
         }
       }
     },
@@ -133,6 +199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android sedang dihentikan…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 正在停止…"
           }
         }
       }
@@ -145,6 +217,12 @@
             "state" : "translated",
             "value" : "Android ditangguhkan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 已暂停"
+          }
         }
       }
     },
@@ -154,6 +232,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android berhenti karena kesalahan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 因错误停止"
           }
         }
       }
@@ -165,6 +249,12 @@
             "state" : "translated",
             "value" : "Android berhenti: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 已停止：%@"
+          }
         }
       }
     },
@@ -174,6 +264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplikasi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用"
           }
         }
       }
@@ -185,12 +281,24 @@
             "state" : "translated",
             "value" : "Avo · Android dijeda"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo · Android 已暂停"
+          }
         }
       }
     },
     "CPU" : {
       "localizations" : {
         "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "CPU"
@@ -205,6 +313,12 @@
             "state" : "translated",
             "value" : "Periksa Pembaruan…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查更新…"
+          }
         }
       }
     },
@@ -214,6 +328,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diciutkan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已折叠"
           }
         }
       }
@@ -225,6 +345,12 @@
             "state" : "translated",
             "value" : "Kurangi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "减少"
+          }
         }
       }
     },
@@ -234,6 +360,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diperluas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已展开"
           }
         }
       }
@@ -245,6 +377,12 @@
             "state" : "translated",
             "value" : "Di latar belakang"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在后台"
+          }
         }
       }
     },
@@ -254,6 +392,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tambah"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提高"
           }
         }
       }
@@ -265,6 +409,12 @@
             "state" : "translated",
             "value" : "Menginstal aplikasi Google…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在安装 Google 应用…"
+          }
         }
       }
     },
@@ -274,6 +424,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lanjutkan Instalasi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续安装"
           }
         }
       }
@@ -285,6 +441,12 @@
             "state" : "translated",
             "value" : "Lanjutkan Penghapusan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续移除"
+          }
         }
       }
     },
@@ -294,6 +456,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Memori"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内存"
           }
         }
       }
@@ -305,6 +473,12 @@
             "state" : "translated",
             "value" : "Diminimalkan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最小化"
+          }
         }
       }
     },
@@ -314,6 +488,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nonaktif"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
           }
         }
       }
@@ -325,6 +505,12 @@
             "state" : "translated",
             "value" : "Aktif"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开"
+          }
         }
       }
     },
@@ -334,6 +520,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terbuka"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开"
           }
         }
       }
@@ -345,6 +537,12 @@
             "state" : "translated",
             "value" : "Buka Avo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Avo"
+          }
         }
       }
     },
@@ -354,6 +552,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Membuka aplikasi akan melanjutkannya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开应用即可恢复。"
           }
         }
       }
@@ -365,6 +569,12 @@
             "state" : "translated",
             "value" : "Jeda"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂停"
+          }
         }
       }
     },
@@ -374,6 +584,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jeda Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂停 Android"
           }
         }
       }
@@ -385,6 +601,12 @@
             "state" : "translated",
             "value" : "Jeda Android: Android tetap di posisinya dan tidak memakai CPU sampai Anda membuka aplikasi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂停 Android：它会保留其位置并且不会使用 CPU，直到你打开应用。"
+          }
         }
       }
     },
@@ -394,6 +616,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dijeda untuk menghemat energi. Membuka aplikasi akan melanjutkannya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为节省电量而暂停。打开应用即可恢复。"
           }
         }
       }
@@ -405,6 +633,12 @@
             "state" : "translated",
             "value" : "Tetap Keluar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍要退出"
+          }
         }
       }
     },
@@ -414,6 +648,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keluar dari Avo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 Avo"
           }
         }
       }
@@ -425,6 +665,12 @@
             "state" : "translated",
             "value" : "Terakhir dipakai"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近的"
+          }
         }
       }
     },
@@ -434,6 +680,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menghapus aplikasi Google…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在移除 Google 应用…"
           }
         }
       }
@@ -445,6 +697,12 @@
             "state" : "translated",
             "value" : "Mulai Ulang Android"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重启 Android"
+          }
         }
       }
     },
@@ -454,6 +712,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mulai Ulang Android untuk Menyelesaikan Pembaruan Avo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重启 Android 以完成 Avo 更新"
           }
         }
       }
@@ -465,6 +729,12 @@
             "state" : "translated",
             "value" : "Tetap Mulai Ulang"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍要重启"
+          }
         }
       }
     },
@@ -474,6 +744,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mulai ulang untuk melanjutkan. Aplikasi dan data Anda tetap ada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新启动后即可继续。你的应用和数据会保留。"
           }
         }
       }
@@ -485,6 +761,12 @@
             "state" : "translated",
             "value" : "Lanjutkan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
+          }
         }
       }
     },
@@ -494,6 +776,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lanjutkan Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复 Android"
           }
         }
       }
@@ -505,6 +793,12 @@
             "state" : "translated",
             "value" : "Berjalan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行中"
+          }
         }
       }
     },
@@ -514,6 +808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kirim"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送"
           }
         }
       }
@@ -525,6 +825,12 @@
             "state" : "translated",
             "value" : "Software"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "软件"
+          }
         }
       }
     },
@@ -534,6 +840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jalankan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动"
           }
         }
       }
@@ -545,6 +857,12 @@
             "state" : "translated",
             "value" : "Jalankan Android"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动 Android"
+          }
         }
       }
     },
@@ -554,6 +872,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hentikan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
           }
         }
       }
@@ -565,6 +889,12 @@
             "state" : "translated",
             "value" : "Hentikan Android"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止 Android"
+          }
         }
       }
     },
@@ -574,6 +904,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hentikan Android. Aplikasi yang terbuka akan ditutup."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止 Android。已打开的应用会关闭。"
           }
         }
       }
@@ -585,6 +921,12 @@
             "state" : "translated",
             "value" : "Tetap Hentikan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍要停止"
+          }
         }
       }
     },
@@ -595,6 +937,12 @@
             "state" : "translated",
             "value" : "Menghentikan Android sekarang akan menyela instalasi. Jika aplikasi Google sudah mulai disalin ke Android, Avo akan menyelesaikan atau membatalkan instalasi saat Android dijalankan lagi; jika belum, instal ulang aplikasi Google."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在停止 Android 会中断安装。如果 Google 应用已开始拷贝到 Android，Avo 会在 Android 下次启动时完成或撤销安装；否则请重新安装。"
+          }
         }
       }
     },
@@ -604,6 +952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menghentikan Android sekarang akan menyela penghapusan. Avo menyelesaikan penghapusan aplikasi Google saat Android dimulai lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在停止 Android 会中断移除。Avo 会在 Android 下次启动时完成移除 Google 应用。"
           }
         }
       }

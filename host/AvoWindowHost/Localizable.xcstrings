@@ -15,6 +15,12 @@
             "state" : "translated",
             "value" : "%1$@ %2$@ pukul %3$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@，时间 %@"
+          }
         }
       }
     },
@@ -24,6 +30,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ (Default)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（默认）"
           }
         }
       }
@@ -35,12 +47,24 @@
             "state" : "translated",
             "value" : "%@ tertutup."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已关闭。"
+          }
         }
       }
     },
     "%@ dp" : {
       "localizations" : {
         "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dp"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ dp"
@@ -61,6 +85,12 @@
             "state" : "translated",
             "value" : "%1$@ ke arah %2$lld°"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 朝向 %lld°"
+          }
         }
       }
     },
@@ -71,6 +101,12 @@
             "state" : "translated",
             "value" : "%@ meminta sidik jari"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 正在要求输入指纹"
+          }
         }
       }
     },
@@ -80,6 +116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ meminta sidik jari. Pilih jari lewat tombol sidik jari di bilah judul."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 正在请求指纹。请点按标题栏中的指纹按钮选择手指。"
           }
         }
       }
@@ -97,6 +139,12 @@
             "state" : "translated",
             "value" : "%@ ms (maks %@)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 毫秒（最大 %@）"
+          }
         }
       }
     },
@@ -113,6 +161,12 @@
             "state" : "translated",
             "value" : "%1$@ dari %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / %@"
+          }
         }
       }
     },
@@ -122,6 +176,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ tampil saat Android berjalan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 在 Android 运行时显示。"
           }
         }
       }
@@ -139,6 +199,12 @@
             "state" : "translated",
             "value" : "%1$@ · %2$@ lagi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 还剩 %@"
+          }
         }
       }
     },
@@ -148,6 +214,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · Sudah sampai"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 已到达"
           }
         }
       }
@@ -159,6 +231,12 @@
             "state" : "translated",
             "value" : "%@ · Dijeda"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 已暂停"
+          }
         }
       }
     },
@@ -168,6 +246,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · Menunggu Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 等待 Android"
           }
         }
       }
@@ -179,6 +263,12 @@
             "state" : "translated",
             "value" : "%@ — tidak tersedia di layar ini"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — 不在此显示器上"
+          }
         }
       }
     },
@@ -189,12 +279,24 @@
             "state" : "translated",
             "value" : "%@, diubah untuk app ini"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，已为此应用更改"
+          }
         }
       }
     },
     "%lld FPS" : {
       "localizations" : {
         "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld FPS"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld FPS"
@@ -209,6 +311,12 @@
             "state" : "translated",
             "value" : "%lld dpi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dpi"
+          }
         }
       }
     },
@@ -218,6 +326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld titik"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个点"
           }
         }
       }
@@ -235,6 +349,12 @@
             "state" : "translated",
             "value" : "%1$lld titik, direkam selama %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个点，录制于 %@ 期间"
+          }
         }
       }
     },
@@ -244,6 +364,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld titik singgah"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个途经点"
           }
         }
       }
@@ -255,6 +381,12 @@
             "state" : "translated",
             "value" : "skala render %lld%%"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% 渲染缩放"
+          }
         }
       }
     },
@@ -264,6 +396,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "(MetalFX gagal)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（MetalFX 失败）"
           }
         }
       }
@@ -275,6 +413,12 @@
             "state" : "translated",
             "value" : "(memori rendah)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（内存不足）"
+          }
         }
       }
     },
@@ -284,6 +428,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "(menyiapkan MetalFX…)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（正在准备 MetalFX…）"
           }
         }
       }
@@ -295,6 +445,12 @@
             "state" : "translated",
             "value" : "(mengubah ukuran)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（调整大小）"
+          }
         }
       }
     },
@@ -304,6 +460,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 titik"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 个点"
           }
         }
       }
@@ -315,6 +477,12 @@
             "state" : "translated",
             "value" : "1 titik singgah. Klik peta untuk menambah berikutnya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 个途经点。点按地图添加下一个。"
+          }
         }
       }
     },
@@ -324,6 +492,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jendela Mac, dengan title bar yang selalu tampil."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 窗口，标题栏始终显示。"
           }
         }
       }
@@ -335,6 +509,12 @@
             "state" : "translated",
             "value" : "PIN hanya berisi angka."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN 仅包含数字。"
+          }
         }
       }
     },
@@ -344,6 +524,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tempat pilihan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选定的地点"
           }
         }
       }
@@ -355,6 +541,12 @@
             "state" : "translated",
             "value" : "Jari yang tidak dikenal Android: aplikasi atau layar kunci tidak mengenalinya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 不认识这个指纹：应用或锁屏无法识别。"
+          }
         }
       }
     },
@@ -364,6 +556,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sebuah rute"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "路线"
           }
         }
       }
@@ -375,6 +573,12 @@
             "state" : "translated",
             "value" : "Tentang %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于 %@"
+          }
         }
       }
     },
@@ -384,6 +588,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semua App"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有应用"
           }
         }
       }
@@ -395,12 +605,24 @@
             "state" : "translated",
             "value" : "Semua Pengaturan untuk %@…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的所有设置…"
+          }
         }
       }
     },
     "Android" : {
       "localizations" : {
         "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android"
@@ -421,6 +643,12 @@
             "state" : "translated",
             "value" : "Android %@ → %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android %@ → %@"
+          }
         }
       }
     },
@@ -430,6 +658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android Berada di"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 所在位置"
           }
         }
       }
@@ -441,6 +675,12 @@
             "state" : "translated",
             "value" : "Android menambahkan sidik jari itu."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 添加了指纹。"
+          }
         }
       }
     },
@@ -450,6 +690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android menambahkan “%@”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 添加了“%@”。"
           }
         }
       }
@@ -461,6 +707,12 @@
             "state" : "translated",
             "value" : "Aplikasi Android %@, berjalan di Avo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 应用 %@，在 Avo 中运行。"
+          }
         }
       }
     },
@@ -470,6 +722,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android tidak bisa mengubah layar aplikasi: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 无法更改应用的屏幕：%@"
           }
         }
       }
@@ -481,6 +739,12 @@
             "state" : "translated",
             "value" : "Android tidak mengenali jari itu."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 无法识别该指纹。"
+          }
         }
       }
     },
@@ -490,6 +754,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android mendapat layar ponsel, jadi tata letak aplikasi seperti di ponsel itu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 使用手机的屏幕，因此应用布局与手机上一致。"
           }
         }
       }
@@ -501,6 +771,12 @@
             "state" : "translated",
             "value" : "Android sudah punya jari ini."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 已有此指纹。"
+          }
         }
       }
     },
@@ -510,6 +786,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android terkunci"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 已被锁定"
           }
         }
       }
@@ -521,6 +803,12 @@
             "state" : "translated",
             "value" : "Android tidak berjalan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 未运行"
+          }
         }
       }
     },
@@ -530,6 +818,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android tidak berjalan. Rute berlanjut saat Android berjalan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 未运行。开始运行后，路线会继续。"
           }
         }
       }
@@ -541,6 +835,12 @@
             "state" : "translated",
             "value" : "Android memakai satu resolusi tetap, diskalakan ke jendela."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 使用固定分辨率，并缩放到窗口大小。"
+          }
         }
       }
     },
@@ -550,6 +850,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android perlu kunci layar untuk sidik jari"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 需要屏幕锁定才能使用指纹"
           }
         }
       }
@@ -561,6 +867,12 @@
             "state" : "translated",
             "value" : "Android diputar di bawah volume Mac Anda: di 100%, volume Mac saja yang mengatur seberapa keras suaranya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的声音受 Mac 音量控制：在 100% 时，音量大小完全由 Mac 的音量决定。"
+          }
         }
       }
     },
@@ -570,6 +882,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android mengenali “%@”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 识别出“%@”。"
           }
         }
       }
@@ -581,6 +899,12 @@
             "state" : "translated",
             "value" : "Android merender seukuran jendela."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 以窗口大小渲染。"
+          }
         }
       }
     },
@@ -590,6 +914,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android berjalan di %lld fps setelah dimulai ulang."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 重新启动后以 %lld fps 运行。"
           }
         }
       }
@@ -601,6 +931,12 @@
             "state" : "translated",
             "value" : "Android berhenti menjawab. Mulai ulang dari item bar menu Avo atau dari Pustaka; aplikasi dan data Anda tetap ada."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 停止响应。请从 Avo 的菜单栏项或应用库重新启动；应用和数据会保留。"
+          }
         }
       }
     },
@@ -610,6 +946,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android berhenti."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 已停止。"
           }
         }
       }
@@ -621,6 +963,12 @@
             "state" : "translated",
             "value" : "Android meminta PIN, pola, atau sandinya sebelum sidik jari."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用指纹前，Android 需要 PIN、图案或密码。"
+          }
         }
       }
     },
@@ -630,6 +978,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Setelan Android sedang menambahkan sidik jari: pilih jari yang ingin ditambahkan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的“设置”正在添加指纹：请选择要添加的手指"
           }
         }
       }
@@ -641,6 +995,12 @@
             "state" : "translated",
             "value" : "Aplikasi lain meminta sidik jari"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个应用正在请求指纹"
+          }
         }
       }
     },
@@ -650,6 +1010,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gaya app bar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用栏样式"
           }
         }
       }
@@ -661,6 +1027,12 @@
             "state" : "translated",
             "value" : "Apple Maps tidak menemukan tempat itu."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 地图找不到该地点。"
+          }
         }
       }
     },
@@ -670,6 +1042,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Maps tidak menemukan jalan di sana, jadi bagian ini berupa garis lurus."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 地图发现那里没有路，所以这部分是一条直线。"
           }
         }
       }
@@ -681,6 +1059,12 @@
             "state" : "translated",
             "value" : "Petunjuk arah Apple Maps antartitik singgah"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 地图在途经点之间的路线"
+          }
         }
       }
     },
@@ -690,6 +1074,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MetalFX buatan Apple menjaga tepi dan teks tetap tajam saat gambar diperbesar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 的 MetalFX 在画面放大时保持边缘和文字清晰。"
           }
         }
       }
@@ -701,6 +1091,12 @@
             "state" : "translated",
             "value" : "Aplikasi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用"
+          }
         }
       }
     },
@@ -710,6 +1106,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplikasi: Android mengikuti ukuran jendela, tajam untuk membaca. Game: layar 720p lanskap yang tetap, lebih cepat. Ponsel: layar ponsel itu sendiri, dengan DPI-nya. Yang Anda ubah di bawah tetap berlaku di atasnya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用：Android 采用窗口大小，阅读更清晰。游戏：固定 720p 横屏，运行更快。手机：手机自身的屏幕，按其像素密度显示。下方更改会覆盖以上任一模式。"
           }
         }
       }
@@ -722,6 +1124,12 @@
             "state" : "translated",
             "value" : "Aplikasi: Android mengikuti ukuran jendela, tajam untuk membaca. Game: layar 720p lanskap yang tetap, lebih cepat. Yang Anda ubah di bawah tetap berlaku di atasnya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用：Android 采用窗口大小，阅读更清晰。游戏：固定 720p 横屏，运行更快。下方更改会覆盖以上任一模式。"
+          }
         }
       }
     },
@@ -731,6 +1139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sesuai Rekaman"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按录制时"
           }
         }
       }
@@ -742,6 +1156,12 @@
             "state" : "translated",
             "value" : "Menanyakan Avo…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "询问 Avo…"
+          }
         }
       }
     },
@@ -751,6 +1171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rasio Aspek"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽高比"
           }
         }
       }
@@ -762,6 +1188,12 @@
             "state" : "translated",
             "value" : "Rasio Aspek: %@ (sesuai Ponsel)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽高比：%@（手机）"
+          }
         }
       }
     },
@@ -771,6 +1203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rasio aspek"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽高比"
           }
         }
       }
@@ -782,6 +1220,12 @@
             "state" : "translated",
             "value" : "Sesuai waktu saat direkam"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按录制时的时间"
+          }
         }
       }
     },
@@ -791,6 +1235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otomatis"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动"
           }
         }
       }
@@ -802,6 +1252,12 @@
             "state" : "translated",
             "value" : "Avo meneruskannya ke Android dan tidak menyimpannya di mana pun."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 只会将它传给 Android，不会保存。"
+          }
         }
       }
     },
@@ -811,6 +1267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Layanan latar belakang Avo dimulai ulang, begitu juga Android. Tutup jendela ini, lalu buka aplikasinya lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 的后台服务已重启，Android 也随之重启。请关闭窗口并重新打开应用。"
           }
         }
       }
@@ -822,6 +1284,12 @@
             "state" : "translated",
             "value" : "Kembali"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回"
+          }
         }
       }
     },
@@ -831,6 +1299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kembali ke Jendela"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回窗口"
           }
         }
       }
@@ -842,6 +1316,12 @@
             "state" : "translated",
             "value" : "Kembali ke Awal"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回到起点"
+          }
         }
       }
     },
@@ -851,6 +1331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seimbang (%lld%%)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "均衡（%lld%%）"
           }
         }
       }
@@ -862,6 +1348,12 @@
             "state" : "translated",
             "value" : "Batal"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -871,6 +1363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Batalkan Permintaan Sidik Jari"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消指纹请求"
           }
         }
       }
@@ -882,6 +1380,12 @@
             "state" : "translated",
             "value" : "Perubahan langsung berlaku."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改立即生效。"
+          }
         }
       }
     },
@@ -891,6 +1395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pilih"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择"
           }
         }
       }
@@ -902,6 +1412,12 @@
             "state" : "translated",
             "value" : "Pilih ponsel di Pengaturan Avo › Privasi & Keamanan › Profil perangkat."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Avo 的“设置”›“隐私与安全性”›“设备配置”中选择手机。"
+          }
         }
       }
     },
@@ -911,6 +1427,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pilih jari yang ingin ditambahkan lewat tombol sidik jari di bilah judul."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按标题栏中的指纹按钮，选择要添加的手指。"
           }
         }
       }
@@ -922,6 +1444,12 @@
             "state" : "translated",
             "value" : "Hapus"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
+          }
         }
       }
     },
@@ -931,6 +1459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klik peta atau cari tempat, lalu pindahkan Android ke sana."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单击地图或搜索地点，然后将 Android 移到那里。"
           }
         }
       }
@@ -942,6 +1476,12 @@
             "state" : "translated",
             "value" : "Klik peta untuk menambah titik singgah, atau impor file GPX, KML, atau KMZ."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按地图添加途经点，或导入 GPX、KML 或 KMZ 文件。"
+          }
         }
       }
     },
@@ -951,6 +1491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tutup"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
           }
         }
       }
@@ -962,6 +1508,12 @@
             "state" : "translated",
             "value" : "Tutup Editor Pemetaan Tombol"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭按键映射编辑器"
+          }
         }
       }
     },
@@ -971,6 +1523,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tutup Jendela"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭窗口"
           }
         }
       }
@@ -982,6 +1540,12 @@
             "state" : "translated",
             "value" : "Tutup dulu editor pemetaan tombol."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先关闭按键映射编辑器。"
+          }
         }
       }
     },
@@ -991,6 +1555,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hubungkan minimal %lld titik."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接至少 %lld 个点。"
           }
         }
       }
@@ -1002,6 +1572,12 @@
             "state" : "translated",
             "value" : "Koordinat"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "坐标"
+          }
         }
       }
     },
@@ -1011,6 +1587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disalin ke folder Download di Android."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷贝到 Android 的“下载”文件夹。"
           }
         }
       }
@@ -1022,6 +1604,12 @@
             "state" : "translated",
             "value" : "Salin"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝"
+          }
         }
       }
     },
@@ -1031,6 +1619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tidak dapat membaca layar: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取屏幕：%@"
           }
         }
       }
@@ -1042,6 +1636,12 @@
             "state" : "translated",
             "value" : "Tidak bisa merekam layar: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法录屏：%@"
+          }
         }
       }
     },
@@ -1051,6 +1651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tidak bisa menyimpan cuplikan layar: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存截屏：%@"
           }
         }
       }
@@ -1062,6 +1668,12 @@
             "state" : "translated",
             "value" : "Tidak bisa membagikan file: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法共享文件：%@"
+          }
         }
       }
     },
@@ -1071,6 +1683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tidak dapat menerjemahkan layar: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法翻译屏幕：%@"
           }
         }
       }
@@ -1082,6 +1700,12 @@
             "state" : "translated",
             "value" : "Tidak bisa menyimpan batas FPS: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存帧率上限：%@"
+          }
         }
       }
     },
@@ -1091,6 +1715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tidak bisa menyimpan pengaturan grafis: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存图形设置：%@"
           }
         }
       }
@@ -1102,6 +1732,12 @@
             "state" : "translated",
             "value" : "Buat Pemetaan Tombol…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建按键映射…"
+          }
         }
       }
     },
@@ -1111,6 +1747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resolusi Kustom"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义分辨率"
           }
         }
       }
@@ -1122,6 +1764,12 @@
             "state" : "translated",
             "value" : "Kustom…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义…"
+          }
         }
       }
     },
@@ -1131,6 +1779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Potong"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剪切"
           }
         }
       }
@@ -1142,6 +1796,12 @@
             "state" : "translated",
             "value" : "Sepeda"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "骑行"
+          }
         }
       }
     },
@@ -1151,6 +1811,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Default untuk Semua App"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有应用的默认设置"
           }
         }
       }
@@ -1162,6 +1828,12 @@
             "state" : "translated",
             "value" : "Lengkap"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "详细"
+          }
         }
       }
     },
@@ -1171,6 +1843,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Perangkat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备"
           }
         }
       }
@@ -1182,6 +1860,12 @@
             "state" : "translated",
             "value" : "Penskalaan layar ×%@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示缩放 ×%@"
+          }
         }
       }
     },
@@ -1191,6 +1875,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jangan tanya lagi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不再询问"
           }
         }
       }
@@ -1202,6 +1892,12 @@
             "state" : "translated",
             "value" : "Gambar pola Android Anda"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "绘制 Android 图案"
+          }
         }
       }
     },
@@ -1211,6 +1907,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mobil"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驾车"
           }
         }
       }
@@ -1222,6 +1924,12 @@
             "state" : "translated",
             "value" : "Edit"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑"
+          }
         }
       }
     },
@@ -1231,6 +1939,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit Pemetaan Tombol…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑按键映射…"
           }
         }
       }
@@ -1242,6 +1956,12 @@
             "state" : "translated",
             "value" : "Edit Rute Ini"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑此路线"
+          }
         }
       }
     },
@@ -1251,6 +1971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selesai"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束"
           }
         }
       }
@@ -1262,6 +1988,12 @@
             "state" : "translated",
             "value" : "Masuk Layar Penuh"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进入全屏"
+          }
         }
       }
     },
@@ -1271,6 +2003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Masukkan PIN Android Anda"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入 Android PIN"
           }
         }
       }
@@ -1282,6 +2020,12 @@
             "state" : "translated",
             "value" : "Masukkan sandi Android Anda"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入 Android 密码"
+          }
         }
       }
     },
@@ -1291,6 +2035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semua aplikasi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个应用"
           }
         }
       }
@@ -1302,6 +2052,12 @@
             "state" : "translated",
             "value" : "Semua jari sudah ada di Android. Tambahkan jari lain lewat Kelola Sidik Jari…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有指纹都已添加到 Android。使用“管理指纹…”添加更多。"
+          }
         }
       }
     },
@@ -1311,6 +2067,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "FPS Saja"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限 FPS"
           }
         }
       }
@@ -1322,6 +2084,12 @@
             "state" : "translated",
             "value" : "Cepat"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速"
+          }
         }
       }
     },
@@ -1331,6 +2099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cepat (FXAA)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速（FXAA）"
           }
         }
       }
@@ -1342,6 +2116,12 @@
             "state" : "translated",
             "value" : "Cepat menghaluskan tepi bergerigi di Avo (FXAA) dan hampir tidak membebani. Tinggi dan Ultra membuat Android menggambar 2 atau 4 kali piksel lalu memperkecilnya: paling halus, tapi jauh lebih berat untuk GPU."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速模式在 Avo 中用 FXAA 平滑锯齿边缘，几乎不增加开销。高和极致会让 Android 绘制 2 或 4 倍像素再缩小：最平滑，但 GPU 负担大得多。"
+          }
         }
       }
     },
@@ -1351,6 +2131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arsip"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件"
           }
         }
       }
@@ -1362,6 +2148,12 @@
             "state" : "translated",
             "value" : "Cari"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查找"
+          }
         }
       }
     },
@@ -1371,6 +2163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sidik Jari"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指纹"
           }
         }
       }
@@ -1382,6 +2180,12 @@
             "state" : "translated",
             "value" : "Tetap"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "固定"
+          }
         }
       }
     },
@@ -1391,6 +2195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ikuti Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟随 Android"
           }
         }
       }
@@ -1402,6 +2212,12 @@
             "state" : "translated",
             "value" : "Ikuti jalan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沿道路"
+          }
         }
       }
     },
@@ -1411,6 +2227,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kontrol Game"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏控制"
           }
         }
       }
@@ -1422,6 +2244,12 @@
             "state" : "translated",
             "value" : "Mode Game"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏模式"
+          }
         }
       }
     },
@@ -1431,6 +2259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mode Game menyala: pemetaan tombol aktif. ⌘G mematikannya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏模式已开启：按键映射已生效。按 ⌘G 关闭。"
           }
         }
       }
@@ -1442,6 +2276,12 @@
             "state" : "translated",
             "value" : "Kontrol game"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏控制"
+          }
         }
       }
     },
@@ -1451,6 +2291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Game"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏"
           }
         }
       }
@@ -1462,6 +2308,12 @@
             "state" : "translated",
             "value" : "Grafis"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图形"
+          }
         }
       }
     },
@@ -1471,6 +2323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pengaturan grafis disimpan untuk %@. Tampilan › Pakai Pengaturan Grafis Default membatalkannya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已为 %@ 保存图形设置。“显示”›“使用默认图形设置”可撤销。"
           }
         }
       }
@@ -1482,6 +2340,12 @@
             "state" : "translated",
             "value" : "Sembunyikan %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏 %@"
+          }
         }
       }
     },
@@ -1491,6 +2355,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sembunyikan Lainnya"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏其他"
           }
         }
       }
@@ -1502,6 +2372,12 @@
             "state" : "translated",
             "value" : "Sembunyikan HUD Performa"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏性能 HUD"
+          }
         }
       }
     },
@@ -1511,6 +2387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sembunyikan Terjemahan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏翻译"
           }
         }
       }
@@ -1522,6 +2404,12 @@
             "state" : "translated",
             "value" : "Sembunyikan Terjemahan (⇧⌘T)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏翻译（⇧⌘T）"
+          }
         }
       }
     },
@@ -1531,6 +2419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tinggi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高"
           }
         }
       }
@@ -1542,6 +2436,12 @@
             "state" : "translated",
             "value" : "Tinggi (Supersampling 2×)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高（2× 超采样）"
+          }
         }
       }
     },
@@ -1551,6 +2451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seberapa besar layar Android: seukuran jendela, satu resolusi tetap, atau seukuran ponsel yang dipilih di Pengaturan Avo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 屏幕的大小：窗口大小、固定分辨率，或 Avo 设置中所选手机的尺寸。"
           }
         }
       }
@@ -1562,6 +2468,12 @@
             "state" : "translated",
             "value" : "Idle"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空闲"
+          }
         }
       }
     },
@@ -1571,6 +2483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入"
           }
         }
       }
@@ -1582,6 +2500,12 @@
             "state" : "translated",
             "value" : "Impor Rute"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入路线"
+          }
         }
       }
     },
@@ -1591,6 +2515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impor…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入…"
           }
         }
       }
@@ -1602,6 +2532,12 @@
             "state" : "translated",
             "value" : "Tetap di Desktop"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留在桌面上"
+          }
         }
       }
     },
@@ -1611,6 +2547,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selalu di Atas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "始终置顶"
           }
         }
       }
@@ -1622,6 +2564,12 @@
             "state" : "translated",
             "value" : "Kejelasan tombol"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按键可见性"
+          }
         }
       }
     },
@@ -1632,6 +2580,12 @@
             "state" : "translated",
             "value" : "Tombol dan klik menjadi sentuhan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按键和点击变成触摸"
+          }
         }
       }
     },
@@ -1641,6 +2595,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lanskap"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "横屏"
           }
         }
       }
@@ -1653,6 +2613,12 @@
             "state" : "translated",
             "value" : "Terjemahan Langsung"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时翻译"
+          }
         }
       }
     },
@@ -1662,6 +2628,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Memuat %@…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在加载 %@…"
           }
         }
       }
@@ -1673,6 +2645,12 @@
             "state" : "translated",
             "value" : "Lokasi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置"
+          }
         }
       }
     },
@@ -1682,6 +2660,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lokasi untuk"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置："
           }
         }
       }
@@ -1693,6 +2677,12 @@
             "state" : "translated",
             "value" : "Lokasi…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置…"
+          }
         }
       }
     },
@@ -1702,6 +2692,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mengunci Android; setelah PIN, pola, atau sandinya dimasukkan, sidik jari bisa dipakai lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锁定 Android；输入 PIN、图案或密码后，指纹可再次使用。"
           }
         }
       }
@@ -1713,6 +2709,12 @@
             "state" : "translated",
             "value" : "Ulangi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "循环"
+          }
         }
       }
     },
@@ -1722,6 +2724,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Berulang"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "循环"
           }
         }
       }
@@ -1733,6 +2741,12 @@
             "state" : "translated",
             "value" : "Kelola Sidik Jari…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理指纹…"
+          }
         }
       }
     },
@@ -1742,6 +2756,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Peta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地图"
           }
         }
       }
@@ -1753,6 +2773,12 @@
             "state" : "translated",
             "value" : "Sesuai Jendela"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匹配窗口"
+          }
         }
       }
     },
@@ -1762,6 +2788,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sesuai jendela"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匹配窗口"
           }
         }
       }
@@ -1773,12 +2805,24 @@
             "state" : "translated",
             "value" : "FPS maksimum"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大 FPS"
+          }
         }
       }
     },
     "MetalFX ×%@" : {
       "localizations" : {
         "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MetalFX ×%@"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MetalFX ×%@"
@@ -1793,6 +2837,12 @@
             "state" : "translated",
             "value" : "Minimalkan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最小化"
+          }
         }
       }
     },
@@ -1802,6 +2852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Roda Mouse"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鼠标滚轮"
           }
         }
       }
@@ -1813,6 +2869,12 @@
             "state" : "translated",
             "value" : "Hanya gulir roda mouse, juga dari trackpad"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅使用鼠标滚轮滚动，也支持触控板"
+          }
         }
       }
     },
@@ -1822,6 +2884,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gulir roda mouse, atau geser jika app mengabaikannya"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鼠标滚轮滚动，或在应用忽略滚轮时滑动"
           }
         }
       }
@@ -1833,6 +2901,12 @@
             "state" : "translated",
             "value" : "Pindahkan Android ke Sini"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 Android 移到这里"
+          }
         }
       }
     },
@@ -1842,6 +2916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Asli (%lld%%)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生（%lld%%）"
           }
         }
       }
@@ -1853,6 +2933,12 @@
             "state" : "translated",
             "value" : "Rute Baru"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建路线"
+          }
         }
       }
     },
@@ -1862,6 +2948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jendela Baru"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建窗口"
           }
         }
       }
@@ -1873,6 +2965,12 @@
             "state" : "translated",
             "value" : "Belum ada jari yang terdaftar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未登记指纹"
+          }
         }
       }
     },
@@ -1882,6 +2980,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Belum ada pemetaan tombol"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚无按键映射"
           }
         }
       }
@@ -1893,6 +2997,12 @@
             "state" : "translated",
             "value" : "Belum ada lokasi. Android mendapat lokasi Mac ini selama berjalan, setelah macOS mengetahuinya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚无位置。Android 运行后，会在 macOS 确定位置时获得此 Mac 的位置。"
+          }
         }
       }
     },
@@ -1902,6 +3012,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Belum ada ponsel yang dipilih di Pengaturan Avo › Privasi & Keamanan, jadi Android mengikuti jendela."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 的“设置”›“隐私与安全性”中未选择手机，因此 Android 跟随窗口。"
           }
         }
       }
@@ -1913,6 +3029,12 @@
             "state" : "translated",
             "value" : "Belum di Android"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不在 Android 中"
+          }
         }
       }
     },
@@ -1922,6 +3044,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saat ini tidak ada yang meminta sidik jari di Android."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 中目前没有应用请求指纹。"
           }
         }
       }
@@ -1933,6 +3061,12 @@
             "state" : "translated",
             "value" : "Tidak ada yang terekam."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有录制任何内容。"
+          }
         }
       }
     },
@@ -1942,6 +3076,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nonaktif"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
           }
         }
       }
@@ -1953,6 +3093,12 @@
             "state" : "translated",
             "value" : "Hanya file yang bisa dibagikan ke %@, bukan folder."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只能与 %@ 共享文件，不能共享文件夹。"
+          }
         }
       }
     },
@@ -1962,6 +3108,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buka Lokasi…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开位置…"
           }
         }
       }
@@ -1973,12 +3125,24 @@
             "state" : "translated",
             "value" : "Orientasi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "方向"
+          }
         }
       }
     },
     "PIN" : {
       "localizations" : {
         "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "PIN"
@@ -1993,6 +3157,12 @@
             "state" : "translated",
             "value" : "Laju"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配速"
+          }
         }
       }
     },
@@ -2002,6 +3172,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sandi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码"
           }
         }
       }
@@ -2013,6 +3189,12 @@
             "state" : "translated",
             "value" : "Tempel"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粘贴"
+          }
         }
       }
     },
@@ -2022,6 +3204,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pola"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图案"
           }
         }
       }
@@ -2033,6 +3221,12 @@
             "state" : "translated",
             "value" : "Jeda"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂停"
+          }
         }
       }
     },
@@ -2042,6 +3236,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Performa (%lld%%)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "性能（%lld%%）"
           }
         }
       }
@@ -2053,6 +3253,12 @@
             "state" : "translated",
             "value" : "HUD Performa"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "性能 HUD"
+          }
         }
       }
     },
@@ -2062,6 +3268,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HUD performa menyala. ⌥⌘P menyembunyikannya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "性能 HUD 已开启。按 ⌥⌘P 可隐藏。"
           }
         }
       }
@@ -2091,6 +3303,18 @@
             "state" : "translated",
             "value" : "HUD Performa, %lld frame per detik"
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "性能 HUD，每秒 %lld 帧"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2100,6 +3324,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ponsel"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手机"
           }
         }
       }
@@ -2111,6 +3341,12 @@
             "state" : "translated",
             "value" : "Gaya Ponsel"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手机样式"
+          }
         }
       }
     },
@@ -2120,6 +3356,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gaya ponsel"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手机样式"
           }
         }
       }
@@ -2131,6 +3373,12 @@
             "state" : "translated",
             "value" : "Gambar dalam Gambar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画中画"
+          }
         }
       }
     },
@@ -2141,6 +3389,12 @@
             "state" : "translated",
             "value" : "Pixel Art"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "像素画"
+          }
         }
       }
     },
@@ -2150,6 +3404,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixel art ×%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "像素画 ×%@"
           }
         }
       }
@@ -2167,6 +3427,12 @@
             "state" : "translated",
             "value" : "Piksel di sisi pendek (bilangan genap %1$@–%2$@):"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短边像素（%@ 到 %@ 的偶数）："
+          }
         }
       }
     },
@@ -2176,6 +3442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tempat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地点"
           }
         }
       }
@@ -2187,6 +3459,12 @@
             "state" : "translated",
             "value" : "Putar Lagi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再玩一次"
+          }
         }
       }
     },
@@ -2196,6 +3474,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Putar Rute"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放路线"
           }
         }
       }
@@ -2207,6 +3491,12 @@
             "state" : "translated",
             "value" : "Sekali jalan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放一次"
+          }
         }
       }
     },
@@ -2216,6 +3506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Potret"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "竖屏"
           }
         }
       }
@@ -2227,6 +3523,12 @@
             "state" : "translated",
             "value" : "Menyiapkan pengenalan teks. Pertama kali bisa memakan waktu sekitar satu menit…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在准备文本识别。首次可能需要一分钟…"
+          }
         }
       }
     },
@@ -2236,6 +3538,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preset"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预设"
           }
         }
       }
@@ -2247,6 +3555,12 @@
             "state" : "translated",
             "value" : "Preset: Aplikasi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预设：应用"
+          }
         }
       }
     },
@@ -2256,6 +3570,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preset: Game"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预设：游戏"
           }
         }
       }
@@ -2267,6 +3587,12 @@
             "state" : "translated",
             "value" : "Preset: Game (pemetaan tombol)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预设：游戏（键映射）"
+          }
         }
       }
     },
@@ -2276,6 +3602,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preset: Game (tercatat sebagai game)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预设：游戏（标记为游戏）"
           }
         }
       }
@@ -2287,6 +3619,12 @@
             "state" : "translated",
             "value" : "Preset: Ponsel"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预设：手机"
+          }
         }
       }
     },
@@ -2296,6 +3634,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kemajuan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进度"
           }
         }
       }
@@ -2307,6 +3651,12 @@
             "state" : "translated",
             "value" : "Pasang tombol keyboard, tombol mouse, dan controller di tombol-tombol game, lalu nyalakan Mode Game (⌘G) untuk bermain dengannya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将按键、鼠标按钮和控制器放在游戏按钮上，然后打开游戏模式（⌘G）即可使用它们进行游戏。"
+          }
         }
       }
     },
@@ -2316,6 +3666,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kualitas (%lld%%)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "质量（%lld%%）"
           }
         }
       }
@@ -2327,6 +3683,12 @@
             "state" : "translated",
             "value" : "Pengaturan Cepat"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷设置"
+          }
         }
       }
     },
@@ -2336,6 +3698,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keluar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出"
           }
         }
       }
@@ -2347,6 +3715,12 @@
             "state" : "translated",
             "value" : "Keluar dari %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 %@"
+          }
         }
       }
     },
@@ -2356,6 +3730,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keluar dari %@?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 %@？"
           }
         }
       }
@@ -2367,6 +3747,12 @@
             "state" : "translated",
             "value" : "Rekam Suara Android"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录制 Android 的声音"
+          }
         }
       }
     },
@@ -2376,6 +3762,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rekam Layar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录制屏幕"
           }
         }
       }
@@ -2387,6 +3779,12 @@
             "state" : "translated",
             "value" : "Merekam %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录制 %@"
+          }
         }
       }
     },
@@ -2396,6 +3794,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rekaman disimpan di %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录制已保存到 %@。"
           }
         }
       }
@@ -2407,6 +3811,12 @@
             "state" : "translated",
             "value" : "Merekam layar. ⇧⌘R menghentikannya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在录制屏幕。按 ⇧⌘R 停止。"
+          }
         }
       }
     },
@@ -2416,6 +3826,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ulangi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重做"
           }
         }
       }
@@ -2427,6 +3843,12 @@
             "state" : "translated",
             "value" : "Daftarkan jari di Avo dulu: pilih Kelola Sidik Jari… lewat tombol sidik jari di bilah judul."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先在 Avo 中登记指纹：点按标题栏中的指纹按钮，选择“管理指纹…”。"
+          }
         }
       }
     },
@@ -2436,6 +3858,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hapus Widget"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除小组件"
           }
         }
       }
@@ -2447,6 +3875,12 @@
             "state" : "translated",
             "value" : "Skala Render"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "渲染缩放"
+          }
         }
       }
     },
@@ -2456,6 +3890,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skala render"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "渲染缩放"
           }
         }
       }
@@ -2467,6 +3907,12 @@
             "state" : "translated",
             "value" : "Resolusi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分辨率"
+          }
         }
       }
     },
@@ -2476,6 +3922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lanjutkan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
           }
         }
       }
@@ -2487,6 +3939,12 @@
             "state" : "translated",
             "value" : "Balik Arah"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反向"
+          }
         }
       }
     },
@@ -2496,6 +3954,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Putar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旋转"
           }
         }
       }
@@ -2507,6 +3971,12 @@
             "state" : "translated",
             "value" : "Rute"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "路线"
+          }
         }
       }
     },
@@ -2516,6 +3986,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rute: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "路线：%@"
           }
         }
       }
@@ -2527,6 +4003,12 @@
             "state" : "translated",
             "value" : "Lari"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跑步"
+          }
         }
       }
     },
@@ -2536,6 +4018,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jalan di Latar Belakang"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在后台运行"
           }
         }
       }
@@ -2547,6 +4035,12 @@
             "state" : "translated",
             "value" : "Satelit"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卫星"
+          }
         }
       }
     },
@@ -2556,6 +4050,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Penskalaan %@ ms"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缩放 %@ 毫秒"
           }
         }
       }
@@ -2567,6 +4067,12 @@
             "state" : "translated",
             "value" : "Ukuran Layar: Tetap"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕尺寸：固定"
+          }
         }
       }
     },
@@ -2576,6 +4082,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ukuran Layar: Ponsel"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕尺寸：手机"
           }
         }
       }
@@ -2587,6 +4099,12 @@
             "state" : "translated",
             "value" : "Ukuran Layar: Ponsel (%@)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕尺寸：手机（%@）"
+          }
         }
       }
     },
@@ -2596,6 +4114,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ukuran Layar: Jendela"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕尺寸：窗口"
           }
         }
       }
@@ -2607,6 +4131,12 @@
             "state" : "translated",
             "value" : "Ukuran layar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕尺寸"
+          }
         }
       }
     },
@@ -2616,6 +4146,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuplikan layar disimpan di %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截屏保存至 %@。"
           }
         }
       }
@@ -2627,6 +4163,12 @@
             "state" : "translated",
             "value" : "Gulir"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滚动"
+          }
         }
       }
     },
@@ -2636,6 +4178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cari"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索"
           }
         }
       }
@@ -2647,6 +4195,12 @@
             "state" : "translated",
             "value" : "Cari tempat atau koordinat"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索地点或坐标"
+          }
         }
       }
     },
@@ -2656,6 +4210,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pilih Semua"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全选"
           }
         }
       }
@@ -2667,6 +4227,12 @@
             "state" : "translated",
             "value" : "Tempat terpilih"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选地点"
+          }
         }
       }
     },
@@ -2676,6 +4242,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siapkan %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 %@"
           }
         }
       }
@@ -2687,6 +4259,12 @@
             "state" : "translated",
             "value" : "Goyangkan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "摇一摇"
+          }
         }
       }
     },
@@ -2696,6 +4274,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Berbagi lokasi Mac ini nonaktif di Pengaturan Avo › Perangkat › Lokasi, jadi Android tidak akan punya lokasi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 的“设置”›“设备”›“位置”中已关闭共享此 Mac 的位置，因此 Android 将没有位置。"
           }
         }
       }
@@ -2707,6 +4291,12 @@
             "state" : "translated",
             "value" : "Berbagi lokasi Mac ini nonaktif di Pengaturan Avo › Perangkat › Lokasi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 的“设置”›“设备”›“位置”中已关闭共享此 Mac 的位置。"
+          }
         }
       }
     },
@@ -2716,6 +4306,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tajam (MetalFX)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清晰（MetalFX）"
           }
         }
       }
@@ -2727,6 +4323,12 @@
             "state" : "translated",
             "value" : "Upscaling tajam"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清晰放大"
+          }
         }
       }
     },
@@ -2736,6 +4338,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ketajaman"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锐度"
           }
         }
       }
@@ -2747,6 +4355,12 @@
             "state" : "translated",
             "value" : "Ketajaman %lld%%"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锐度 %lld%%"
+          }
         }
       }
     },
@@ -2756,6 +4370,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ketajaman Mati"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭锐度"
           }
         }
       }
@@ -2767,6 +4387,12 @@
             "state" : "translated",
             "value" : "Tampilkan Semua"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部显示"
+          }
         }
       }
     },
@@ -2776,6 +4402,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tampilkan Tombol di Game"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在游戏中显示按键"
           }
         }
       }
@@ -2787,6 +4419,12 @@
             "state" : "translated",
             "value" : "Tampilkan HUD Performa"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示性能 HUD"
+          }
         }
       }
     },
@@ -2796,6 +4434,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tampilkan Rekaman di Finder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在访达中显示录制文件"
           }
         }
       }
@@ -2807,6 +4451,12 @@
             "state" : "translated",
             "value" : "Tampilkan Rute"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示路线"
+          }
         }
       }
     },
@@ -2816,6 +4466,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tampilkan Cuplikan Layar di Finder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在访达中显示截屏"
           }
         }
       }
@@ -2827,6 +4483,12 @@
             "state" : "translated",
             "value" : "Tampilkan di Finder"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在访达中显示"
+          }
         }
       }
     },
@@ -2836,6 +4498,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tampilkan tombol di game"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在游戏中显示按键"
           }
         }
       }
@@ -2847,6 +4515,12 @@
             "state" : "translated",
             "value" : "Tampilkan di Peta"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在地图上显示"
+          }
         }
       }
     },
@@ -2856,6 +4530,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diperkecil ×%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缩小 ×%@"
           }
         }
       }
@@ -2867,6 +4547,12 @@
             "state" : "translated",
             "value" : "Terlewat %lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过 %lld"
+          }
         }
       }
     },
@@ -2876,6 +4562,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Halus"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平滑"
           }
         }
       }
@@ -2887,6 +4579,12 @@
             "state" : "translated",
             "value" : "Haluskan Tepi"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平滑边缘"
+          }
         }
       }
     },
@@ -2896,6 +4594,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Haluskan tepi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平滑边缘"
           }
         }
       }
@@ -2907,6 +4611,12 @@
             "state" : "translated",
             "value" : "Halus ×%@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平滑 ×%@"
+          }
         }
       }
     },
@@ -2916,6 +4626,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suara"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声音"
           }
         }
       }
@@ -2927,6 +4643,12 @@
             "state" : "translated",
             "value" : "Kecepatan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "速度"
+          }
         }
       }
     },
@@ -2936,6 +4658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标准"
           }
         }
       }
@@ -2947,6 +4675,12 @@
             "state" : "translated",
             "value" : "Mulai"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动"
+          }
         }
       }
     },
@@ -2956,6 +4690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mulai lagi setelah sampai di akhir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束后重新开始"
           }
         }
       }
@@ -2967,6 +4707,12 @@
             "state" : "translated",
             "value" : "Memulai %@…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在启动 %@…"
+          }
         }
       }
     },
@@ -2976,6 +4722,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tetap di tempat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持不动"
           }
         }
       }
@@ -2987,6 +4739,12 @@
             "state" : "translated",
             "value" : "Hentikan Perekaman"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止录制"
+          }
         }
       }
     },
@@ -2996,6 +4754,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geser"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑动"
           }
         }
       }
@@ -3007,6 +4771,12 @@
             "state" : "translated",
             "value" : "Geser seperti jari, juga dari roda mouse"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "像手指一样滑动，也可以从鼠标滚轮上滑动"
+          }
         }
       }
     },
@@ -3016,6 +4786,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kini menggeser: app ini mengabaikan gulir roda mouse"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在滑动：此应用忽略鼠标滚轮滚动"
           }
         }
       }
@@ -3027,6 +4803,12 @@
             "state" : "translated",
             "value" : "Beralih ke %@…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在切换至 %@…"
+          }
         }
       }
     },
@@ -3036,6 +4818,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bahasa Sistem (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统语言（%@）"
           }
         }
       }
@@ -3047,6 +4835,12 @@
             "state" : "translated",
             "value" : "Ambil Cuplikan Layar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截屏"
+          }
         }
       }
     },
@@ -3056,6 +4850,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hanya layar aplikasi, dengan sudut membulat seperti ponsel. Title bar-nya muncul saat kursor keluar dari layar lewat atas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只显示应用屏幕，带手机的圆角。指针从顶部离开屏幕时，会显示标题栏。"
           }
         }
       }
@@ -3067,6 +4867,12 @@
             "state" : "translated",
             "value" : "File tidak bisa ditulis."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法写入该文件。"
+          }
         }
       }
     },
@@ -3076,6 +4882,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "File akan dikirim ke %@ setelah aplikasinya terbuka."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件会在 %@ 打开后发送到那里。"
           }
         }
       }
@@ -3087,6 +4899,12 @@
             "state" : "translated",
             "value" : "File tidak dibagikan: %@ tidak terbuka."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件未共享：%@ 未打开。"
+          }
         }
       }
     },
@@ -3097,6 +4915,12 @@
             "state" : "translated",
             "value" : "Bahasa untuk terjemahan ini belum diunduh. Unduh di Pengaturan Sistem › Umum › Bahasa & Wilayah › Bahasa Terjemahan."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未下载此翻译所需的语言。请在系统设置 › 通用 › 语言与地区 › 翻译语言中下载。"
+          }
         }
       }
     },
@@ -3106,6 +4930,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Layar kunci meminta sidik jari"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锁屏要求输入指纹"
           }
         }
       }
@@ -3123,6 +4953,12 @@
             "state" : "translated",
             "value" : "Perekaman berhenti lebih awal dan disimpan di %1$@ sampai titik itu. %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录制提前停止，已保存到 %@ 中截至停止时的内容。%@"
+          }
         }
       }
     },
@@ -3132,6 +4968,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Layar berputar, jadi perekaman berhenti. Rekaman disimpan di %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕方向改变，录制已停止。文件已保存到 %@。"
           }
         }
       }
@@ -3144,6 +4986,12 @@
             "state" : "translated",
             "value" : "Teks di layar sudah dalam bahasa %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕上的文字已经是 %@。"
+          }
         }
       }
     },
@@ -3153,6 +5001,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Teks di layar sudah dalam bahasa %@. Untuk menerjemahkannya ke bahasa lain, pilih salah satu di Terjemahkan ke."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕上的文字已经是 %@。要翻译成其他语言，请在“翻译为”下选择。"
           }
         }
       }
@@ -3165,6 +5019,12 @@
             "state" : "translated",
             "value" : "Tidak ada teks di layar untuk diterjemahkan."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕上没有要翻译的文字。"
+          }
         }
       }
     },
@@ -3174,6 +5034,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Belum ada tampilan di layar untuk diambil."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕上还没有可截取的内容。"
           }
         }
       }
@@ -3185,6 +5051,12 @@
             "state" : "translated",
             "value" : "Android ini tidak punya sensor sidik jari yang bisa dipakai Avo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Android 没有 Avo 可用的指纹传感器"
+          }
         }
       }
     },
@@ -3194,6 +5066,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App Ini"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此应用"
           }
         }
       }
@@ -3205,6 +5083,12 @@
             "state" : "translated",
             "value" : "Mac Ini"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Mac"
+          }
         }
       }
     },
@@ -3214,6 +5098,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lokasi Mac ini"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Mac 的位置"
           }
         }
       }
@@ -3225,6 +5115,12 @@
             "state" : "translated",
             "value" : "Aplikasi ini"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此应用"
+          }
         }
       }
     },
@@ -3234,6 +5130,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App ini mengikuti lokasi semua app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此应用跟随所有应用共用的位置。"
           }
         }
       }
@@ -3245,6 +5147,12 @@
             "state" : "translated",
             "value" : "App ini punya lokasi sendiri, dimulai dari lokasi semua app. Android melaporkannya selama jendela ini di depan."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此应用有自己的位置，初始值与所有应用的位置相同。窗口位于最前时，Android 会报告该位置。"
+          }
         }
       }
     },
@@ -3254,6 +5162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App ini punya pemetaan tombol: ⌘G menyalakan Mode Game."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此应用有按键映射：按 ⌘G 可开启游戏模式。"
           }
         }
       }
@@ -3265,6 +5179,12 @@
             "state" : "translated",
             "value" : "Ini menutup game di Android. Jalan di Latar Belakang membuatnya tetap jalan tanpa jendela."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会结束 Android 中的游戏。选择“在后台运行”可让游戏在没有窗口时继续运行。"
+          }
         }
       }
     },
@@ -3274,6 +5194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jendela ini"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此窗口"
           }
         }
       }
@@ -3285,6 +5211,12 @@
             "state" : "translated",
             "value" : "Terlalu banyak percobaan. Masukkan kunci layar Android agar sidik jari bisa dipakai lagi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尝试次数过多。输入 Android 的屏幕锁定后，才能再次使用指纹。"
+          }
         }
       }
     },
@@ -3294,6 +5226,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terlalu banyak percobaan. Coba lagi sekitar 30 detik lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尝试次数过多。请约 30 秒后重试。"
           }
         }
       }
@@ -3305,6 +5243,12 @@
             "state" : "translated",
             "value" : "Terlalu banyak percobaan: untuk sementara Android tidak menerima sidik jari."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尝试次数过多：Android 暂时不接受指纹。"
+          }
         }
       }
     },
@@ -3314,6 +5258,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sensor sidik jari sudah disentuh."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已触摸指纹传感器。"
           }
         }
       }
@@ -3325,6 +5275,12 @@
             "state" : "translated",
             "value" : "Terjemahkan ke"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻译为"
+          }
         }
       }
     },
@@ -3334,6 +5290,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terjemahkan Layar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕翻译"
           }
         }
       }
@@ -3345,6 +5307,12 @@
             "state" : "translated",
             "value" : "Terjemahkan Layar (⇧⌘T)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕翻译（⇧⌘T）"
+          }
         }
       }
     },
@@ -3355,6 +5323,12 @@
             "state" : "translated",
             "value" : "Terjemahkan ke"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻译为"
+          }
         }
       }
     },
@@ -3364,6 +5338,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terjemahkan layar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻译屏幕"
           }
         }
       }
@@ -3376,6 +5356,12 @@
             "state" : "translated",
             "value" : "Diterjemahkan ke bahasa %@. Esc atau ⌘⇧T menyembunyikannya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已翻译为 %@。按 Esc 或 ⌘⇧T 隐藏。"
+          }
         }
       }
     },
@@ -3387,6 +5373,12 @@
             "state" : "translated",
             "value" : "Diterjemahkan ke bahasa %@. ⌘⇧T menyembunyikannya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已翻译为 %@。按 ⌘⇧T 隐藏。"
+          }
         }
       }
     },
@@ -3396,6 +5388,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menerjemahkan ke bahasa %@ setiap kali layar berubah. Esc atau ⇧⌘T menghentikannya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕变化时会持续翻译为 %@。按 Esc 或 ⇧⌘T 停止。"
           }
         }
       }
@@ -3407,6 +5405,12 @@
             "state" : "translated",
             "value" : "Menerjemahkan ke bahasa %@ setiap kali layar berubah. ⇧⌘T menghentikannya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕变化时会持续翻译为 %@。按 ⇧⌘T 停止。"
+          }
         }
       }
     },
@@ -3416,6 +5420,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menerjemahkan layar…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在翻译屏幕…"
           }
         }
       }
@@ -3427,6 +5437,12 @@
             "state" : "translated",
             "value" : "Terjemahan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻译"
+          }
         }
       }
     },
@@ -3436,6 +5452,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terjemahan tidak tersedia di Mac ini."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Mac 上无法使用翻译。"
           }
         }
       }
@@ -3447,6 +5469,12 @@
             "state" : "translated",
             "value" : "Ketik nomor titik-titiknya, 1 sampai 9 dari kiri ke kanan dan dari atas ke bawah, lalu tekan Return."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按从左到右、从上到下的顺序输入圆点编号 1 到 9，然后按 Return。"
+          }
         }
       }
     },
@@ -3456,6 +5484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ultra"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "极致"
           }
         }
       }
@@ -3467,6 +5501,12 @@
             "state" : "translated",
             "value" : "Ultra (Supersampling 4×)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "极致（4× 超采样）"
+          }
         }
       }
     },
@@ -3476,6 +5516,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kualitas Ultra (%lld%%)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "极致画质（%lld%%）"
           }
         }
       }
@@ -3487,6 +5533,12 @@
             "state" : "translated",
             "value" : "Urungkan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销"
+          }
         }
       }
     },
@@ -3496,6 +5548,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Urungkan Titik Singgah Terakhir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销上一个途经点"
           }
         }
       }
@@ -3507,6 +5565,12 @@
             "state" : "translated",
             "value" : "Buka Kunci"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁"
+          }
         }
       }
     },
@@ -3516,6 +5580,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buka kunci Android untuk melihat widget ini."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁 Android 即可看到此小组件。"
           }
         }
       }
@@ -3527,6 +5597,12 @@
             "state" : "translated",
             "value" : "Buka kunci Android dengan PIN, pola, atau sandinya dulu."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先用 PIN、图案或密码解锁 Android。"
+          }
         }
       }
     },
@@ -3536,6 +5612,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buka kuncinya untuk membuka %@. Sekali buka kunci berlaku untuk semua aplikasi Android Anda."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁后即可打开 %@。一次解锁即可打开所有 Android 应用。"
           }
         }
       }
@@ -3547,6 +5629,12 @@
             "state" : "translated",
             "value" : "Membuka kunci…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁…"
+          }
         }
       }
     },
@@ -3556,6 +5644,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jari Tak Terdaftar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未登记的指纹"
           }
         }
       }
@@ -3567,6 +5661,12 @@
             "state" : "translated",
             "value" : "Upscaling"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放大"
+          }
         }
       }
     },
@@ -3576,6 +5676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pakai"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用"
           }
         }
       }
@@ -3587,6 +5693,12 @@
             "state" : "translated",
             "value" : "Pakai Pengaturan Grafis Default"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用默认图形设置"
+          }
         }
       }
     },
@@ -3596,6 +5708,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pakai Lokasi Mac Saya"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用此 Mac 的位置"
           }
         }
       }
@@ -3607,6 +5725,12 @@
             "state" : "translated",
             "value" : "Pakai Kunci Layar Saja…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改用屏幕锁定…"
+          }
         }
       }
     },
@@ -3616,6 +5740,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pakai Preset Game"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用游戏预设"
           }
         }
       }
@@ -3627,6 +5757,12 @@
             "state" : "translated",
             "value" : "Tampilan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示"
+          }
         }
       }
     },
@@ -3636,6 +5772,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volume"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音量"
           }
         }
       }
@@ -3647,6 +5789,12 @@
             "state" : "translated",
             "value" : "Menunggu Android…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待 Android…"
+          }
         }
       }
     },
@@ -3656,6 +5804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jalan Kaki"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步行"
           }
         }
       }
@@ -3667,6 +5821,12 @@
             "state" : "translated",
             "value" : "Tempat yang dilaporkan GPS Android untuk semua app. Sebuah app bisa punya lokasi sendiri lewat panel Lokasi di jendelanya."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的 GPS 对所有应用报告的位置。应用可在其窗口的“位置”面板中设置自己的位置。"
+          }
         }
       }
     },
@@ -3676,6 +5836,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tempat yang dilaporkan GPS Android: lokasi semua app, atau lokasi app ini sendiri selama jendelanya di depan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 的 GPS 所报位置：所有应用共用的位置，或此应用在窗口位于最前时自己的位置。"
           }
         }
       }
@@ -3687,6 +5853,12 @@
             "state" : "translated",
             "value" : "Jendela"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "窗口"
+          }
         }
       }
     },
@@ -3696,6 +5868,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PIN salah. Coba lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "错误的 PIN。再试一次。"
           }
         }
       }
@@ -3707,6 +5885,12 @@
             "state" : "translated",
             "value" : "Sandi salah. Coba lagi."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码错误。再试一次。"
+          }
         }
       }
     },
@@ -3716,6 +5900,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pola salah. Coba lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图案错误。请重试。"
           }
         }
       }
@@ -3727,6 +5917,12 @@
             "state" : "translated",
             "value" : "macOS tidak dapat menerjemahkan teks ini ke bahasa %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 无法将此文本翻译为 %@。"
+          }
         }
       }
     },
@@ -3737,6 +5933,12 @@
             "state" : "translated",
             "value" : "tidak tersambung"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未连接"
+          }
         }
       }
     },
@@ -3746,6 +5948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "resolusi jendela"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "窗口的分辨率"
           }
         }
       }

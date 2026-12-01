@@ -8,6 +8,12 @@
             "state" : "translated",
             "value" : "Avo tidak terinstal. Instal Avo lagi, lalu buka ulang aplikasi ini."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 未安装。重新安装 Avo，然后重新打开此应用。"
+          }
         }
       }
     },
@@ -17,6 +23,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Window host Avo tidak bisa dimuat: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 的窗口主机无法加载：%@"
           }
         }
       }
@@ -28,6 +40,12 @@
             "state" : "translated",
             "value" : "Aplikasi Android ini tidak bisa dibuka"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Android 应用无法打开"
+          }
         }
       }
     },
@@ -37,6 +55,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versi Avo ini terlalu lama untuk pintasan ini. Perbarui Avo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本的 Avo 太旧，无法使用该快捷方式。请更新 Avo。"
           }
         }
       }
