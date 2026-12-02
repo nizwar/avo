@@ -96,7 +96,9 @@ public struct AvoInputTextBuffer {
     }
 
     public var selection: NSRange? { state.flatMap { Self.range($0.start, $0.end) } }
-    public var marked: NSRange? { state.flatMap { Self.range($0.markStart, $0.markEnd) } }
+    private var composingRange: NSRange? { state.flatMap { Self.range($0.markStart, $0.markEnd) } }
+    /// AppKit can end only the composition that this Mac input session started.
+    public var marked: NSRange? { state?.markSequence == nil ? nil : composingRange }
 
     public func substring(_ range: NSRange) -> (String, NSRange)? {
         guard let state, let text = state.text as NSString?, let offset = state.offset,
@@ -134,17 +136,19 @@ public struct AvoInputTextBuffer {
     public mutating func edit(_ action: AvoInputEdit.Action, text: String? = nil,
                               selection caret: NSRange? = nil, replacement: NSRange? = nil) -> AvoInputEdit? {
         guard var state else { return nil }
+        if (action == .cancel || action == .finish) && state.markSequence == nil { return nil }
         let requested = replacement.flatMap { $0.location == NSNotFound ? nil : $0 }
         // AppKit may name our own marked range explicitly. Android owns that span, including in
         // a private field, so continue the same composition without projecting its coordinates.
-        let explicit = state.markSequence != nil && requested == marked ? nil : requested
+        let explicit = requested == marked ? nil : requested
         var basis: AvoInputEdit.Basis?
         if let range = explicit {
             guard range.location >= 0, range.length >= 0, range.location <= Int(Int32.max),
                   range.length <= Int(Int32.max) - range.location else { return nil }
             basis = AvoInputEdit.Basis(state, covering: range)
         }
-        let replaced = explicit ?? marked ?? selection
+        // Android also replaces a composing range established by the editor itself on fresh input.
+        let replaced = explicit ?? composingRange ?? selection
         let value = text ?? ""
         let length = value.utf16.count
         guard length <= Int(Int32.max) - (replaced?.location ?? 0) else { return nil }

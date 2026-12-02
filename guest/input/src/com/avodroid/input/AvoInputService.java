@@ -162,8 +162,9 @@ public final class AvoInputService extends InputMethodService {
         }
         if (ime.editPending) return;
         ime.ack = sequence;
-        // A queued candidate for a rejected or retired mark must not replace a different selection.
-        if (edit.has("afterMark") && edit.optLong("afterMark") != ime.markSequence) {
+        // Only a live Mac composition can be continued or ended. An editor can mark its own text.
+        if ((edit.has("afterMark") && edit.optLong("afterMark") != ime.markSequence)
+                || (("cancel".equals(action) || "finish".equals(action)) && ime.markSequence == 0)) {
             ime.publish();
             return;
         }

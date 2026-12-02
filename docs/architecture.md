@@ -397,7 +397,8 @@ Input from a window, in order of precedence:
    Each stock-image app display hosts its keyboard locally so Android can deliver
    the editor’s composing range to the input method, including in WebView.
    Moving the Android selection outside the composing word ends that composition.
-   The next keystroke uses the new selection.
+   The next keystroke uses the new selection. When the Mac window loses focus,
+   it cancels its own preedit and preserves text marked by the Android editor.
    In public fields, Avo Input tags each preedit with an Android composing
    span. If the editor replaces that span, a late candidate preserves the
    editor’s text. Editors that return plain text can confirm their current

@@ -313,6 +313,14 @@ func checkResponderChange() {
     precondition(window.makeFirstResponder(view))
     view.insertText("新", replacementRange: implicit)
     precondition(edits.map(\.action) == [.mark, .cancel, .commit] && edits.last?.afterMark == nil)
+
+    view.avoInputEditorChanged(AvoInputEditorState(session: "editor-owned", ack: 0, start: 2, end: 2,
+                                                   markStart: 1, markEnd: 3, offset: 0, text: "ABC"))
+    precondition(!view.hasMarkedText() && view.markedRange().location == NSNotFound)
+    edits.removeAll()
+    precondition(window.makeFirstResponder(localEditor))
+    precondition(edits.isEmpty)
+    precondition(window.makeFirstResponder(view))
 }
 checkResponderChange()
 

@@ -449,6 +449,22 @@ with connection() as keyboard:
             keyboard.edit("commit", text="!")
             expect((retained + "!")[:limit or None], "SEED")
 
+        # An unqualified cancel or finish must leave an editor-owned composing region intact.
+        editor(range_editor="native")
+        keyboard.attach()
+        keyboard.context(keyboard.edit("commit", text="ABC"))
+        shell(f"am broadcast --receiver-foreground -a {package}.REPLACE_MARK -p {package} --ei from 1 --ei to 3")
+        shell(f"input -d {options.display} keyevent KEYCODE_DPAD_LEFT")
+        state = keyboard.context(keyboard.read())
+        while (state["start"], state["end"]) != (2, 2):
+            state = keyboard.context(keyboard.read())
+        assert (state["markStart"], state["markEnd"]) == (1, 3) and "markSequence" not in state, state
+        keyboard.edit("cancel")
+        keyboard.edit("finish")
+        expect("ABC", "SEED")
+        keyboard.edit("commit", text="X")
+        expect("AX", "SEED")
+
         # Chromium can end a composition without changing either the text or the caret.
         for retire, select_all in ((False, False), (True, False), (True, True)):
             editor(web=True, range_editor="native")

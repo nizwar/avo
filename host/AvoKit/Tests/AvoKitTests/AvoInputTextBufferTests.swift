@@ -44,6 +44,23 @@ struct AvoInputTextBufferTests {
         #expect(buffer.state?.text == "אבג")
     }
 
+    @Test func freshInputUsesTheEditorsOwnComposingRange() {
+        var buffer = AvoInputTextBuffer()
+        var field = snapshot("ABC")
+        field.start = 2
+        field.end = 2
+        field.markStart = 1
+        field.markEnd = 3
+        buffer.update(field)
+        #expect(buffer.marked == nil)
+        #expect(buffer.edit(.cancel) == nil)
+        #expect(buffer.edit(.finish) == nil)
+        #expect(buffer.state == field)
+        let edit = buffer.edit(.commit, text: "X")
+        #expect(edit?.sequence == 1 && edit?.afterMark == nil)
+        #expect(buffer.state?.text == "AX")
+    }
+
     @Test func openEndedReadsReturnTheAvailableUTF16Range() throws {
         var buffer = AvoInputTextBuffer()
         let text = "A👩🏽‍💻𠀀B"
