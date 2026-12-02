@@ -391,20 +391,13 @@ Input from a window, in order of precedence:
    goes by the scroll mode (below); pinch becomes two fingers around the
    cursor; Esc and a two-finger swipe left are Back; Cmd+C/V/X/A/Z map to
    Android's Ctrl shortcuts; editing keys (Return, Delete, arrows, …) are key
-   events. On stock images, Avo Input (the default on a fresh data disk) sends
-   marked and committed text from macOS to the focused editor’s `InputConnection`.
-   With another keyboard selected, Avo forwards physical key events to Android.
-   Each stock-image app display hosts its keyboard locally so Android can deliver
-   the editor’s composing range to the input method, including in WebView.
-   Moving the Android selection outside the composing word ends that composition.
-   The next keystroke uses the new selection. When the Mac window loses focus,
-   Avo finishes its own composition and leaves the displayed text in place,
-   as LatinIME does when input ends. Text marked by the Android editor also
-   stays in the field. An explicit cancel still removes the Mac’s unfinished word.
-   In public fields, Avo Input tags each preedit with an Android composing
-   span. If the editor replaces that span, a late candidate preserves the
-   editor’s text. Editors that return plain text can confirm their current
-   composition through a cursor update. If they decline, the typed text stays.
+   events.
+
+On stock Android images, each app display hosts the keyboard locally.
+Avo Input is the default on a fresh data disk. The Mac input method handles
+composition and candidate selection. Avo sends those edits over ADB to
+Avo Input, which updates the focused field through its `InputConnection`.
+If the user selects another keyboard, Avo forwards physical key events to Android.
 
 The guest focuses each display separately (`config_perDisplayFocusEnabled`),
 so typing goes to the app in the window you are typing in. With the GPU
