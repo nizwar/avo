@@ -308,11 +308,20 @@ func checkResponderChange() {
     view.setMarkedText("かな", selectedRange: NSRange(location: 2, length: 0), replacementRange: implicit)
     precondition(window.makeFirstResponder(view) && view.hasMarkedText())
     precondition(window.makeFirstResponder(localEditor))
-    precondition(!view.hasMarkedText() && edits.map(\.action) == [.mark, .cancel] && edits.last?.afterMark == 1)
+    precondition(!view.hasMarkedText() && edits.map(\.action) == [.mark, .finish] && edits.last?.afterMark == 1)
+    let wholeField = NSRange(location: 0, length: NSNotFound)
+    precondition(view.attributedSubstring(forProposedRange: wholeField, actualRange: nil)?.string == "かな")
     view.releaseAll()
     precondition(window.makeFirstResponder(view))
     view.insertText("新", replacementRange: implicit)
-    precondition(edits.map(\.action) == [.mark, .cancel, .commit] && edits.last?.afterMark == nil)
+    precondition(edits.map(\.action) == [.mark, .finish, .commit] && edits.last?.afterMark == nil)
+
+    view.setMarkedText("仮", selectedRange: NSRange(location: 1, length: 0), replacementRange: implicit)
+    let cancelledMark = edits.last?.sequence
+    view.doCommand(by: #selector(NSResponder.cancelOperation(_:)))
+    precondition(edits.suffix(2).map(\.action) == [.mark, .cancel] && edits.last?.afterMark == cancelledMark)
+    precondition(!view.hasMarkedText())
+    precondition(view.attributedSubstring(forProposedRange: wholeField, actualRange: nil)?.string == "かな新")
 
     view.avoInputEditorChanged(AvoInputEditorState(session: "editor-owned", ack: 0, start: 2, end: 2,
                                                    markStart: 1, markEnd: 3, offset: 0, text: "ABC"))

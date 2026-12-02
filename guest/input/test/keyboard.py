@@ -637,7 +637,8 @@ with connection() as keyboard:
             expect(value, private_clip)
             keyboard.edit("commit", text="A👩🏽‍💻B", **{"from": 0, "to": utf16(value)})
             keyboard.edit("mark", text="あい", caretStart=1, caretEnd=1, **{"from": 1, "to": 1 + utf16("👩🏽‍💻")})
-            keyboard.edit("finish")
+            finished = keyboard.edit("finish", afterMark=keyboard.sequence)
+            assert "markSequence" not in finished, finished
             expect("AあいB", private_clip)
 
             editor(web)

@@ -174,7 +174,8 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
             sendKey(key, down: false, meta: 0)
         }
         if usesStockInputRouting {
-            if hasMarkedText() { sendEditor(.cancel) }
+            // Finish the word where Android already displays it when focus leaves the Mac window.
+            if hasMarkedText() { sendEditor(.finish) }
             resetMacComposition()
         }
         keysDown.removeAll()

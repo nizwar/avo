@@ -398,7 +398,9 @@ Input from a window, in order of precedence:
    the editor’s composing range to the input method, including in WebView.
    Moving the Android selection outside the composing word ends that composition.
    The next keystroke uses the new selection. When the Mac window loses focus,
-   it cancels its own preedit and preserves text marked by the Android editor.
+   Avo finishes its own composition and leaves the displayed text in place,
+   as LatinIME does when input ends. Text marked by the Android editor also
+   stays in the field. An explicit cancel still removes the Mac’s unfinished word.
    In public fields, Avo Input tags each preedit with an Android composing
    span. If the editor replaces that span, a late candidate preserves the
    editor’s text. Editors that return plain text can confirm their current
