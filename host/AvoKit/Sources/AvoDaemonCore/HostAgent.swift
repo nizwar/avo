@@ -152,8 +152,8 @@ actor HostAgent: DisplayResizing {
     private var clipboardFromHost: String?
     private static let avoInputPackage = "\(AvoIdentifiers.prefix).input"
     private var avoInputTask: Task<Void, Never>?
-    private var avoInputFocusTask: Task<Void, Never>?
-    private var avoInputAttachTimeout: Task<Void, Never>?
+    private var inputFocusTask: Task<Void, Never>?
+    private var inputAttachTimeout: Task<Void, Never>?
     private var avoInputSocket: ADBStream?
     private var avoInputBinding: (session: String, display: Int, owner: UInt32)?
     private var avoInputEditor: AvoInputEditorState?
@@ -4265,8 +4265,8 @@ extension HostAgent {
     }
 
     private func clearAvoInput(attaching session: String? = nil) {
-        avoInputFocusTask?.cancel()
-        avoInputFocusTask = nil
+        inputFocusTask?.cancel()
+        inputFocusTask = nil
         avoInputBinding = nil
         avoInputSequence = 0
         for waiter in avoInputAcks.values { waiter.resume() }
@@ -4285,10 +4285,10 @@ extension HostAgent {
         avoInputDisplay = id
         avoInputEditor = editor
         if let id { avoInputEditorSink?(id, editor) }
-        avoInputAttachTimeout?.cancel()
-        avoInputAttachTimeout = nil
+        inputAttachTimeout?.cancel()
+        inputAttachTimeout = nil
         if let editor, editor.awaitingAttachment == true, let id {
-            avoInputAttachTimeout = Task { [weak self] in
+            inputAttachTimeout = Task { [weak self] in
                 do { try await Task.sleep(for: .seconds(5)) } catch { return }
                 await self?.expireAvoInputAttachment(session: editor.session, display: id)
             }
@@ -4323,7 +4323,7 @@ extension HostAgent {
                     case "focus":
                         clearAvoInput(attaching: message.session)
                         if let session = message.session {
-                            avoInputFocusTask = Task { [weak self] in
+                            inputFocusTask = Task { [weak self] in
                                 await self?.attachAvoInput(session: session, focus: message, socket: socket)
                             }
                         }
