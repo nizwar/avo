@@ -20,7 +20,7 @@ public struct PixelSize: Equatable, Hashable, Sendable {
 }
 
 /// A rectangle in pixels, origin at the top left.
-public struct PixelRect: Equatable, Sendable {
+public struct PixelRect: Codable, Equatable, Sendable {
     public var x: Int
     public var y: Int
     public var width: Int

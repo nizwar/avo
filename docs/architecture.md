@@ -391,11 +391,14 @@ Input from a window, in order of precedence:
    goes by the scroll mode (below); pinch becomes two fingers around the
    cursor; Esc and a two-finger swipe left are Back; Cmd+C/V/X/A/Z map to
    Android's Ctrl shortcuts; editing keys (Return, Delete, arrows, …) are key
-   events and everything printable goes through the macOS input method and
-   arrives as committed text. On a stock Android image, text a US keyboard can
-   type is sent as keys, so an Android input method can compose it. If a text
-   record contains a character those keys cannot type, Avo pastes the whole
-   record. A Mac candidate such as `AI助手` reaches the editor in one paste.
+   events.
+
+On stock Android images, each app display hosts the keyboard locally.
+Avo Input is the default on a fresh data disk. The Mac input method handles
+composition and candidate selection. The candidate window follows the cursor
+reported by the Android editor. Avo sends edits over ADB to Avo Input, which
+updates the focused field through its `InputConnection`.
+If the user selects another keyboard, Avo forwards physical key events to Android.
 
 The guest focuses each display separately (`config_perDisplayFocusEnabled`),
 so typing goes to the app in the window you are typing in. With the GPU

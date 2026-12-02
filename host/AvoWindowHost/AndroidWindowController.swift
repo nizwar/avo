@@ -711,6 +711,8 @@ final class AndroidWindowController: NSWindowController, NSWindowDelegate, NSMen
                         : String(localized: "This app has a key mapping: ⌘G turns on Game Mode.", bundle: .windowHost))
                 }
                 displayView.keymap = keymap
+                displayView.sendEdit = { [weak self] edit in self?.client?.editText(id, edit) }
+                displayView.sendKeyShortcut = { [weak self] key, meta in self?.client?.sendKeyShortcut(id, keyCode: key, metaState: meta) }
                 displayView.send = { [weak self] record in self?.sendInput(record) }
                 for button in titlebarActions { button.isEnabled = true }
                 if !filesToShare.isEmpty {
@@ -742,6 +744,10 @@ final class AndroidWindowController: NSWindowController, NSWindowDelegate, NSMen
         guard !filesToShare.isEmpty, let app else { return }
         filesToShare = []
         showNotice(String(localized: "The files were not shared: \(app.label) did not open.", bundle: .windowHost))
+    }
+
+    func inputEditorChanged(_ editor: AvoInputEditorState?) {
+        displayView.inputEditorChanged(editor)
     }
 
     private func sendInput(_ record: InputRecord) {
@@ -859,6 +865,10 @@ final class AndroidWindowController: NSWindowController, NSWindowDelegate, NSMen
     }
 
     // MARK: NSWindowDelegate
+
+    func windowDidMove(_ notification: Notification) {
+        displayView.inputContext?.invalidateCharacterCoordinates()
+    }
 
     func windowDidResize(_ notification: Notification) {
         // A free window's shape is where a later fixed ratio starts; only

@@ -19,6 +19,18 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     /// Size of the Android display in pixels.
     private(set) var displaySize = CGSize(width: 1080, height: 2340)
     var send: ((InputRecord) -> Void)?
+    var sendEdit: ((AvoInputEdit) -> Void)?
+    var sendKeyShortcut: ((UInt32, UInt32) -> Void)?
+    private var editor = InputMethodTextBuffer()
+    private var usesStockInputRouting = false
+    private var forwardsPhysicalKeys: Bool { usesStockInputRouting && editor.state == nil && attachingEditor == nil }
+    private struct AttachingEditor {
+        let session: String
+        var keysDown: Set<UInt16> = []
+        var pendingInput: [(DisplayView) -> Void] = []
+    }
+    private var attachingEditor: AttachingEditor?
+    private var discardingMarkedText = false
     var keymap: KeymapController?
     /// Files dragged from Finder onto the window (copied to /sdcard/Download and shared).
     var onDropFiles: (([URL]) -> Void)?
@@ -28,8 +40,17 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     private var pointer = PointerTranslator(displayID: 0, width: 1080, height: 2340)
     private var pinchTotal = 0.0
     private var marked: NSAttributedString?
-    /// Keys whose down event was sent as an Android key event.
-    private var keysDown: Set<UInt16> = []
+    private var lastClickInDisplay: CGPoint?
+    /// Repeats and releases belong to the destination that received the initial press.
+    private struct HeldKey {
+        let code: UInt32
+        let scan: UInt32
+        let editorSession: String?
+        var repeats: UInt32 = 0
+    }
+    private var keysDown: [UInt16: HeldKey] = [:]
+    /// AppKit text and translated shortcuts can repeat without holding an Android key down.
+    private var macKeysDown: Set<UInt16> = []
     /// The left button went down beside the picture: the press moves the
     /// window, and nothing of it reaches Android.
     private var movingWindow = false
@@ -75,6 +96,13 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override var isOpaque: Bool { !renderer.keysOutBlack }
 
+    override func resignFirstResponder() -> Bool {
+        guard super.resignFirstResponder() else { return false }
+        // The key mapping editor can take the keyboard while this window stays key.
+        releaseKeyboard()
+        return true
+    }
+
     func setDisplaySize(_ size: CGSize) {
         displaySize = size
         let events = pointer.resize(width: size.width, height: size.height)
@@ -90,6 +118,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
         // Whole pixels: the renderer and displayRect place the picture in them.
         renderer.layer.drawableSize = CGSize(width: (bounds.width * scale).rounded(), height: (bounds.height * scale).rounded())
         renderer.redraw()
+        inputContext?.invalidateCharacterCoordinates()
     }
 
     override func viewDidChangeBackingProperties() {
@@ -134,13 +163,24 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     /// nothing stays pressed in Android. The key mapping lets go of its own
     /// (KeymapController.focusLost).
     func releaseAll() {
-        for code in keysDown.sorted() {
-            guard let key = KeyboardMapping.key(forMacKeyCode: code), let android = KeyboardMapping.androidKeyCode(for: key) else { continue }
-            sendKey(android, down: false, meta: 0, repeatCount: 0)
-        }
-        keysDown.removeAll()
+        releaseKeyboard()
         sendTouches(pointer.cancel())
         wheel.interrupt()
+    }
+
+    private func releaseKeyboard() {
+        attachingEditor?.keysDown.removeAll()
+        attachingEditor?.pendingInput.removeAll()
+        macKeysDown.removeAll()
+        for (_, key) in keysDown.sorted(by: { $0.key < $1.key }) {
+            sendKey(key, down: false, meta: 0)
+        }
+        if usesStockInputRouting {
+            // Finish the word where Android already displays it when focus leaves the Mac window.
+            if hasMarkedText() { sendEditorAction(.finish) }
+            resetMacComposition()
+        }
+        keysDown.removeAll()
     }
 
     // MARK: Mouse
@@ -158,6 +198,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
             return
         }
         let p = displayPoint(event.locationInWindow)
+        lastClickInDisplay = CGPoint(x: p.x / displaySize.width, y: p.y / displaySize.height)
         sendTouches(pointer.mouseDown(x: p.x, y: p.y))
     }
 
@@ -277,13 +318,33 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
 
     // MARK: Keyboard
 
-    /// Keys sent as Android key events; everything printable goes through the
-    /// input method and arrives as committed text, so every Mac keyboard
-    /// layout types the right characters.
-    private static let functionalKeys: Set<KeyName> = [
-        .returnKey, .tab, .delete, .forwardDelete, .escape, .up, .down, .left, .right,
+    /// When macOS handles composition, these keys still go to Android as key events.
+    private static let functionalKeyCodes = Set([
+        KeyName.returnKey, .tab, .delete, .forwardDelete, .escape, .up, .down, .left, .right,
         .home, .end, .pageUp, .pageDown, .f1, .f2, .f3, .f4, .f5, .f6, .f7, .f8, .f9, .f10, .f11, .f12,
+    ].compactMap { KeyboardMapping.androidKeyCode(for: $0) } + [PhysicalKeyMapping.keypadEnter])
+
+    /// Keep edits and the keys that change an editor's contents or selection in order.
+    private static let editorKeyCodes = Set([
+        KeyName.left, .right, .up, .down, .home, .end, .pageUp, .pageDown,
+        .delete, .forwardDelete, .returnKey, .tab, .a, .c, .v, .x, .y, .z,
+    ].compactMap { KeyboardMapping.androidKeyCode(for: $0) } + [PhysicalKeyMapping.keypadEnter])
+
+    private static let commandPunctuation: [String: KeyName] = [
+        " ": .space, "-": .minus, "_": .minus, "=": .equal, "+": .equal,
+        "[": .leftBracket, "{": .leftBracket, "]": .rightBracket, "}": .rightBracket,
+        "\\": .backslash, "|": .backslash, ";": .semicolon, ":": .semicolon,
+        "'": .quote, "\"": .quote, ",": .comma, "<": .comma, ".": .period, ">": .period,
+        "/": .slash, "?": .slash, "`": .grave, "~": .grave,
     ]
+
+    /// Command can select its own layout (Dvorak–QWERTY ⌘, for example).
+    /// Preserve the key position for navigation and keys without an Android character equivalent.
+    private func commandKey(for event: NSEvent) -> KeyName? {
+        if let text = event.characters, text.utf8.count == 1,
+           let key = KeyName(rawValue: text.uppercased()) ?? Self.commandPunctuation[text] { return key }
+        return KeyboardMapping.key(forMacKeyCode: event.keyCode)
+    }
 
     /// The Android presses for a Mac shortcut in this event (⌘C, ⌥←, ⌘⌫, …).
     private func shortcut(_ key: KeyName, _ flags: NSEvent.ModifierFlags) -> [MacShortcuts.Press]? {
@@ -291,46 +352,137 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
                              shift: flags.contains(.shift), control: flags.contains(.control))
     }
 
-    /// Sends a shortcut's presses (each pressed and released).
-    func send(_ presses: [MacShortcuts.Press]) {
-        for press in presses {
-            sendKey(press.keyCode, down: true, meta: press.metaState, repeatCount: 0)
-            sendKey(press.keyCode, down: false, meta: press.metaState, repeatCount: 0)
+    @discardableResult
+    private func sendShortcut(_ key: KeyName, flags: NSEvent.ModifierFlags = .command) -> Bool {
+        guard let presses = shortcut(key, flags) else { return false }
+        if queueInputWhileAttaching({ $0.sendShortcut(key, flags: flags) }) { return true }
+        let keepsComposition = key == .c || (key == .x && selectedRange().length == 0)
+        if usesStockInputRouting, hasMarkedText(), !keepsComposition {
+            // Paste follows the marked text even when the input method has selected a candidate.
+            // Other editing commands, including Cut, operate on the current selection.
+            if key == .v, let marked { sendEditorAction(.commit, text: marked.string) }
+            else { sendEditorAction(.finish) }
+            resetMacComposition()
         }
+        for press in presses {
+            tapKey(press.keyCode, meta: press.metaState)
+        }
+        return true
+    }
+
+    func inputEditorChanged(_ state: AvoInputEditorState?) {
+        if let state, state.awaitingAttachment == true {
+            guard attachingEditor?.session != state.session else { return }
+            attachingEditor = AttachingEditor(session: state.session)
+            macKeysDown.removeAll()
+            updateEditor(nil)
+            return
+        }
+        let pendingInput = attachingEditor?.session == state?.session ? attachingEditor?.pendingInput : nil
+        attachingEditor = nil
+        updateEditor(state)
+        for handle in pendingInput ?? [] { handle(self) }
+    }
+
+    /// AppKit needs the new field's actual selection before interpreting its first key.
+    private func queueInputWhileAttaching(_ handle: @escaping (DisplayView) -> Void) -> Bool {
+        guard attachingEditor != nil else { return false }
+        attachingEditor?.pendingInput.append(handle)
+        return true
+    }
+
+    private func updateEditor(_ state: AvoInputEditorState?) {
+        let previous = editor.state
+        editor.update(state)
+        if previous?.cursorAnchor != editor.state?.cursorAnchor { inputContext?.invalidateCharacterCoordinates() }
+        let changedEditor = !usesStockInputRouting || previous?.session != editor.state?.session
+        if changedEditor { macKeysDown.removeAll() }
+        let lostMark = previous?.markSequence != nil && previous?.markSequence != editor.state?.markSequence
+        if changedEditor || previous?.generation != editor.state?.generation || lostMark && marked != nil {
+            resetMacComposition()
+        }
+        usesStockInputRouting = true
+    }
+
+    private func resetMacComposition() {
+        discardingMarkedText = true
+        marked = nil
+        inputContext?.discardMarkedText()
+        discardingMarkedText = false
+    }
+
+    private func sendEditorAction(_ action: AvoInputEdit.Action, text: String? = nil,
+                                  caret: NSRange? = nil, replacement: NSRange? = nil) {
+        guard !discardingMarkedText,
+              let edit = editor.edit(action, text: text, selection: caret, replacement: replacement) else { return }
+        sendEdit?(edit)
+    }
+
+    private func keyDown(_ event: NSEvent, code: UInt32, scan: UInt32 = 0) {
+        guard event.type != .keyDown || !event.isARepeat else { return }
+        macKeysDown.remove(event.keyCode)
+        let key = routedKey(code, scan: scan)
+        keysDown[event.keyCode] = key
+        sendKey(key, down: true, meta: meta(event.modifierFlags))
     }
 
     override func keyDown(with event: NSEvent) {
-        guard let key = KeyboardMapping.key(forMacKeyCode: event.keyCode) else {
-            interpretKeyEvents([event])
+        if !event.isARepeat || attachingEditor?.keysDown.contains(event.keyCode) == true,
+           queueInputWhileAttaching({ $0.keyDown(with: event) }) {
+            attachingEditor?.keysDown.insert(event.keyCode)
             return
         }
-        if keymap?.key(key, down: true, isRepeat: event.isARepeat) == true { return }
+        let key = KeyboardMapping.key(forMacKeyCode: event.keyCode)
         let flags = event.modifierFlags
-        if key == .escape {
+        if event.isARepeat {
+            if var held = keysDown[event.keyCode] {
+                held.repeats += 1
+                keysDown[event.keyCode] = held
+                sendKey(held, down: true, meta: meta(flags))
+                return
+            }
+            guard macKeysDown.contains(event.keyCode) else {
+                if let key { _ = keymap?.key(key, down: true, isRepeat: true) }
+                return
+            }
+        } else {
+            if let key, keymap?.key(key, down: true, isRepeat: false) == true { return }
+            macKeysDown.insert(event.keyCode)
+        }
+        if key == .escape && (!usesStockInputRouting || !hasMarkedText()) {
             if !event.isARepeat { sendBack() }
             return
         }
-        if marked == nil, let presses = shortcut(key, flags) {
-            send(presses)
-            return
-        }
+        let forwardsShortcut = (usesStockInputRouting && flags.contains(.command)) || (!forwardsPhysicalKeys && !hasMarkedText())
+        if forwardsShortcut, let shortcutKey = flags.contains(.command) ? commandKey(for: event) : key,
+           sendShortcut(shortcutKey, flags: flags) { return }
         // Any other ⌘ combination belongs to the window (or to nothing).
         if flags.contains(.command) { return }
+        let extraKey = PhysicalKeyMapping.extraMacKeys[event.keyCode]
+        let code = extraKey?.code ?? KeyboardMapping.androidKeyCode(forMacKeyCode: event.keyCode)
+        if forwardsPhysicalKeys {
+            if let code, let scan = extraKey?.scan ?? PhysicalKeyMapping.evdevCodes[code] {
+                keyDown(event, code: code, scan: UInt32(scan))
+            }
+            return
+        }
         // While an input method is composing, every key belongs to it.
-        if marked == nil, Self.functionalKeys.contains(key) || flags.contains(.control),
-           let code = KeyboardMapping.androidKeyCode(for: key) {
-            keysDown.insert(event.keyCode)
-            sendKey(code, down: true, meta: meta(flags), repeatCount: event.isARepeat ? 1 : 0)
+        if let code, !hasMarkedText(), Self.functionalKeyCodes.contains(code) || (key != nil && flags.contains(.control)) {
+            keyDown(event, code: code)
             return
         }
         interpretKeyEvents([event])
     }
 
     override func keyUp(with event: NSEvent) {
-        guard let key = KeyboardMapping.key(forMacKeyCode: event.keyCode) else { return }
-        if keymap?.key(key, down: false, isRepeat: false) == true { return }
-        if keysDown.remove(event.keyCode) != nil, let code = KeyboardMapping.androidKeyCode(for: key) {
-            sendKey(code, down: false, meta: meta(event.modifierFlags), repeatCount: 0)
+        if attachingEditor?.keysDown.remove(event.keyCode) != nil,
+           queueInputWhileAttaching({ $0.keyUp(with: event) }) { return }
+        macKeysDown.remove(event.keyCode)
+        if let key = KeyboardMapping.key(forMacKeyCode: event.keyCode) {
+            _ = keymap?.key(key, down: false, isRepeat: false)
+        }
+        if let sent = keysDown.removeValue(forKey: event.keyCode) {
+            sendKey(sent, down: false, meta: meta(event.modifierFlags))
         }
     }
 
@@ -340,14 +492,26 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
         // Read from the event: counting the changes went backwards once another window took one
         // (⇧⌘K: Shift down here, up in the editor), and Shift to run walked while held.
         let down = KeyboardMapping.isModifierDown(key, flags: event.modifierFlags.rawValue)
-        _ = keymap?.key(key, down: down, isRepeat: false)
+        let mapped = keymap?.key(key, down: down, isRepeat: false) == true
+        if !down, let sent = keysDown.removeValue(forKey: event.keyCode) {
+            sendKey(sent, down: false, meta: meta(event.modifierFlags))
+            return
+        }
+        guard !mapped else { return }
+        if key == .capsLock, forwardsPhysicalKeys {
+            tapKey(115, meta: meta(event.modifierFlags), scan: 58)
+        } else if forwardsPhysicalKeys, key != .command && key != .rightCommand,
+                  let code = KeyboardMapping.androidKeyCode(for: key), let scan = PhysicalKeyMapping.evdevCodes[code] {
+            if down { keyDown(event, code: code, scan: UInt32(scan)) }
+            else { sendKey(routedKey(code, scan: UInt32(scan)), down: false, meta: meta(event.modifierFlags)) }
+        }
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         // ⌘ shortcuts with an Android meaning reach Android when this view has
         // focus; the window's own (⌘W, ⌘Q, ⌘G, …) go to the menu.
         if window?.firstResponder === self, event.modifierFlags.contains(.command),
-           let key = KeyboardMapping.key(forMacKeyCode: event.keyCode), shortcut(key, event.modifierFlags) != nil {
+           let key = commandKey(for: event), shortcut(key, event.modifierFlags) != nil {
             keyDown(with: event)
             return true
         }
@@ -357,32 +521,72 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     // MARK: Edit menu
 
     @objc func undo(_ sender: Any?) { sendShortcut(.z) }
-    @objc func redo(_ sender: Any?) { sendShortcut(.z, shift: true) }
+    @objc func redo(_ sender: Any?) { sendShortcut(.z, flags: [.command, .shift]) }
     @objc func cut(_ sender: Any?) { sendShortcut(.x) }
     @objc func copy(_ sender: Any?) { sendShortcut(.c) }
     @objc func paste(_ sender: Any?) { sendShortcut(.v) }
     @objc override func selectAll(_ sender: Any?) { sendShortcut(.a) }
     @objc func performFindPanelAction(_ sender: Any?) { sendShortcut(.f) }
 
-    private func sendShortcut(_ key: KeyName, shift: Bool = false) {
-        if let presses = MacShortcuts.presses(for: key, command: true, option: false, shift: shift, control: false) { send(presses) }
+    private func routedKey(_ code: UInt32, scan: UInt32) -> HeldKey {
+        let usesEditor = scan == 0 && sendEdit != nil && Self.editorKeyCodes.contains(code)
+        return HeldKey(code: code, scan: scan, editorSession: usesEditor ? editor.state?.session : nil)
     }
 
-    private func sendKey(_ code: UInt32, down: Bool, meta: UInt32, repeatCount: UInt32) {
-        send?(.key(KeyEvent(displayID: displayID, action: down ? .down : .up, keyCode: code, metaState: meta, repeatCount: repeatCount)))
+    private func tapKey(_ code: UInt32, meta: UInt32, scan: UInt32 = 0) {
+        let key = routedKey(code, scan: scan)
+        // A Mac shortcut names an Android key even when another IME uses a different physical layout.
+        if usesStockInputRouting, scan == 0, key.editorSession == nil, let sendKeyShortcut {
+            sendKeyShortcut(code, meta)
+            return
+        }
+        sendKey(key, down: true, meta: meta)
+        sendKey(key, down: false, meta: meta)
+    }
+
+    private func sendKey(_ key: HeldKey, down: Bool, meta: UInt32) {
+        let repeats = down ? key.repeats : 0
+        if let session = key.editorSession {
+            guard editor.state?.session == session, let sendEdit,
+                  let edit = editor.key(key.code, down: down, meta: meta, repeatCount: repeats) else { return }
+            sendEdit(edit)
+        } else {
+            send?(.key(KeyEvent(displayID: displayID, action: down ? .down : .up, keyCode: key.code,
+                                metaState: meta, repeatCount: repeats, scanCode: key.scan)))
+        }
     }
 
     private func meta(_ flags: NSEvent.ModifierFlags) -> UInt32 {
-        KeyboardMapping.androidMetaState(shift: flags.contains(.shift), control: flags.contains(.control),
-                                         option: flags.contains(.option), command: false,
-                                         capsLock: flags.contains(.capsLock))
+        var value = KeyboardMapping.androidMetaState(shift: flags.contains(.shift), control: flags.contains(.control),
+                                                      option: flags.contains(.option), command: false,
+                                                      capsLock: flags.contains(.capsLock))
+        if usesStockInputRouting && flags.rawValue & 0x207f != 0 {
+            // Android layouts can assign a different character to right Option (AltGr).
+            // Events without NX device-side bits use the ordinary left modifier.
+            for (left, right, l, r): (KeyName, KeyName, UInt32, UInt32) in [
+                (.shift, .rightShift, 0x40, 0x80), (.option, .rightOption, 0x10, 0x20),
+                (.control, .rightControl, 0x2000, 0x4000),
+            ] {
+                if KeyboardMapping.isModifierDown(right, flags: flags.rawValue) {
+                    value |= r
+                    if !KeyboardMapping.isModifierDown(left, flags: flags.rawValue) { value &= ~l }
+                }
+            }
+        }
+        return value
     }
 
     // MARK: NSTextInputClient (typing, dead keys, IME, emoji)
 
     func insertText(_ string: Any, replacementRange: NSRange) {
+        guard !discardingMarkedText else { return }
         let text = (string as? NSAttributedString)?.string ?? (string as? String) ?? ""
+        if queueInputWhileAttaching({ $0.insertText(text, replacementRange: replacementRange) }) { return }
         marked = nil
+        if usesStockInputRouting {
+            sendEditorAction(.commit, text: text, replacement: replacementRange)
+            return
+        }
         guard !text.isEmpty else { return }
         // Split long input into records the Input channel accepts.
         var chunk = ""
@@ -397,27 +601,69 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     }
 
     override func doCommand(by selector: Selector) {
+        guard !discardingMarkedText else { return }
+        if queueInputWhileAttaching({ $0.doCommand(by: selector) }) { return }
+        if usesStockInputRouting, selector == #selector(NSResponder.cancelOperation(_:)), hasMarkedText() {
+            sendEditorAction(.cancel)
+            marked = nil
+        }
         // Editing commands (Return, Delete, arrows) are sent as key events in keyDown;
         // anything else the input method asks for has no Android equivalent.
     }
 
     func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+        guard !discardingMarkedText else { return }
+        if queueInputWhileAttaching({ $0.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange) }) { return }
         marked = (string as? NSAttributedString) ?? NSAttributedString(string: (string as? String) ?? "")
+        sendEditorAction(.mark, text: marked?.string ?? "", caret: selectedRange, replacement: replacementRange)
         if marked?.length == 0 { marked = nil }
     }
 
-    func unmarkText() { marked = nil }
-    func selectedRange() -> NSRange { NSRange(location: NSNotFound, length: 0) }
-    func markedRange() -> NSRange { marked.map { NSRange(location: 0, length: $0.length) } ?? NSRange(location: NSNotFound, length: 0) }
-    func hasMarkedText() -> Bool { marked != nil }
-    func attributedSubstring(forProposedRange range: NSRange, actualRange: NSRangePointer?) -> NSAttributedString? { nil }
+    func unmarkText() {
+        guard !discardingMarkedText else { return }
+        if queueInputWhileAttaching({ $0.unmarkText() }) { return }
+        if usesStockInputRouting && hasMarkedText() { sendEditorAction(.finish) }
+        marked = nil
+    }
+    func selectedRange() -> NSRange { editor.selection ?? NSRange(location: NSNotFound, length: 0) }
+    func markedRange() -> NSRange {
+        if !usesStockInputRouting, let marked { return NSRange(location: 0, length: marked.length) }
+        return editor.marked ?? NSRange(location: NSNotFound, length: 0)
+    }
+    func hasMarkedText() -> Bool { marked != nil || editor.marked != nil }
+    func attributedSubstring(forProposedRange range: NSRange, actualRange: NSRangePointer?) -> NSAttributedString? {
+        guard let (text, shared) = editor.substring(range) else { return nil }
+        actualRange?.pointee = shared
+        return NSAttributedString(string: text)
+    }
     func validAttributesForMarkedText() -> [NSAttributedString.Key] { [] }
     func characterIndex(for point: NSPoint) -> Int { NSNotFound }
 
     func firstRect(forCharacterRange range: NSRange, actualRange: NSRangePointer?) -> NSRect {
-        // Put IME candidate windows near the bottom of the app, where Android's text fields usually are.
         guard let window else { return .zero }
-        let rect = NSRect(x: bounds.midX - 100, y: bounds.minY + 80, width: 200, height: 20)
+        let picture = displayRect
+        if let anchor = editor.state?.cursorAnchor, displaySize.width > 0, displaySize.height > 0 {
+            let sx = picture.width / displaySize.width, sy = picture.height / displaySize.height
+            let r = anchor.rect
+            let rect = NSRect(x: picture.minX + CGFloat(r.x) * sx,
+                              y: picture.maxY - (CGFloat(r.y) + CGFloat(r.height)) * sy,
+                              width: CGFloat(r.width) * sx, height: CGFloat(r.height) * sy)
+                .intersection(picture)
+            // A visible insertion point has zero width, even at the right edge of the picture.
+            if !rect.isNull && (rect.height > 0 || rect.width > 0) {
+                actualRange?.pointee = NSRange(location: anchor.index, length: 0)
+                return window.convertToScreen(convert(rect, to: nil))
+            }
+        }
+        // Some Android editors omit cursor geometry. The click that focused the field is
+        // still a better location for candidates when the pointer has since moved away.
+        let point = lastClickInDisplay.map {
+            NSPoint(x: picture.minX + $0.x * picture.width, y: picture.maxY - $0.y * picture.height)
+        } ?? convert(window.mouseLocationOutsideOfEventStream, from: nil)
+        let height = min(16, picture.height)
+        let rect = NSRect(x: max(picture.minX, min(point.x, picture.maxX - 1)),
+                          y: max(picture.minY, min(point.y - height / 2, picture.maxY - height)), width: 1, height: height)
+        actualRange?.pointee = NSRange(location: range.location, length: 0)
         return window.convertToScreen(convert(rect, to: nil))
     }
 }
