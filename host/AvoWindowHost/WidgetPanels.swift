@@ -452,6 +452,7 @@ final class WidgetPanel: NSObject, NSWindowDelegate {
     }
 
     func windowDidMove(_ notification: Notification) {
+        displayView.inputContext?.invalidateCharacterCoordinates()
         if barShown, drag == nil { placeBar() }
     }
 
