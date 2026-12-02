@@ -87,7 +87,7 @@ private final class ClipboardInputEngine: AvoInputEngine {
         self.base = base
         self.onEdit = onEdit
     }
-    let avoInputEditorUpdates = AsyncStream<(UInt32, AvoInputEditorState?)> { $0.finish() }
+    let inputEditorUpdates = AsyncStream<(UInt32, AvoInputEditorState?)> { $0.finish() }
     var name: String { base.name }
     var exits: AsyncStream<EngineExit> { base.exits }
     func start(_ launch: EngineLaunch) async throws { try await base.start(launch) }

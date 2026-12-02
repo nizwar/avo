@@ -150,17 +150,17 @@ actor HostAgent: DisplayResizing {
     private var clipboardWatch: Task<Void, Never>?
     /// The last text the Mac put on Android's clipboard (not echoed back).
     private var clipboardFromHost: String?
-    private static let avoInputPackage = "\(AvoIdentifiers.prefix).input"
-    private var avoInputTask: Task<Void, Never>?
+    private static let bundledKeyboardPackage = "\(AvoIdentifiers.prefix).input"
+    private var inputMethodWatch: Task<Void, Never>?
     private var inputFocusTask: Task<Void, Never>?
     private var inputAttachTimeout: Task<Void, Never>?
-    private var avoInputSocket: ADBStream?
-    private var avoInputBinding: (session: String, display: Int, owner: UInt32)?
-    private var avoInputEditor: AvoInputEditorState?
-    private var avoInputDisplay: UInt32?
-    private var avoInputEditorSink: (@Sendable (UInt32, AvoInputEditorState?) -> Void)?
-    private var avoInputSequence = 0
-    private var avoInputAcks: [Int: CheckedContinuation<Void, Never>] = [:]
+    private var inputMethodSocket: ADBStream?
+    private var editorBinding: (session: String, display: Int, owner: UInt32)?
+    private var inputEditor: AvoInputEditorState?
+    private var editorDisplay: UInt32?
+    private var inputEditorSink: (@Sendable (UInt32, AvoInputEditorState?) -> Void)?
+    private var editSequence = 0
+    private var editAckWaiters: [Int: CheckedContinuation<Void, Never>] = [:]
     private var physicalKeys: [UInt16: UInt32] = [:]
     /// Notifications passed to the Mac: key → when it was posted.
     private var shownNotifications: [String: Int64] = [:]
@@ -231,9 +231,9 @@ actor HostAgent: DisplayResizing {
         // Before every other root step: they all go through su.
         if hasMagisk { await letShellUseMagisk() }
         try await provision()
-        async let avoInputInstalled = installAvoInput()
+        async let keyboardInstalled = installBundledKeyboard()
         // Set up a fresh disk before a window can ask for its first editor.
-        if firstBoot, await avoInputInstalled { await selectInitialKeyboard() }
+        if firstBoot, await keyboardInstalled { await selectInitialKeyboard() }
         // Before the Mac hears of Android: a screen lock keeps the windows locked.
         await checkScreenLock(initial: true)
         // A listing that fails leaves `known` empty: the first poll then
@@ -292,8 +292,8 @@ actor HostAgent: DisplayResizing {
             }
         }
         linkWatch = Task { [weak self] in await self?.runLinks() }
-        if await avoInputInstalled {
-            avoInputTask = Task { [weak self] in await self?.watchAvoInput() }
+        if await keyboardInstalled {
+            inputMethodWatch = Task { [weak self] in await self?.watchInputMethod() }
         }
         widgetsInstall = Task { [weak self] in await self?.installWidgets() ?? false }
         answerWatch = Task { [weak self] in
@@ -393,8 +393,8 @@ actor HostAgent: DisplayResizing {
         mediaWatch?.cancel()
         await mediaStream?.close()
         linkWatch?.cancel()
-        avoInputTask?.cancel()
-        await avoInputSocket?.close()
+        inputMethodWatch?.cancel()
+        await inputMethodSocket?.close()
         widgetsInstall?.cancel()
         answerWatch?.cancel()
         bluetoothWatch?.cancel()
@@ -1364,7 +1364,7 @@ actor HostAgent: DisplayResizing {
         ready.displayID = launch.displayID
         ready.package = launch.package
         await send(Avo_V1_Envelope(.displayReady(ready)))
-        avoInputEditorSink?(launch.displayID, avoInputDisplay == launch.displayID ? avoInputEditor : nil)
+        inputEditorSink?(launch.displayID, editorDisplay == launch.displayID ? inputEditor : nil)
         startedAt[launch.displayID] = .now
         watchTasks()
         Task { [weak self] in await self?.noticeGPUDebugLayers(launching: launch.package) }
@@ -2238,8 +2238,8 @@ actor HostAgent: DisplayResizing {
         // A resize waiting for the launch or the loop has nothing left to wait for.
         defer { finishResize(id) }
         guard let display = displays.removeValue(forKey: id) else { return }
-        if avoInputBinding?.owner == id { clearAvoInput() }
-        else if avoInputDisplay == id { publishAvoInputEditor(nil, to: nil) }
+        if editorBinding?.owner == id { clearEditorSession() }
+        else if editorDisplay == id { publishInputEditor(nil, to: nil) }
         widgetTops[id] = nil
         // Before the first await, so no launch takes the scanout meanwhile.
         releasing.insert(display.scanout)
@@ -2900,11 +2900,11 @@ actor HostAgent: DisplayResizing {
             await press(event)
         case .text(let displayID, let text):
             guard !text.isEmpty else { return }
-            if let editor = avoInputEditor, let id = avoInputDisplay, id == displayID || (displayID == 0 && focusedDisplay == id) {
+            if let editor = inputEditor, let id = editorDisplay, id == displayID || (displayID == 0 && focusedDisplay == id) {
                 var buffer = AvoInputTextBuffer()
                 buffer.update(editor)
                 if var edit = buffer.edit(.commit, text: text) {
-                    edit.sequence = avoInputSequence + 1
+                    edit.sequence = editSequence + 1
                     await editText(edit, display: id)
                 }
             } else if AndroidKeys.canTypeAsKeys(text) {
@@ -3073,9 +3073,9 @@ actor HostAgent: DisplayResizing {
     }
 
     /// Installs the bundled Avo Input APK when its digest changes.
-    private func installAvoInput() async -> Bool {
-        guard let adb = await liveADB(), let data = Data(base64Encoded: AvoInputHelper.apk) else { return false }
-        let pathCommand = "pm path " + Self.avoInputPackage
+    private func installBundledKeyboard() async -> Bool {
+        guard let adb = await liveADB(), let data = Data(base64Encoded: InputMethodHelper.apk) else { return false }
+        let pathCommand = "pm path " + Self.bundledKeyboardPackage
         if let path = Self.baseAPKPath(in: (try? await shell(pathCommand)) ?? ""),
            let installed = Self.sha256(sumOutput: (try? await shell("sha256sum " + Self.quote(path))) ?? ""),
            installed == SHA256.hash(data: data).map({ String(format: "%02x", $0) }).joined() {
@@ -4212,8 +4212,8 @@ extension HostAgent {
 // MARK: - Avo Input (regular Android IME on stock images)
 
 extension HostAgent {
-    func forwardAvoInputEditor(to sink: @escaping @Sendable (UInt32, AvoInputEditorState?) -> Void) {
-        avoInputEditorSink = sink
+    func forwardInputEditor(to sink: @escaping @Sendable (UInt32, AvoInputEditorState?) -> Void) {
+        inputEditorSink = sink
     }
 
     /// Selects Avo Input once, even if a graphics fallback replays the first launch.
@@ -4222,7 +4222,7 @@ extension HostAgent {
             set -e
             configured=$(settings --user 0 get secure avo_input_initialized)
             [ "$configured" = null ] || exit 0
-            keyboard='\(Self.avoInputPackage)/.AvoInputService'
+            keyboard='\(Self.bundledKeyboardPackage)/.AvoInputService'
             # Package installation can finish before the input service sees the IME.
             tries=0
             until ime enable --user 0 "$keyboard"; do
@@ -4244,70 +4244,70 @@ extension HostAgent {
         }
     }
 
-    private func watchAvoInput() async {
+    private func watchInputMethod() async {
         while !Task.isCancelled {
             await whilePaused()
             if let adb = await liveADB() {
                 // The provider binds a fresh, private name before returning it to the shell.
-                let reply = try? await shell("content call --uri content://\(Self.avoInputPackage).editor --method connect")
+                let reply = try? await shell("content call --uri content://\(Self.bundledKeyboardPackage).editor --method connect")
                 if let reply, let begin = reply.range(of: "socket=avo-input-"),
                    let uuid = UUID(uuidString: String(reply[begin.upperBound...].prefix(36))),
                    let socket = try? await adb.open("localabstract:avo-input-" + uuid.uuidString.lowercased()) {
-                    avoInputSocket = socket
-                    await readAvoInput(socket)
+                    inputMethodSocket = socket
+                    await readEditorMessages(socket)
                     await socket.close()
-                    avoInputSocket = nil
+                    inputMethodSocket = nil
                 }
             }
-            clearAvoInput()
+            clearEditorSession()
             if !Task.isCancelled { try? await Task.sleep(for: .seconds(2)) }
         }
     }
 
-    private func clearAvoInput(attaching session: String? = nil) {
+    private func clearEditorSession(attaching session: String? = nil) {
         inputFocusTask?.cancel()
         inputFocusTask = nil
-        avoInputBinding = nil
-        avoInputSequence = 0
-        for waiter in avoInputAcks.values { waiter.resume() }
-        avoInputAcks.removeAll()
-        if let session, let id = focusedDisplay ?? avoInputDisplay, displays[id] != nil {
+        editorBinding = nil
+        editSequence = 0
+        for waiter in editAckWaiters.values { waiter.resume() }
+        editAckWaiters.removeAll()
+        if let session, let id = focusedDisplay ?? editorDisplay, displays[id] != nil {
             // This window may already be receiving keystrokes. Only the verified owner gets
             // a live editor and can replay them. A different owner cancels this notice.
-            publishAvoInputEditor(.attaching(session: session), to: id)
+            publishInputEditor(.attaching(session: session), to: id)
         } else {
-            publishAvoInputEditor(nil, to: nil)
+            publishInputEditor(nil, to: nil)
         }
     }
 
-    private func publishAvoInputEditor(_ editor: AvoInputEditorState?, to id: UInt32?) {
-        if let old = avoInputDisplay, old != id { avoInputEditorSink?(old, nil) }
-        avoInputDisplay = id
-        avoInputEditor = editor
-        if let id { avoInputEditorSink?(id, editor) }
+    private func publishInputEditor(_ editor: AvoInputEditorState?, to id: UInt32?) {
+        if let old = editorDisplay, old != id { inputEditorSink?(old, nil) }
+        editorDisplay = id
+        inputEditor = editor
+        if let id { inputEditorSink?(id, editor) }
         inputAttachTimeout?.cancel()
         inputAttachTimeout = nil
         if let editor, editor.awaitingAttachment == true, let id {
             inputAttachTimeout = Task { [weak self] in
                 do { try await Task.sleep(for: .seconds(5)) } catch { return }
-                await self?.expireAvoInputAttachment(session: editor.session, display: id)
+                await self?.expireEditorAttachment(session: editor.session, display: id)
             }
         }
     }
 
-    private func expireAvoInputAttachment(session: String, display: UInt32) {
-        guard avoInputDisplay == display, avoInputEditor?.session == session, avoInputEditor?.awaitingAttachment == true else { return }
-        publishAvoInputEditor(nil, to: nil)
+    private func expireEditorAttachment(session: String, display: UInt32) {
+        guard editorDisplay == display, inputEditor?.session == session, inputEditor?.awaitingAttachment == true else { return }
+        publishInputEditor(nil, to: nil)
     }
 
-    private struct AvoInputMessage: Decodable {
+    private struct EditorMessage: Decodable {
         let kind: String
         let session: String?
         let pid: Int?
         let package: String?
     }
 
-    private func readAvoInput(_ socket: ADBStream) async {
+    private func readEditorMessages(_ socket: ADBStream) async {
         var buffer = Data()
         do {
             for try await chunk in socket.incoming {
@@ -4318,23 +4318,23 @@ extension HostAgent {
                     guard buffer.count >= 4 + length else { break }
                     let data = Data(buffer.dropFirst(4).prefix(length))
                     buffer.removeFirst(4 + length)
-                    let message = try JSONDecoder().decode(AvoInputMessage.self, from: data)
+                    let message = try JSONDecoder().decode(EditorMessage.self, from: data)
                     switch message.kind {
                     case "focus":
-                        clearAvoInput(attaching: message.session)
+                        clearEditorSession(attaching: message.session)
                         if let session = message.session {
                             inputFocusTask = Task { [weak self] in
-                                await self?.attachAvoInput(session: session, focus: message, socket: socket)
+                                await self?.attachEditorSession(session: session, focus: message, socket: socket)
                             }
                         }
                     case "state":
-                        guard let binding = avoInputBinding, message.session == binding.session else { continue }
-                        guard displays[binding.owner]?.androidID == binding.display else { clearAvoInput(); continue }
+                        guard let binding = editorBinding, message.session == binding.session else { continue }
+                        guard displays[binding.owner]?.androidID == binding.display else { clearEditorSession(); continue }
                         let editor = try JSONDecoder().decode(AvoInputEditorState.self, from: data)
-                        for sequence in Array(avoInputAcks.keys) where sequence <= editor.ack {
-                            avoInputAcks.removeValue(forKey: sequence)?.resume()
+                        for sequence in Array(editAckWaiters.keys) where sequence <= editor.ack {
+                            editAckWaiters.removeValue(forKey: sequence)?.resume()
                         }
-                        publishAvoInputEditor(editor, to: binding.owner)
+                        publishInputEditor(editor, to: binding.owner)
                     default: break
                     }
                 }
@@ -4361,21 +4361,21 @@ extension HostAgent {
         return display
     }
 
-    private func attachAvoInput(session: String, focus: AvoInputMessage, socket: ADBStream) async {
-        guard !Task.isCancelled, avoInputSocket === socket else { return }
-        guard focus.pid != nil || focus.package != nil else { clearAvoInput(); return }
+    private func attachEditorSession(session: String, focus: EditorMessage, socket: ADBStream) async {
+        guard !Task.isCancelled, inputMethodSocket === socket else { return }
+        guard focus.pid != nil || focus.package != nil else { clearEditorSession(); return }
         let filter = focus.pid != nil ? "grep -m1 'mCurClient=ClientState'" : "grep -E 'mCurClient=|mFocusedWindow=|targetWin='"
         // The framework can publish the IME callback before dumpsys sees its new client.
         // A subsequent focus event cancels this lookup without delaying the socket reader.
         var delay = 80
-        while !Task.isCancelled && avoInputSocket === socket {
+        while !Task.isCancelled && inputMethodSocket === socket {
             let dump = try? await shell("dumpsys input_method | " + filter)
-            guard !Task.isCancelled, avoInputSocket === socket else { return }
+            guard !Task.isCancelled, inputMethodSocket === socket else { return }
             if let dump, let display = Self.keyboardClientDisplay(dump, pid: focus.pid, package: focus.package) {
-                guard let owner = displays.values.first(where: { $0.androidID == display })?.id else { clearAvoInput(); return }
-                avoInputBinding = (session, display, owner)
-                if avoInputDisplay != owner { publishAvoInputEditor(.attaching(session: session), to: owner) }
-                do { try await writeAvoInput(["action": "attach", "session": session], to: socket) }
+                guard let owner = displays.values.first(where: { $0.androidID == display })?.id else { clearEditorSession(); return }
+                editorBinding = (session, display, owner)
+                if editorDisplay != owner { publishInputEditor(.attaching(session: session), to: owner) }
+                do { try await writeEditorMessage(["action": "attach", "session": session], to: socket) }
                 catch { await socket.close() }
                 return
             }
@@ -4384,7 +4384,7 @@ extension HostAgent {
         }
     }
 
-    private func writeAvoInput<T: Encodable>(_ value: T, to socket: ADBStream) async throws {
+    private func writeEditorMessage<T: Encodable>(_ value: T, to socket: ADBStream) async throws {
         let body = try JSONEncoder().encode(value)
         guard body.count < AvoInputEdit.maximumMessageBytes else { throw AvoError.guestUnavailable }
         var size = UInt32(body.count).bigEndian
@@ -4394,27 +4394,27 @@ extension HostAgent {
     }
 
     func editText(_ edit: AvoInputEdit, display: UInt32) async {
-        guard let socket = avoInputSocket, let binding = avoInputBinding,
-              avoInputDisplay == display, avoInputEditor?.awaitingAttachment != true,
+        guard let socket = inputMethodSocket, let binding = editorBinding,
+              editorDisplay == display, inputEditor?.awaitingAttachment != true,
               displays[display]?.androidID == binding.display,
-              binding.session == edit.session, edit.sequence == avoInputSequence + 1 else { return }
-        avoInputSequence = edit.sequence
-        do { try await writeAvoInput(edit, to: socket) }
+              binding.session == edit.session, edit.sequence == editSequence + 1 else { return }
+        editSequence = edit.sequence
+        do { try await writeEditorMessage(edit, to: socket) }
         catch { await socket.close(); return }
-        guard avoInputBinding?.session == edit.session, (avoInputEditor?.ack ?? 0) < edit.sequence else { return }
+        guard editorBinding?.session == edit.session, (inputEditor?.ack ?? 0) < edit.sequence else { return }
         // Keep subsequent physical shortcuts behind the IME's batch, including an immediate Cmd+V.
         let timeout = Task { [weak self] in
             try? await Task.sleep(for: .seconds(5))
             guard !Task.isCancelled else { return }
-            await self?.expireAvoInputEdit(edit)
+            await self?.expireUnacknowledgedEdit(edit)
         }
-        await withCheckedContinuation { avoInputAcks[edit.sequence] = $0 }
+        await withCheckedContinuation { editAckWaiters[edit.sequence] = $0 }
         timeout.cancel()
     }
 
-    private func expireAvoInputEdit(_ edit: AvoInputEdit) async {
-        guard avoInputBinding?.session == edit.session, avoInputAcks[edit.sequence] != nil else { return }
-        clearAvoInput()
-        await avoInputSocket?.close()
+    private func expireUnacknowledgedEdit(_ edit: AvoInputEdit) async {
+        guard editorBinding?.session == edit.session, editAckWaiters[edit.sequence] != nil else { return }
+        clearEditorSession()
+        await inputMethodSocket?.close()
     }
 }

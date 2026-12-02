@@ -250,7 +250,7 @@ final class ShimAppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidati
         case .displayReady:
             window.displayReady()
         case .avoInputEditor(_, let editor):
-            window.avoInputEditorChanged(editor)
+            window.inputEditorChanged(editor)
         case .displayClosed:
             // The Android task finished (e.g. the app called finish()).
             window.closeFromGuest()

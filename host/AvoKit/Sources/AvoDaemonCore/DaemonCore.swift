@@ -277,9 +277,9 @@ public actor DaemonCore {
             }
         }
         if let engine = deps.engine as? any AvoInputEngine {
-            let updates = engine.avoInputEditorUpdates
+            let updates = engine.inputEditorUpdates
             Task { [weak self] in
-                for await (id, editor) in updates { await self?.avoInputEditorChanged(id, editor: editor) }
+                for await (id, editor) in updates { await self?.inputEditorChanged(id, editor: editor) }
             }
         }
         if let engine = deps.engine as? any ScreenLockEngine {
@@ -1923,7 +1923,7 @@ public actor DaemonCore {
         _ = try? await vm.controlSession().request(.focusDisplay(request))
     }
 
-    func avoInputEditorChanged(_ id: UInt32, editor: AvoInputEditorState?) {
+    func inputEditorChanged(_ id: UInt32, editor: AvoInputEditorState?) {
         guard let display = displays[id] else { return }
         clients[display.owner]?.proxy.send(.avoInputEditor(displayID: id, editor: editor))
     }

@@ -47,7 +47,7 @@ public final class WidgetPanels {
     private let frames = FrameRouter()
     private var backend: WidgetPanelsBackend?
     private var panels: [String: WidgetPanel] = [:]
-    private var pendingAvoInputUpdates: [UInt32: DaemonEvent] = [:]
+    private var pendingEditorUpdates: [UInt32: DaemonEvent] = [:]
     private var widgets: [PlacedWidget] = []
     fileprivate(set) var status = VMStatus.stopped
     /// Avo's appearance for the panels' haze (the daemon's own follows the
@@ -75,18 +75,18 @@ public final class WidgetPanels {
             reconcile()
         case .vmStatus(let status):
             self.status = status
-            if !androidReady { pendingAvoInputUpdates.removeAll() }
+            if !androidReady { pendingEditorUpdates.removeAll() }
             for panel in panels.values { panel.androidChanged() }
         case let .avoInputEditor(id, editor):
             if let panel = panels.values.first(where: { $0.displayID == id }) {
-                panel.avoInputEditorChanged(editor)
+                panel.inputEditorChanged(editor)
             } else if panels.values.contains(where: { $0.opening }) {
-                pendingAvoInputUpdates[id] = event
+                pendingEditorUpdates[id] = event
             }
         case .displayReady(let id):
             panels.values.first { $0.displayID == id }?.displayReady()
         case .displayClosed(let id):
-            pendingAvoInputUpdates[id] = nil
+            pendingEditorUpdates[id] = nil
             panels.values.first { $0.displayID == id }?.displayClosed()
         case .displayTitle(let id, let top):
             panels.values.first { $0.displayID == id }?.showing(top: top)
@@ -95,8 +95,8 @@ public final class WidgetPanels {
         }
     }
 
-    fileprivate func applyPendingAvoInputUpdate(for id: UInt32) {
-        if let event = pendingAvoInputUpdates.removeValue(forKey: id) { handle(event) }
+    fileprivate func applyPendingEditorUpdate(for id: UInt32) {
+        if let event = pendingEditorUpdates.removeValue(forKey: id) { handle(event) }
     }
 
     /// A panel for every widget, none for removed ones.
@@ -647,7 +647,7 @@ final class WidgetPanel: NSObject, NSWindowDelegate {
                 self.displayID = id
                 self.sentMode = mode
                 self.displayView.displayID = id
-                self.owner?.applyPendingAvoInputUpdate(for: id)
+                self.owner?.applyPendingEditorUpdate(for: id)
                 self.displayView.setDisplaySize(CGSize(width: Int(request.width), height: Int(request.height)))
                 self.frames.register(self.displayView, for: id)
                 // The widget ends the placeholder: Android's display is empty (all
@@ -685,7 +685,7 @@ final class WidgetPanel: NSObject, NSWindowDelegate {
         pendingInput = Task { await previous?.value; await action() }
     }
 
-    func avoInputEditorChanged(_ editor: AvoInputEditorState?) { displayView.avoInputEditorChanged(editor) }
+    func inputEditorChanged(_ editor: AvoInputEditorState?) { displayView.inputEditorChanged(editor) }
 
     func displayReady() {
         retries = 0

@@ -91,7 +91,7 @@ public protocol PausableEngine: VMEngine {
 
 /// Stock images use the selected Android IME. A nil editor routes physical keys to it.
 public protocol AvoInputEngine: VMEngine {
-    var avoInputEditorUpdates: AsyncStream<(UInt32, AvoInputEditorState?)> { get }
+    var inputEditorUpdates: AsyncStream<(UInt32, AvoInputEditorState?)> { get }
     func editText(_ edit: AvoInputEdit, display: UInt32) async
     func sendKeyShortcut(_ keyCode: UInt32, metaState: UInt32, display: UInt32) async
 }

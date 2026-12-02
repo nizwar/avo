@@ -367,7 +367,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
         return true
     }
 
-    func avoInputEditorChanged(_ state: AvoInputEditorState?) {
+    func inputEditorChanged(_ state: AvoInputEditorState?) {
         if let state, state.awaitingAttachment == true {
             guard attachingEditor?.session != state.session else { return }
             attachingEditor = AttachingEditor(session: state.session)

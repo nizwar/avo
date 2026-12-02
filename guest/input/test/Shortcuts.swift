@@ -18,8 +18,8 @@ func check(_ letter: String, macKey: UInt16, androidKey: UInt32, action: Selecto
            selection: NSRange = NSRange(location: 0, length: 2), beforeKey: AvoInputEdit.Action?) {
     for menu in [false, true] {
         let session = "\(letter)-\(selection)-\(menu ? "menu" : "keyboard")"
-        view.avoInputEditorChanged(AvoInputEditorState(session: session, ack: 0, start: 1, end: 1,
-                                                       markStart: -1, markEnd: -1, offset: 0, text: "AB"))
+        view.inputEditorChanged(AvoInputEditorState(session: session, ack: 0, start: 1, end: 1,
+                                                    markStart: -1, markEnd: -1, offset: 0, text: "AB"))
         var edits: [AvoInputEdit] = []
         view.sendEdit = { edits.append($0) }
         view.setMarkedText("かな", selectedRange: selection,
@@ -59,8 +59,8 @@ func checkCommandLayouts() {
     view.sendKeyShortcut = { shortcuts.append(($0, $1)) }
     defer { view.sendKeyShortcut = nil }
     for physical in [false, true] {
-        view.avoInputEditorChanged(physical ? nil : AvoInputEditorState(session: "layouts", ack: 0, start: 0, end: 0,
-                                                                        markStart: -1, markEnd: -1))
+        view.inputEditorChanged(physical ? nil : AvoInputEditorState(session: "layouts", ack: 0, start: 0, end: 0,
+                                                                     markStart: -1, markEnd: -1))
         func check(_ position: UInt16, _ text: String, basic: String, flags: NSEvent.ModifierFlags = .command,
                    expected: UInt32?) {
             let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0,
@@ -126,15 +126,15 @@ func checkFieldHandoff() {
     view.sendEdit = { edits.append($0) }
     view.send = { if case let .key(key) = $0 { raw.append(key) } }
     func ready(_ session: String) {
-        view.avoInputEditorChanged(AvoInputEditorState(session: session, ack: 0, start: 1, end: 1,
-                                                      markStart: -1, markEnd: -1, offset: 0, text: "AB"))
+        view.inputEditorChanged(AvoInputEditorState(session: session, ack: 0, start: 1, end: 1,
+                                                    markStart: -1, markEnd: -1, offset: 0, text: "AB"))
     }
     func typeN() {
         sendKey(.keyDown, 0x2d, "n")
         sendKey(.keyUp, 0x2d, "n")
     }
     ready("old")
-    view.avoInputEditorChanged(.attaching(session: "new"))
+    view.inputEditorChanged(.attaching(session: "new"))
     typeN()
     // An IME may name an absolute replacement before the editor sends its selection.
     view.insertText("你", replacementRange: NSRange(location: 1, length: 1))
@@ -144,15 +144,15 @@ func checkFieldHandoff() {
     precondition(edits.allSatisfy { $0.session == "new" } && edits[1].basis?.text == "AnB")
     edits.removeAll()
 
-    view.avoInputEditorChanged(.attaching(session: "superseded"))
+    view.inputEditorChanged(.attaching(session: "superseded"))
     typeN()
-    view.avoInputEditorChanged(.attaching(session: "other-window"))
+    view.inputEditorChanged(.attaching(session: "other-window"))
     typeN()
-    view.avoInputEditorChanged(nil)
+    view.inputEditorChanged(nil)
     typeN()
     precondition(edits.isEmpty && raw.map(\.scanCode) == [49, 49])
     raw.removeAll()
-    view.avoInputEditorChanged(.attaching(session: "lost-responder"))
+    view.inputEditorChanged(.attaching(session: "lost-responder"))
     typeN()
     view.releaseAll()
     ready("lost-responder")
@@ -164,11 +164,11 @@ checkFieldHandoff()
 func checkCapsLockHandoff() {
     var raw: [KeyEvent] = []
     view.send = { if case let .key(key) = $0 { raw.append(key) } }
-    view.avoInputEditorChanged(AvoInputEditorState(session: "caps", ack: 0, start: 0, end: 0,
-                                                   markStart: -1, markEnd: -1))
+    view.inputEditorChanged(AvoInputEditorState(session: "caps", ack: 0, start: 0, end: 0,
+                                                markStart: -1, markEnd: -1))
     sendKey(.flagsChanged, 0x39, "", flags: .capsLock)
     precondition(raw.isEmpty)
-    view.avoInputEditorChanged(nil)
+    view.inputEditorChanged(nil)
     sendKey(.keyDown, 0, "A", flags: .capsLock)
     sendKey(.keyUp, 0, "A", flags: .capsLock)
     sendKey(.flagsChanged, 0x39, "")
@@ -189,8 +189,8 @@ func checkKeypadEnter() {
         sendKey(type, 0x4c, "\u{3}", repeatKey: repeatKey, flags: .numericPad)
     }
 
-    view.avoInputEditorChanged(AvoInputEditorState(session: "keypad", ack: 0, start: 0, end: 0,
-                                                  markStart: -1, markEnd: -1))
+    view.inputEditorChanged(AvoInputEditorState(session: "keypad", ack: 0, start: 0, end: 0,
+                                                markStart: -1, markEnd: -1))
     sendKey(.keyDown, 0x53, "1", flags: .numericPad)
     sendKey(.keyUp, 0x53, "1", flags: .numericPad)
     enter(.keyDown)
@@ -207,7 +207,7 @@ func checkKeypadEnter() {
     enter(.keyUp)
     precondition(!edits.contains { $0.keyCode != nil } && raw.isEmpty)
 
-    view.avoInputEditorChanged(nil)
+    view.inputEditorChanged(nil)
     enter(.keyDown)
     enter(.keyUp)
     precondition(raw.map(\.action) == [.down, .up] && raw.allSatisfy { $0.keyCode == 160 && $0.scanCode == 96 })
@@ -222,8 +222,8 @@ func checkHeldKeys() {
     view.send = { if case let .key(key) = $0 { raw.append(key) } }
 
     func focus(_ session: String, generation: Int = 0, ack: Int = 0) {
-        view.avoInputEditorChanged(AvoInputEditorState(session: session, generation: generation, ack: ack,
-                                                      start: 0, end: 0, markStart: -1, markEnd: -1))
+        view.inputEditorChanged(AvoInputEditorState(session: session, generation: generation, ack: ack,
+                                                    start: 0, end: 0, markStart: -1, markEnd: -1))
     }
     func left(_ type: NSEvent.EventType, repeatKey: Bool = false, flags: NSEvent.ModifierFlags = []) {
         sendKey(type, 123, "\u{f702}", repeatKey: repeatKey, flags: flags)
@@ -247,7 +247,7 @@ func checkHeldKeys() {
     precondition(edits.count == 6 && edits.allSatisfy { $0.session == "first" })
     left(.keyDown)
     precondition(edits.last?.session == "second" && edits.last?.sequence == 1 && edits.last?.repeatCount == 0)
-    view.avoInputEditorChanged(nil)
+    view.inputEditorChanged(nil)
     view.releaseAll()
     left(.keyUp)
     precondition(edits.count == 7 && raw.isEmpty)
@@ -293,7 +293,7 @@ func checkResponderChange() {
     view.send = { if case let .key(key) = $0 { raw.append(key) } }
     view.sendEdit = { edits.append($0) }
 
-    view.avoInputEditorChanged(nil)
+    view.inputEditorChanged(nil)
     sendKey(.keyDown, 123, "\u{f702}")
     precondition(window.makeFirstResponder(localEditor))
     precondition(raw.map(\.action) == [.down, .up] && raw.allSatisfy { $0.keyCode == 21 })
@@ -302,8 +302,8 @@ func checkResponderChange() {
     sendKey(.keyUp, 123, "\u{f702}")
     precondition(raw.count == 2)
 
-    view.avoInputEditorChanged(AvoInputEditorState(session: "responder", ack: 0, start: 0, end: 0,
-                                                   markStart: -1, markEnd: -1))
+    view.inputEditorChanged(AvoInputEditorState(session: "responder", ack: 0, start: 0, end: 0,
+                                                markStart: -1, markEnd: -1))
     let implicit = NSRange(location: NSNotFound, length: 0)
     view.setMarkedText("かな", selectedRange: NSRange(location: 2, length: 0), replacementRange: implicit)
     precondition(window.makeFirstResponder(view) && view.hasMarkedText())
@@ -323,8 +323,8 @@ func checkResponderChange() {
     precondition(!view.hasMarkedText())
     precondition(view.attributedSubstring(forProposedRange: wholeField, actualRange: nil)?.string == "かな新")
 
-    view.avoInputEditorChanged(AvoInputEditorState(session: "editor-owned", ack: 0, start: 2, end: 2,
-                                                   markStart: 1, markEnd: 3, offset: 0, text: "ABC"))
+    view.inputEditorChanged(AvoInputEditorState(session: "editor-owned", ack: 0, start: 2, end: 2,
+                                                markStart: 1, markEnd: 3, offset: 0, text: "ABC"))
     precondition(!view.hasMarkedText() && view.markedRange().location == NSNotFound)
     edits.removeAll()
     precondition(window.makeFirstResponder(localEditor))
@@ -345,7 +345,7 @@ func checkGameModeDuringKeyPress() {
     keymap.apply(profile)
     view.keymap = keymap
     defer { keymap.stop(); view.keymap = nil }
-    view.avoInputEditorChanged(nil)
+    view.inputEditorChanged(nil)
     var raw: [KeyEvent] = []
     view.send = { if case let .key(key) = $0 { raw.append(key) } }
 

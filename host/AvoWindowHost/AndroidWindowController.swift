@@ -746,8 +746,8 @@ final class AndroidWindowController: NSWindowController, NSWindowDelegate, NSMen
         showNotice(String(localized: "The files were not shared: \(app.label) did not open.", bundle: .windowHost))
     }
 
-    func avoInputEditorChanged(_ editor: AvoInputEditorState?) {
-        displayView.avoInputEditorChanged(editor)
+    func inputEditorChanged(_ editor: AvoInputEditorState?) {
+        displayView.inputEditorChanged(editor)
     }
 
     private func sendInput(_ record: InputRecord) {
