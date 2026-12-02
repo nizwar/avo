@@ -866,6 +866,10 @@ final class AndroidWindowController: NSWindowController, NSWindowDelegate, NSMen
 
     // MARK: NSWindowDelegate
 
+    func windowDidMove(_ notification: Notification) {
+        displayView.inputContext?.invalidateCharacterCoordinates()
+    }
+
     func windowDidResize(_ notification: Notification) {
         // A free window's shape is where a later fixed ratio starts; only
         // rotating turns a fixed one.

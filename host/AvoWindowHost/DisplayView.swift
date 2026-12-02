@@ -40,6 +40,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     private var pointer = PointerTranslator(displayID: 0, width: 1080, height: 2340)
     private var pinchTotal = 0.0
     private var marked: NSAttributedString?
+    private var lastClickInDisplay: CGPoint?
     /// Repeats and releases belong to the destination that received the initial press.
     private struct HeldKey {
         let code: UInt32
@@ -117,6 +118,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
         // Whole pixels: the renderer and displayRect place the picture in them.
         renderer.layer.drawableSize = CGSize(width: (bounds.width * scale).rounded(), height: (bounds.height * scale).rounded())
         renderer.redraw()
+        inputContext?.invalidateCharacterCoordinates()
     }
 
     override func viewDidChangeBackingProperties() {
@@ -196,6 +198,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
             return
         }
         let p = displayPoint(event.locationInWindow)
+        lastClickInDisplay = CGPoint(x: p.x / displaySize.width, y: p.y / displaySize.height)
         sendTouches(pointer.mouseDown(x: p.x, y: p.y))
     }
 
@@ -391,6 +394,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     private func updateEditor(_ state: AvoInputEditorState?) {
         let previous = editor.state
         editor.update(state)
+        if previous?.cursorAnchor != editor.state?.cursorAnchor { inputContext?.invalidateCharacterCoordinates() }
         let changedEditor = !usesStockInputRouting || previous?.session != editor.state?.session
         if changedEditor { macKeysDown.removeAll() }
         let lostMark = previous?.markSequence != nil && previous?.markSequence != editor.state?.markSequence
@@ -636,9 +640,29 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     func characterIndex(for point: NSPoint) -> Int { NSNotFound }
 
     func firstRect(forCharacterRange range: NSRange, actualRange: NSRangePointer?) -> NSRect {
-        // Put IME candidate windows near the bottom of the app, where Android's text fields usually are.
         guard let window else { return .zero }
-        let rect = NSRect(x: bounds.midX - 100, y: bounds.minY + 80, width: 200, height: 20)
+        let picture = displayRect
+        if let anchor = editor.state?.cursorAnchor, displaySize.width > 0, displaySize.height > 0 {
+            let sx = picture.width / displaySize.width, sy = picture.height / displaySize.height
+            let r = anchor.rect
+            let rect = NSRect(x: picture.minX + CGFloat(r.x) * sx,
+                              y: picture.maxY - (CGFloat(r.y) + CGFloat(r.height)) * sy,
+                              width: max(1, CGFloat(r.width) * sx), height: max(1, CGFloat(r.height) * sy))
+                .intersection(picture)
+            if !rect.isEmpty {
+                actualRange?.pointee = NSRange(location: anchor.index, length: 0)
+                return window.convertToScreen(convert(rect, to: nil))
+            }
+        }
+        // Some Android editors omit cursor geometry. The click that focused the field is
+        // still a better location for candidates when the pointer has since moved away.
+        let point = lastClickInDisplay.map {
+            NSPoint(x: picture.minX + $0.x * picture.width, y: picture.maxY - $0.y * picture.height)
+        } ?? convert(window.mouseLocationOutsideOfEventStream, from: nil)
+        let height = min(16, picture.height)
+        let rect = NSRect(x: max(picture.minX, min(point.x, picture.maxX - 1)),
+                          y: max(picture.minY, min(point.y - height / 2, picture.maxY - height)), width: 1, height: height)
+        actualRange?.pointee = NSRange(location: range.location, length: 0)
         return window.convertToScreen(convert(rect, to: nil))
     }
 }

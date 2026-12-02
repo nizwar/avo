@@ -4305,6 +4305,8 @@ extension HostAgent {
         let session: String?
         let pid: Int?
         let package: String?
+        let generation: Int?
+        let cursorAnchor: AvoInputEditorState.CursorAnchor?
     }
 
     private func readEditorMessages(_ socket: ADBStream) async {
@@ -4327,9 +4329,16 @@ extension HostAgent {
                                 await self?.attachEditorSession(session: session, focus: message, socket: socket)
                             }
                         }
-                    case "state":
+                    case "state", "cursor":
                         guard let binding = editorBinding, message.session == binding.session else { continue }
                         guard displays[binding.hostDisplayID]?.androidID == binding.androidID else { clearEditorSession(); continue }
+                        if message.kind == "cursor" {
+                            guard var editor = inputEditor, editor.session == binding.session, editor.awaitingAttachment != true,
+                                  editor.generation == message.generation, editor.cursorAnchor != message.cursorAnchor else { continue }
+                            editor.cursorAnchor = message.cursorAnchor
+                            publishInputEditor(editor, to: binding.hostDisplayID)
+                            continue
+                        }
                         let editor = try JSONDecoder().decode(AvoInputEditorState.self, from: data)
                         for sequence in Array(editAckWaiters.keys) where sequence <= editor.ack {
                             editAckWaiters.removeValue(forKey: sequence)?.resume()

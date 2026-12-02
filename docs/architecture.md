@@ -395,8 +395,9 @@ Input from a window, in order of precedence:
 
 On stock Android images, each app display hosts the keyboard locally.
 Avo Input is the default on a fresh data disk. The Mac input method handles
-composition and candidate selection. Avo sends those edits over ADB to
-Avo Input, which updates the focused field through its `InputConnection`.
+composition and candidate selection. The candidate window follows the cursor
+reported by the Android editor. Avo sends edits over ADB to Avo Input, which
+updates the focused field through its `InputConnection`.
 If the user selects another keyboard, Avo forwards physical key events to Android.
 
 The guest focuses each display separately (`config_perDisplayFocusEnabled`),

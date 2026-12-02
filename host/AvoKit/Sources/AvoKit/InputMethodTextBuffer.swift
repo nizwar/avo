@@ -2,6 +2,11 @@ import Foundation
 
 /// Absolute selection and composing ranges are UTF-16 offsets in the Android editor, as in NSTextInputClient.
 public struct AvoInputEditorState: Codable, Equatable, Sendable {
+    public struct CursorAnchor: Codable, Equatable, Sendable {
+        public var index: Int
+        public var rect: PixelRect
+    }
+
     public var session: String
     public var generation = 0
     public var ack: Int
@@ -14,6 +19,7 @@ public struct AvoInputEditorState: Codable, Equatable, Sendable {
     public var privateEditor: Bool?
     public var contextPending: Bool?
     public var markSequence: Int?
+    public var cursorAnchor: CursorAnchor?
 
     /// The host is resolving the display for this session. Editor contents arrive after attachment.
     public var awaitingAttachment: Bool?

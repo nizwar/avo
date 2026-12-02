@@ -1,5 +1,7 @@
 package com.avodroid.input;
 
+import android.graphics.Rect;
+import android.graphics.RectF;
 import android.inputmethodservice.InputMethodService;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -16,6 +18,7 @@ import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.SurroundingText;
 import org.json.JSONException;
 import org.json.JSONObject;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -25,12 +28,15 @@ import java.util.function.Supplier;
 /** Forwards host composition to the active Android editor through its InputConnection. */
 public final class AvoInputService extends InputMethodService {
     static final int MAX_CONTEXT_LENGTH = 2048;
+    private static final int CURSOR_UPDATES = InputConnection.CURSOR_UPDATE_IMMEDIATE | InputConnection.CURSOR_UPDATE_MONITOR
+            | InputConnection.CURSOR_UPDATE_FILTER_INSERTION_MARKER | InputConnection.CURSOR_UPDATE_FILTER_CHARACTER_BOUNDS;
     private static AvoInputService active;
     private final HandlerThread contextThread = new HandlerThread("Avo Input editor context");
     private Handler contextReader;
     private String session;
     private boolean attached;
     private boolean sentInitialState;
+    private CursorAnchor cursorAnchor;
     private boolean composing;
     private boolean selectionReported;
     private boolean editPending;
@@ -66,6 +72,7 @@ public final class AvoInputService extends InputMethodService {
         end = info.initialSelEnd;
         editorHasCaret = start >= 0 && start == end;
         selectionReported = start >= 0 && end >= 0;
+        cursorAnchor = null;
         clearMark();
         if (sameEditor) {
             // Android restarted the connection to this field. Its contents may have changed;
@@ -74,7 +81,7 @@ public final class AvoInputService extends InputMethodService {
             revision++;
             editPending = false;
             contextReader.removeCallbacksAndMessages(null);
-            if (attached) publish();
+            if (attached) monitorCursor(getCurrentInputConnection());
         } else {
             newSession();
         }
@@ -90,6 +97,7 @@ public final class AvoInputService extends InputMethodService {
             });
         }
         attached = false;
+        cursorAnchor = null;
         editWaitingForMark = null;
         clearMark();
         session = null;
@@ -121,6 +129,7 @@ public final class AvoInputService extends InputMethodService {
     private void newSession() {
         attached = false;
         sentInitialState = false;
+        cursorAnchor = null;
         editPending = false;
         editWaitingForMark = null;
         keyDownTimes.clear();
@@ -150,7 +159,7 @@ public final class AvoInputService extends InputMethodService {
         String action = edit.optString("action");
         if ("attach".equals(action)) {
             ime.attached = true;
-            ime.publish();
+            ime.monitorCursor(connection);
             return;
         }
         long sequence = edit.optLong("sequence", -1);
@@ -222,13 +231,12 @@ public final class AvoInputService extends InputMethodService {
         // and hold its notification until after this candidate. Sample beside the live selection.
         readForEdit(() -> {
             if (request != null) {
-                int mode = InputConnection.CURSOR_UPDATE_IMMEDIATE | InputConnection.CURSOR_UPDATE_FILTER_INSERTION_MARKER;
-                if (!connection.requestCursorUpdates(mode)) return false;
+                if (!connection.requestCursorUpdates(CURSOR_UPDATES)) return false;
                 // Android can suppress an identical WebView anchor before it records the
                 // immediate request. Order a retry after the editor has processed that request.
                 if (!request.isDone()) {
                     connection.getCursorCapsMode(0);
-                    if (!request.isDone()) connection.requestCursorUpdates(mode);
+                    if (!request.isDone()) connection.requestCursorUpdates(CURSOR_UPDATES);
                 }
                 return awaitCursor(request);
             }
@@ -245,9 +253,55 @@ public final class AvoInputService extends InputMethodService {
         });
     }
 
+    private void monitorCursor(InputConnection connection) {
+        publish();
+        // A slow editor must not hold the IME thread. Cancelling a surrounding-text read
+        // on contextReader must not cancel the subscription for this connection.
+        new Handler(contextThread.getLooper()).post(() -> connection.requestCursorUpdates(CURSOR_UPDATES));
+    }
+
+    private record CursorAnchor(int index, Rect rect) {
+        static CursorAnchor from(CursorAnchorInfo info) {
+            int index = info.getComposingTextStart();
+            RectF bounds = index >= 0 && visible(info.getCharacterBoundsFlags(index)) ? info.getCharacterBounds(index) : null;
+            if (bounds == null || bounds.isEmpty()) {
+                if (!visible(info.getInsertionMarkerFlags())) return null;
+                index = info.getSelectionStart();
+                float x = info.getInsertionMarkerHorizontal();
+                bounds = new RectF(x, info.getInsertionMarkerTop(), x, info.getInsertionMarkerBottom());
+            }
+            RectF screen = new RectF();
+            info.getMatrix().mapRect(screen, bounds);
+            if (index < 0 || !Float.isFinite(screen.left) || !Float.isFinite(screen.top)
+                    || !Float.isFinite(screen.right) || !Float.isFinite(screen.bottom)
+                    || (screen.width() <= 0 && screen.height() <= 0)) return null;
+            Rect pixels = new Rect();
+            screen.roundOut(pixels);
+            return new CursorAnchor(index, pixels);
+        }
+
+        private static boolean visible(int flags) {
+            return (flags & CursorAnchorInfo.FLAG_HAS_INVISIBLE_REGION) == 0 || (flags & CursorAnchorInfo.FLAG_HAS_VISIBLE_REGION) != 0;
+        }
+
+        JSONObject json() {
+            return object("index", index, "rect", object("x", rect.left, "y", rect.top, "width", rect.width(), "height", rect.height()));
+        }
+    }
+
     @Override public void onUpdateCursorAnchorInfo(CursorAnchorInfo info) {
         super.onUpdateCursorAnchorInfo(info);
-        if (cursorRequest == null || info == null || observedMark == null) return;
+        if (info == null) return;
+        if (attached && active == this) {
+            CursorAnchor anchor = CursorAnchor.from(info);
+            if (!Objects.equals(cursorAnchor, anchor)) {
+                cursorAnchor = anchor;
+                // A layout change is independent of the acknowledgement for an edit in flight.
+                if (sentInitialState) AvoInputProvider.publish(object("kind", "cursor", "session", session,
+                        "generation", generation, "cursorAnchor", anchor == null ? null : anchor.json()));
+            }
+        }
+        if (cursorRequest == null || observedMark == null) return;
         EditRange expected = observedMark.sample;
         CharSequence text = info.getComposingText();
         int a = info.getSelectionStart(), b = info.getSelectionEnd();
@@ -778,7 +832,8 @@ public final class AvoInputService extends InputMethodService {
     private JSONObject state(boolean contextPending) {
         return object("kind", "state", "session", session, "generation", generation, "ack", ack, "start", start, "end", end,
                 "markStart", markStart, "markEnd", markEnd, "markSequence", markSequence == 0 ? null : markSequence,
-                "privateEditor", isPrivateEditor(getCurrentInputEditorInfo()), "contextPending", contextPending);
+                "privateEditor", isPrivateEditor(getCurrentInputEditorInfo()), "contextPending", contextPending,
+                "cursorAnchor", cursorAnchor == null ? null : cursorAnchor.json());
     }
 
     private void publishState(JSONObject state) {

@@ -82,10 +82,18 @@ class AvoInputClient:
         self.stream = stream
         self.session = None
         self.sequence = 0
+        self.state = {}
 
-    def read(self):
-        length, = struct.unpack(">I", self.stream.read(4))
-        msg = json.loads(self.stream.read(length))
+    def read(self, include_cursor=False):
+        while True:
+            length, = struct.unpack(">I", self.stream.read(4))
+            msg = json.loads(self.stream.read(length))
+            if msg["kind"] != "cursor":
+                break
+            if msg["session"] == self.state.get("session") and msg["generation"] == self.state["generation"]:
+                self.state["cursorAnchor"] = msg.get("cursorAnchor")
+                if include_cursor:
+                    return self.state
         if msg.get("privateEditor"):
             assert "text" not in msg and "offset" not in msg
         if msg["kind"] == "state" and msg["session"] == self.session:
@@ -127,6 +135,11 @@ class AvoInputClient:
             state = self.read()
         return state
 
+    def cursor_rect(self, state):
+        while state.get("session") != self.session or not state.get("cursorAnchor"):
+            state = self.read(include_cursor=True)
+        return state["cursorAnchor"]["rect"]
+
 
 @contextlib.contextmanager
 def connection():
@@ -164,7 +177,7 @@ with connection() as keyboard:
         expect("a", "SEED")
     else:
         editor(two_fields=True)
-        keyboard.attach()
+        first_rect = keyboard.cursor_rect(keyboard.attach())
         keyboard.edit("commit", text="旧")
         previous = keyboard.session
         shell(f"am broadcast -a {package}.NEXT_FIELD -p {package}")
@@ -174,6 +187,8 @@ with connection() as keyboard:
         keyboard.edit("mark", text="ni", **{"from": 0, "to": 3, "basis": basis})
         keyboard.edit("commit", text="你", afterMark=keyboard.sequence)
         expect("你", "SEED")
+        second_rect = keyboard.cursor_rect(keyboard.state)
+        assert first_rect["height"] > 0 and second_rect["y"] >= first_rect["y"] + first_rect["height"], (first_rect, second_rect)
 
         for action in ("commit", "mark"):
             for mode, prefix, expected in (

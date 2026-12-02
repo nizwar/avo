@@ -14,6 +14,46 @@ window.contentView = view
 precondition(window.makeFirstResponder(view))
 
 @MainActor
+func checkCandidatePosition() {
+    let originalSize = window.contentLayoutRect.size
+    let originalDisplay = view.displaySize
+    defer {
+        window.setContentSize(originalSize)
+        view.setDisplaySize(originalDisplay)
+        view.inputEditorChanged(nil)
+    }
+    view.setDisplaySize(CGSize(width: 600, height: 400))
+    for windowSize in [CGSize(width: 300, height: 200), CGSize(width: 500, height: 260)] {
+        window.setContentSize(windowSize)
+        view.layoutSubtreeIfNeeded()
+        let picture = view.displayRect
+        for y in [20, 340] {
+            let anchor = AvoInputEditorState.CursorAnchor(index: 3, rect: .init(x: 60, y: y, width: 0, height: 20))
+            view.inputEditorChanged(.init(session: "position", ack: 0, start: 3, end: 3, markStart: -1, markEnd: -1,
+                                          cursorAnchor: anchor))
+            var actual = NSRange()
+            let screen = view.firstRect(forCharacterRange: NSRange(location: 3, length: 0), actualRange: &actual)
+            let rect = view.convert(window.convertFromScreen(screen), from: nil)
+            precondition(abs(rect.minX - (picture.minX + picture.width * 0.1)) < 0.01)
+            precondition(abs(rect.maxY - (picture.maxY - CGFloat(y) * picture.height / 400)) < 0.01)
+            precondition(abs(rect.height - picture.height / 20) < 0.01 && actual == NSRange(location: 3, length: 0))
+        }
+    }
+    let picture = view.displayRect
+    let click = NSPoint(x: picture.minX + 20, y: picture.maxY - 20)
+    for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+        let event = NSEvent.mouseEvent(with: type, location: view.convert(click, to: nil), modifierFlags: [], timestamp: 0,
+                                       windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+        if type == .leftMouseDown { view.mouseDown(with: event) } else { view.mouseUp(with: event) }
+    }
+    view.inputEditorChanged(.init(session: "no-geometry", ack: 0, start: 0, end: 0, markStart: -1, markEnd: -1))
+    let fallback = view.firstRect(forCharacterRange: NSRange(location: 0, length: 0), actualRange: nil)
+    let local = view.convert(window.convertFromScreen(fallback), from: nil)
+    precondition(abs(local.minX - click.x) < 0.01 && abs(local.midY - click.y) < 0.01)
+}
+checkCandidatePosition()
+
+@MainActor
 func check(_ letter: String, macKey: UInt16, androidKey: UInt32, action: Selector,
            selection: NSRange = NSRange(location: 0, length: 2), beforeKey: AvoInputEdit.Action?) {
     for menu in [false, true] {
