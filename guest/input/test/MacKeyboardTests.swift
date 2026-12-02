@@ -27,14 +27,14 @@ func checkCandidatePosition() {
         window.setContentSize(windowSize)
         view.layoutSubtreeIfNeeded()
         let picture = view.displayRect
-        for y in [20, 340] {
-            let anchor = AvoInputEditorState.CursorAnchor(index: 3, rect: .init(x: 60, y: y, width: 0, height: 20))
+        for (x, y) in [(60, 20), (60, 340), (0, 20), (600, 340)] {
+            let anchor = AvoInputEditorState.CursorAnchor(index: 3, rect: .init(x: x, y: y, width: 0, height: 20))
             view.inputEditorChanged(.init(session: "position", ack: 0, start: 3, end: 3, markStart: -1, markEnd: -1,
                                           cursorAnchor: anchor))
             var actual = NSRange()
             let screen = view.firstRect(forCharacterRange: NSRange(location: 3, length: 0), actualRange: &actual)
             let rect = view.convert(window.convertFromScreen(screen), from: nil)
-            precondition(abs(rect.minX - (picture.minX + picture.width * 0.1)) < 0.01)
+            precondition(abs(rect.minX - (picture.minX + CGFloat(x) * picture.width / 600)) < 0.01)
             precondition(abs(rect.maxY - (picture.maxY - CGFloat(y) * picture.height / 400)) < 0.01)
             precondition(abs(rect.height - picture.height / 20) < 0.01 && actual == NSRange(location: 3, length: 0))
         }

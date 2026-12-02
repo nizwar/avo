@@ -150,7 +150,11 @@ public final class EditorActivity extends Activity {
                 return super.getSelectedText(unstyled ? 0 : flags);
             }
             @Override public boolean requestCursorUpdates(int update, int filter) {
-                if (skipCursor) {
+                // This editor can report the insertion marker on demand, without monitoring
+                // or per-character bounds. Its first request during composition gets no reply.
+                if (mode.equals("dropFirstCursor") && ((update | filter)
+                        & (CURSOR_UPDATE_MONITOR | CURSOR_UPDATE_FILTER_CHARACTER_BOUNDS)) != 0) return false;
+                if (skipCursor && BaseInputConnection.getComposingSpanStart(field.getText()) >= 0) {
                     skipCursor = false;
                     return true;
                 }

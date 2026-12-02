@@ -28,8 +28,6 @@ import java.util.function.Supplier;
 /** Forwards host composition to the active Android editor through its InputConnection. */
 public final class AvoInputService extends InputMethodService {
     static final int MAX_CONTEXT_LENGTH = 2048;
-    private static final int CURSOR_UPDATES = InputConnection.CURSOR_UPDATE_IMMEDIATE | InputConnection.CURSOR_UPDATE_MONITOR
-            | InputConnection.CURSOR_UPDATE_FILTER_INSERTION_MARKER | InputConnection.CURSOR_UPDATE_FILTER_CHARACTER_BOUNDS;
     private static AvoInputService active;
     private final HandlerThread contextThread = new HandlerThread("Avo Input editor context");
     private Handler contextReader;
@@ -231,12 +229,13 @@ public final class AvoInputService extends InputMethodService {
         // and hold its notification until after this candidate. Sample beside the live selection.
         readForEdit(() -> {
             if (request != null) {
-                if (!connection.requestCursorUpdates(CURSOR_UPDATES)) return false;
+                int mode = requestCursorUpdates(connection);
+                if (mode == 0) return false;
                 // Android can suppress an identical WebView anchor before it records the
                 // immediate request. Order a retry after the editor has processed that request.
                 if (!request.isDone()) {
                     connection.getCursorCapsMode(0);
-                    if (!request.isDone()) connection.requestCursorUpdates(CURSOR_UPDATES);
+                    if (!request.isDone()) connection.requestCursorUpdates(mode);
                 }
                 return awaitCursor(request);
             }
@@ -257,7 +256,18 @@ public final class AvoInputService extends InputMethodService {
         publish();
         // A slow editor must not hold the IME thread. Cancelling a surrounding-text read
         // on contextReader must not cancel the subscription for this connection.
-        new Handler(contextThread.getLooper()).post(() -> connection.requestCursorUpdates(CURSOR_UPDATES));
+        new Handler(contextThread.getLooper()).post(() -> requestCursorUpdates(connection));
+    }
+
+    private static int requestCursorUpdates(InputConnection connection) {
+        int marker = InputConnection.CURSOR_UPDATE_IMMEDIATE | InputConnection.CURSOR_UPDATE_FILTER_INSERTION_MARKER;
+        int monitor = marker | InputConnection.CURSOR_UPDATE_MONITOR;
+        int withCharacters = monitor | InputConnection.CURSOR_UPDATE_FILTER_CHARACTER_BOUNDS;
+        // An editor can reject optional geometry or monitoring and still supply a fresh
+        // composing range for candidate selection through a one-shot marker request.
+        if (connection.requestCursorUpdates(withCharacters)) return withCharacters;
+        if (connection.requestCursorUpdates(monitor)) return monitor;
+        return connection.requestCursorUpdates(marker) ? marker : 0;
     }
 
     private record CursorAnchor(int index, Rect rect) {

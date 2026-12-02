@@ -647,9 +647,10 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
             let r = anchor.rect
             let rect = NSRect(x: picture.minX + CGFloat(r.x) * sx,
                               y: picture.maxY - (CGFloat(r.y) + CGFloat(r.height)) * sy,
-                              width: max(1, CGFloat(r.width) * sx), height: max(1, CGFloat(r.height) * sy))
+                              width: CGFloat(r.width) * sx, height: CGFloat(r.height) * sy)
                 .intersection(picture)
-            if !rect.isEmpty {
+            // A visible insertion point has zero width, even at the right edge of the picture.
+            if !rect.isNull && (rect.height > 0 || rect.width > 0) {
                 actualRange?.pointee = NSRange(location: anchor.index, length: 0)
                 return window.convertToScreen(convert(rect, to: nil))
             }
