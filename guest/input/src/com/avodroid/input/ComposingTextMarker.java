@@ -10,7 +10,7 @@ import android.view.inputmethod.SurroundingText;
 import java.util.UUID;
 
 /** Identifies one Mac preedit in a styled Android editor, even in a clipped cursor read. */
-final class ComposingText {
+final class ComposingTextMarker {
     private static final String KEY = "com.avodroid.input.preedit";
     private final String id = UUID.randomUUID().toString();
 

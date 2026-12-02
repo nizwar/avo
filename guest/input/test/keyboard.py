@@ -57,7 +57,7 @@ def editor(web=False, clip="text", password=False, unknown_selection=False, no_l
            two_fields=False, range_editor=None, all_caps=False):
     shell(f"am force-stop {package}; run-as {package} rm -f files/ready files/page files/result")
     range_option = f" --es rangeEditor {range_editor}" if range_editor else ""
-    shell(f"am start -W --display {options.display} -n {package}/.Editor --ez web {str(web).lower()} "
+    shell(f"am start -W --display {options.display} -n {package}/.EditorActivity --ez web {str(web).lower()} "
           f"--es clip {clip} --ez password {str(password).lower()} --ez unknownSelection {str(unknown_selection).lower()} "
           f"--ez noLearning {str(no_learning).lower()} --ei maxLength {max_length} "
           f"--ez twoFields {str(two_fields).lower()} --ez allCaps {str(all_caps).lower()}{range_option}")

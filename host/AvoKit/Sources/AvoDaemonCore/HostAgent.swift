@@ -155,9 +155,9 @@ actor HostAgent: DisplayResizing {
     private var inputFocusTask: Task<Void, Never>?
     private var inputAttachTimeout: Task<Void, Never>?
     private var inputMethodSocket: ADBStream?
-    private var editorBinding: (session: String, display: Int, owner: UInt32)?
+    private var editorBinding: (session: String, androidID: Int, hostDisplayID: UInt32)?
     private var inputEditor: AvoInputEditorState?
-    private var editorDisplay: UInt32?
+    private var editorDisplayID: UInt32?
     private var inputEditorSink: (@Sendable (UInt32, AvoInputEditorState?) -> Void)?
     private var editSequence = 0
     private var editAckWaiters: [Int: CheckedContinuation<Void, Never>] = [:]
@@ -1364,7 +1364,7 @@ actor HostAgent: DisplayResizing {
         ready.displayID = launch.displayID
         ready.package = launch.package
         await send(Avo_V1_Envelope(.displayReady(ready)))
-        inputEditorSink?(launch.displayID, editorDisplay == launch.displayID ? inputEditor : nil)
+        inputEditorSink?(launch.displayID, editorDisplayID == launch.displayID ? inputEditor : nil)
         startedAt[launch.displayID] = .now
         watchTasks()
         Task { [weak self] in await self?.noticeGPUDebugLayers(launching: launch.package) }
@@ -2238,8 +2238,8 @@ actor HostAgent: DisplayResizing {
         // A resize waiting for the launch or the loop has nothing left to wait for.
         defer { finishResize(id) }
         guard let display = displays.removeValue(forKey: id) else { return }
-        if editorBinding?.owner == id { clearEditorSession() }
-        else if editorDisplay == id { publishInputEditor(nil, to: nil) }
+        if editorBinding?.hostDisplayID == id { clearEditorSession() }
+        else if editorDisplayID == id { publishInputEditor(nil, to: nil) }
         widgetTops[id] = nil
         // Before the first await, so no launch takes the scanout meanwhile.
         releasing.insert(display.scanout)
@@ -2900,8 +2900,8 @@ actor HostAgent: DisplayResizing {
             await press(event)
         case .text(let displayID, let text):
             guard !text.isEmpty else { return }
-            if let editor = inputEditor, let id = editorDisplay, id == displayID || (displayID == 0 && focusedDisplay == id) {
-                var buffer = AvoInputTextBuffer()
+            if let editor = inputEditor, let id = editorDisplayID, id == displayID || (displayID == 0 && focusedDisplay == id) {
+                var buffer = InputMethodTextBuffer()
                 buffer.update(editor)
                 if var edit = buffer.edit(.commit, text: text) {
                     edit.sequence = editSequence + 1
@@ -4271,7 +4271,7 @@ extension HostAgent {
         editSequence = 0
         for waiter in editAckWaiters.values { waiter.resume() }
         editAckWaiters.removeAll()
-        if let session, let id = focusedDisplay ?? editorDisplay, displays[id] != nil {
+        if let session, let id = focusedDisplay ?? editorDisplayID, displays[id] != nil {
             // This window may already be receiving keystrokes. Only the verified owner gets
             // a live editor and can replay them. A different owner cancels this notice.
             publishInputEditor(.attaching(session: session), to: id)
@@ -4281,8 +4281,8 @@ extension HostAgent {
     }
 
     private func publishInputEditor(_ editor: AvoInputEditorState?, to id: UInt32?) {
-        if let old = editorDisplay, old != id { inputEditorSink?(old, nil) }
-        editorDisplay = id
+        if let old = editorDisplayID, old != id { inputEditorSink?(old, nil) }
+        editorDisplayID = id
         inputEditor = editor
         if let id { inputEditorSink?(id, editor) }
         inputAttachTimeout?.cancel()
@@ -4296,7 +4296,7 @@ extension HostAgent {
     }
 
     private func expireEditorAttachment(session: String, display: UInt32) {
-        guard editorDisplay == display, inputEditor?.session == session, inputEditor?.awaitingAttachment == true else { return }
+        guard editorDisplayID == display, inputEditor?.session == session, inputEditor?.awaitingAttachment == true else { return }
         publishInputEditor(nil, to: nil)
     }
 
@@ -4329,12 +4329,12 @@ extension HostAgent {
                         }
                     case "state":
                         guard let binding = editorBinding, message.session == binding.session else { continue }
-                        guard displays[binding.owner]?.androidID == binding.display else { clearEditorSession(); continue }
+                        guard displays[binding.hostDisplayID]?.androidID == binding.androidID else { clearEditorSession(); continue }
                         let editor = try JSONDecoder().decode(AvoInputEditorState.self, from: data)
                         for sequence in Array(editAckWaiters.keys) where sequence <= editor.ack {
                             editAckWaiters.removeValue(forKey: sequence)?.resume()
                         }
-                        publishInputEditor(editor, to: binding.owner)
+                        publishInputEditor(editor, to: binding.hostDisplayID)
                     default: break
                     }
                 }
@@ -4343,7 +4343,7 @@ extension HostAgent {
     }
 
     /// The client display can differ from the display where Android hosts the IME's window.
-    static func keyboardClientDisplay(_ dump: String, pid: Int?, package: String? = nil) -> Int? {
+    static func inputMethodClientDisplayID(_ dump: String, pid: Int?, package: String? = nil) -> Int? {
         let rows = dump.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
         guard let client = rows.first(where: { $0.hasPrefix("mCurClient=ClientState{") }),
               let range = client.range(of: "mSelfReportedDisplayId="),
@@ -4371,10 +4371,10 @@ extension HostAgent {
         while !Task.isCancelled && inputMethodSocket === socket {
             let dump = try? await shell("dumpsys input_method | " + filter)
             guard !Task.isCancelled, inputMethodSocket === socket else { return }
-            if let dump, let display = Self.keyboardClientDisplay(dump, pid: focus.pid, package: focus.package) {
-                guard let owner = displays.values.first(where: { $0.androidID == display })?.id else { clearEditorSession(); return }
-                editorBinding = (session, display, owner)
-                if editorDisplay != owner { publishInputEditor(.attaching(session: session), to: owner) }
+            if let dump, let androidID = Self.inputMethodClientDisplayID(dump, pid: focus.pid, package: focus.package) {
+                guard let hostDisplayID = displays.values.first(where: { $0.androidID == androidID })?.id else { clearEditorSession(); return }
+                editorBinding = (session, androidID, hostDisplayID)
+                if editorDisplayID != hostDisplayID { publishInputEditor(.attaching(session: session), to: hostDisplayID) }
                 do { try await writeEditorMessage(["action": "attach", "session": session], to: socket) }
                 catch { await socket.close() }
                 return
@@ -4395,8 +4395,8 @@ extension HostAgent {
 
     func editText(_ edit: AvoInputEdit, display: UInt32) async {
         guard let socket = inputMethodSocket, let binding = editorBinding,
-              editorDisplay == display, inputEditor?.awaitingAttachment != true,
-              displays[display]?.androidID == binding.display,
+              editorDisplayID == display, inputEditor?.awaitingAttachment != true,
+              displays[display]?.androidID == binding.androidID,
               binding.session == edit.session, edit.sequence == editSequence + 1 else { return }
         editSequence = edit.sequence
         do { try await writeEditorMessage(edit, to: socket) }

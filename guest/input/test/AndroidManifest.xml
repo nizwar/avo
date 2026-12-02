@@ -2,8 +2,8 @@
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="36" />
     <queries><provider android:authorities="com.avodroid.input.editor" /></queries>
     <application android:debuggable="true" android:label="Avo Input test">
-        <activity android:name=".Editor" android:exported="true" />
-        <provider android:name=".Editor$Files" android:authorities="com.avodroid.tests.input.files"
+        <activity android:name=".EditorActivity" android:exported="true" />
+        <provider android:name=".EditorActivity$Files" android:authorities="com.avodroid.tests.input.files"
             android:exported="false" android:grantUriPermissions="true" />
     </application>
 </manifest>

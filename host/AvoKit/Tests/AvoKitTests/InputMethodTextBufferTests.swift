@@ -2,14 +2,14 @@ import Foundation
 import Testing
 @testable import AvoKit
 
-struct AvoInputTextBufferTests {
+struct InputMethodTextBufferTests {
     private func snapshot(_ text: String, session: String = "one") -> AvoInputEditorState {
         AvoInputEditorState(session: session, ack: 0, start: text.utf16.count, end: text.utf16.count,
                             markStart: -1, markEnd: -1, offset: 0, text: text)
     }
 
     @Test func replacesAndComposesUsingAbsoluteUTF16Positions() throws {
-        var buffer = AvoInputTextBuffer()
+        var buffer = InputMethodTextBuffer()
         let emoji = "👩🏽‍💻"
         let initial = snapshot("A" + emoji + "B")
         buffer.update(initial)
@@ -28,7 +28,7 @@ struct AvoInputTextBufferTests {
     }
 
     @Test func cancelAndFinishRespectTheCurrentEditor() {
-        var buffer = AvoInputTextBuffer()
+        var buffer = InputMethodTextBuffer()
         buffer.update(snapshot("م"))
         _ = buffer.edit(.mark, text: "e\u{301}")
         _ = buffer.edit(.cancel)
@@ -45,7 +45,7 @@ struct AvoInputTextBufferTests {
     }
 
     @Test func freshInputUsesTheEditorsOwnComposingRange() {
-        var buffer = AvoInputTextBuffer()
+        var buffer = InputMethodTextBuffer()
         var field = snapshot("ABC")
         field.start = 2
         field.end = 2
@@ -62,7 +62,7 @@ struct AvoInputTextBufferTests {
     }
 
     @Test func openEndedReadsReturnTheAvailableUTF16Range() throws {
-        var buffer = AvoInputTextBuffer()
+        var buffer = InputMethodTextBuffer()
         let text = "A👩🏽‍💻𠀀B"
         var field = snapshot(text)
         field.offset = 50
@@ -80,7 +80,7 @@ struct AvoInputTextBufferTests {
     }
 
     @Test func editingKeysShareTheTextSequenceWithoutPredictingTheSelection() {
-        var buffer = AvoInputTextBuffer()
+        var buffer = InputMethodTextBuffer()
         buffer.update(snapshot("AB"))
         let down = buffer.key(21, down: true, meta: 0x41, repeatCount: 1)
         let up = buffer.key(21, down: false, meta: 0, repeatCount: 0)
@@ -93,7 +93,7 @@ struct AvoInputTextBufferTests {
     }
 
     @Test func privateEditorsDropCachedAndOptimisticContext() {
-        var buffer = AvoInputTextBuffer()
+        var buffer = InputMethodTextBuffer()
         var field = snapshot("existing")
         buffer.update(field)
         field.privateEditor = true
@@ -109,7 +109,7 @@ struct AvoInputTextBufferTests {
     }
 
     @Test func anAbsoluteReplacementCarriesTheViewFromWhichAppKitChoseIt() throws {
-        var buffer = AvoInputTextBuffer()
+        var buffer = InputMethodTextBuffer()
         var field = snapshot("AB")
         field.start = 1
         field.end = 1
@@ -146,7 +146,7 @@ struct AvoInputTextBufferTests {
     }
 
     @Test func aRestartDropsOldContextAndKeepsPendingEditsInSequence() {
-        var buffer = AvoInputTextBuffer()
+        var buffer = InputMethodTextBuffer()
         let original = snapshot("AB")
         buffer.update(original)
         _ = buffer.edit(.mark, text: "xy")
@@ -163,7 +163,7 @@ struct AvoInputTextBufferTests {
 
     @Test(arguments: ["LL", "e\u{301}"])
     func aLongMarkedSelectionIsReadableBeforeTheEditorAcknowledgesIt(paddingBoundary: String) throws {
-        var buffer = AvoInputTextBuffer()
+        var buffer = InputMethodTextBuffer()
         let left = String(repeating: "L", count: 255) + paddingBoundary + String(repeating: "L", count: 255)
         buffer.update(snapshot(left + String(repeating: "R", count: 512)))
         let text = String(repeating: "🙂", count: 768)
@@ -181,7 +181,7 @@ struct AvoInputTextBufferTests {
     }
 
     @Test func longCommitsKeepTheirContentsAndBoundTheContext() throws {
-        var buffer = AvoInputTextBuffer()
+        var buffer = InputMethodTextBuffer()
         buffer.update(snapshot(""))
         let text = String(repeating: "👩🏽‍💻", count: 1200)
         let pending = buffer.edit(.commit, text: text)

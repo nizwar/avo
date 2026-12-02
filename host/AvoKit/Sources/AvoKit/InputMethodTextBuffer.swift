@@ -40,7 +40,7 @@ public struct AvoInputEdit: Codable, Sendable {
             guard start >= 0, end >= 0 else { return nil }
             if range.length == 0 && range.location == start && start == end { return }
             guard state.privateEditor != true, let context = state.text, let offset = state.offset,
-                  offset >= 0, offset <= Int(Int32.max), context.utf16.count <= AvoInputTextBuffer.maximumContextLength,
+                  offset >= 0, offset <= Int(Int32.max), context.utf16.count <= InputMethodTextBuffer.maximumContextLength,
                   min(range.location, min(start, end)) >= offset,
                   max(NSMaxRange(range), max(start, end)) <= offset + context.utf16.count else { return nil }
             self.offset = offset
@@ -65,7 +65,7 @@ public struct AvoInputEdit: Codable, Sendable {
 
 /// AppKit asks synchronously, including between two edits in the same key event. Keep an
 /// optimistic view for those reads. The Android editor validates absolute writes against their basis.
-public struct AvoInputTextBuffer {
+public struct InputMethodTextBuffer {
     fileprivate static let maximumContextLength = 2048
     private var sequence = 0
     public init() {}

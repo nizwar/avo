@@ -4,7 +4,7 @@ import AvoKit
 /// engine's virtio keyboard reports; Android maps them back through
 /// Generic.kl), plus ASCII to key strokes for text input.
 enum AndroidKeys {
-    static let linux = PhysicalKeyboard.linux
+    static let linux = PhysicalKeyMapping.evdevCodes
 
     static let leftShift: UInt16 = 42
     static let capsLock: UInt16 = 58
@@ -28,8 +28,7 @@ enum AndroidKeys {
         return result
     }
 
-    /// A Mac candidate can contain both Han characters and Latin letters. Committing it
-    /// whole keeps Android's active input method from composing the letters again.
+    /// Whether the guest's US keyboard layout has a keystroke for every character.
     static func canTypeAsKeys(_ text: String) -> Bool {
         text.allSatisfy { strokes(for: $0) != nil }
     }

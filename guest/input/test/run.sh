@@ -8,7 +8,7 @@ if [[ "${1:-}" == --mac-shortcuts ]]; then
     products="${BUILT_PRODUCTS_DIR:-$HERE/../../../build/DerivedData/Build/Products/Debug}"
     export DYLD_FRAMEWORK_PATH="$products:$products/PackageFrameworks"
     exec xcrun swift -swift-version 6 -I "$products" -F "$products" -F "$products/PackageFrameworks" \
-        -framework AvoHostKit -framework AvoWindowHost "$HERE/Shortcuts.swift"
+        -framework AvoHostKit -framework AvoWindowHost "$HERE/MacKeyboardTests.swift"
 fi
 : "${ANDROID_SERIAL:?Select a test Android guest with ANDROID_SERIAL}"
 SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
@@ -22,7 +22,7 @@ OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 mkdir "$OUT/classes" "$OUT/dex"
 "$BT/aapt2" link -I "$JAR" --manifest "$HERE/AndroidManifest.xml" -o "$OUT/test.apk"
-javac --release 17 -cp "$JAR" -d "$OUT/classes" "$HERE/Editor.java"
+javac --release 17 -cp "$JAR" -d "$OUT/classes" "$HERE/EditorActivity.java"
 "$BT/d8" --release --min-api 34 --lib "$JAR" --output "$OUT/dex" "$OUT"/classes/com/avodroid/tests/input/*.class
 (cd "$OUT/dex" && zip -q -j "$OUT/test.apk" classes.dex)
 "$BT/zipalign" -f 4 "$OUT/test.apk" "$OUT/aligned.apk"

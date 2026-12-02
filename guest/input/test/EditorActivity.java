@@ -33,7 +33,7 @@ import java.nio.charset.StandardCharsets;
 import org.json.JSONTokener;
 
 /** A native or web editor that records paste keys and clipboard changes during input. */
-public final class Editor extends Activity {
+public final class EditorActivity extends Activity {
     private ClipboardManager clipboard;
     private EditText field;
     private EditText nextField;
