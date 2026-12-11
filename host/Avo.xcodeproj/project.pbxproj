@@ -769,6 +769,7 @@
 				Base,
 				en,
 				id,
+				"zh-Hans",
 			);
 			mainGroup = 3BBC235D5FE2E5C667744CC5;
 			minimizedProjectReferenceProxies = 1;
