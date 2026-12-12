@@ -6,7 +6,15 @@ number (`CFBundleVersion`) that only goes up; see
 [docs/versioning.md](docs/versioning.md). Releases up to build 113 were
 named "Preview N".
 
-## 1.1.2 (build 128)
+## 1.1.2 (build 129)
+
+### Improved
+
+- **Simplified Chinese.** Avo now comes in Simplified Chinese next to
+  English and Indonesian: the Library, Settings, app windows and their
+  menus, the menu bar item, the key mapping editor and Translate Screen.
+  It follows the Mac's language (System Settings › General › Language &
+  Region). Thanks to Ebato (@Souitou-iop) for the translation (#26, #30).
 
 ### Fixed
 
@@ -16,13 +24,25 @@ named "Preview N".
   was handling the hardware keyboard, because Avo sent the Latin runs back
   through that input method. Avo now delivers each committed text as one
   piece, pasting the whole record whenever any character needs it, so a
-  mixed Mac commit arrives exactly as typed (#24).
+  mixed Mac commit arrives exactly as typed (#24). Thanks to @seven332.
+- New installations got the newest Android 17 build Google had published,
+  which Avo's own parts inside Android may not know. Those parts (resizing
+  a window in place, the cameras, the GPU drivers' wrappers, the short
+  audio periods) are made for exact builds of Android's files and stand
+  aside on any other, as on build 17087704. The Setup Assistant and
+  Settings › System › Android version now offer the build Avo was tested
+  with (16644040), marked Recommended, and a newer one only once Avo knows
+  it. An Android image already on the Mac stays listed and in use.
 
 ### Changed
 
 - Clean Bluetooth builds from source use Rust 1.88, which the resolved build
   dependencies now require; the bundled controller is rebuilt as `avo.2`
-  (#23).
+  (#23). Thanks to @seven332.
+- Building the Bluetooth controller from source works with Xcode on another
+  volume than `/Applications` (`scripts/build-bluetooth.sh`).
+- Updated two libraries Avo builds on: `mio` 1.2.5 in the engine (#27) and
+  `swift-protobuf` 1.41.0 in the app (#28).
 
 ## 1.1.1 (build 127)
 
