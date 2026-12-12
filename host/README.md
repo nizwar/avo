@@ -91,8 +91,9 @@ Things to know:
 Avo.app ships no Android. On a first launch (or with no usable image) the
 Control Panel opens the Setup Assistant (Help › Setup Assistant…), which
 lists the AOSP Cuttlefish builds Google's public Android Build API has
-(`aosp_cf_arm64_only_phone-userdebug`, the newest build of each Android
-version from Android 16 on), downloads one with pause, resume and an MD5
+(`aosp_cf_arm64_only_phone-userdebug`, one build of each Android version
+from Android 16 on: the one this Avo was tested with, else the newest),
+downloads one with pause, resume and an MD5
 check, or imports an image zip or folder, and then starts Android.
 Settings › System › Android version changes it later. Images Avo installs
 live in `~/Library/Application Support/Avo/images/android-<version>-<build>/`

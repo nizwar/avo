@@ -28,6 +28,13 @@ public struct AndroidBuildSource: Codable, Equatable, Sendable {
     public var minimumSDK: Int
     /// How many of a branch's newest builds are looked at.
     public var historyLimit: Int
+    /// Builds this Avo was tested with, the preferred one first. Avo's own
+    /// parts inside Android (in-place window resizing, the cameras, the GPU
+    /// drivers' wrappers, the short audio periods) are made for exact builds
+    /// of Android's files and stand aside on any other, so the catalog
+    /// offers one of these for its Android version while the branch still
+    /// has it, and the version's newest build only when it has none.
+    public var testedBuilds: [String]
     /// Android versions older than `minimumSDK`, offered apart (Older
     /// Versions). Google builds them only as `aosp_cf_arm64_phone`, with
     /// 32-bit parts Apple silicon cannot run, so they may not start. Android
@@ -46,7 +53,7 @@ public struct AndroidBuildSource: Codable, Equatable, Sendable {
     }
 
     public init(endpoint: URL, apiKey: String, branches: [String], target: String, minimumSDK: Int = 36, historyLimit: Int = 100,
-                olderChannels: [Channel] = []) {
+                olderChannels: [Channel] = [], testedBuilds: [String] = []) {
         self.endpoint = endpoint
         self.apiKey = apiKey
         self.branches = branches
@@ -54,6 +61,7 @@ public struct AndroidBuildSource: Codable, Equatable, Sendable {
         self.minimumSDK = minimumSDK
         self.historyLimit = historyLimit
         self.olderChannels = olderChannels
+        self.testedBuilds = testedBuilds
     }
 
     public static let standard = AndroidBuildSource(
@@ -64,7 +72,11 @@ public struct AndroidBuildSource: Codable, Equatable, Sendable {
         olderChannels: [
             Channel(branch: "aosp-android14-gsi", target: "aosp_cf_arm64_phone-userdebug"),
             Channel(branch: "aosp-android13-gsi", target: "aosp_cf_arm64_phone-userdebug"),
-        ])
+        ],
+        // AOSP Cuttlefish 16644040 (Android 17): the build GuestComposer,
+        // GuestCamera, GuestVulkanWrapper, GuestGLESWrapper and GuestAudioHal
+        // know. Add a build here once all of them know it.
+        testedBuilds: ["16644040"])
 
     /// The same API and key, for another target.
     public func with(target: String) -> AndroidBuildSource {
@@ -204,7 +216,8 @@ public struct BuildProperties: Equatable, Sendable {
 
 // MARK: - Offers
 
-/// A build Avo can download: the newest successful one of its Android version.
+/// A build Avo can download: of its Android version, the one Avo was tested
+/// with (`AndroidBuildSource.testedBuilds`), else the newest successful one.
 public struct AndroidImageOffer: Codable, Equatable, Hashable, Sendable, Identifiable {
     /// The CI build number (`16373615`).
     public var build: String
@@ -608,6 +621,22 @@ public struct AndroidImageCatalog: Sendable {
             offers += try await withThrowingTaskGroup(of: (Int, AndroidImageOffer?).self) { tasks in
                 for (position, group) in groups.enumerated() {
                     tasks.addTask {
+                        // A build Avo was tested with comes first, under its
+                        // own release (its security update is older than the
+                        // version's newest build's).
+                        for build in Self.tested(source.testedBuilds, in: group.builds) {
+                            let name = source.imageArtifact(build: build.buildId)
+                            guard let artifact = try await client.artifact(name, build: build.buildId), let md5 = artifact.md5 else { continue }
+                            var release = await cache.release(build.buildId)
+                            if release == nil, let fetched = try await client.release(build: build.buildId) {
+                                await cache.store(fetched, for: build.buildId)
+                                release = fetched
+                            }
+                            guard let release, release.version == group.release.version else { continue }
+                            return (position, AndroidImageOffer(build: build.buildId, branch: branch, target: source.target, release: release,
+                                                                date: build.creationTimestamp ?? build.completionTimestamp, artifact: name,
+                                                                downloadSize: artifact.size, md5: md5))
+                        }
                         // The newest build of a version without an image zip
                         // (a partial upload): the next one of the same version.
                         for build in group.builds.prefix(3) {
@@ -676,6 +705,12 @@ public struct AndroidImageCatalog: Sendable {
     public static func arrange(_ offers: [AndroidImageOffer]) -> [AndroidImageOffer] {
         var seen = Set<String>()
         return offers.sorted(by: AndroidImageOffer.newestFirst).filter { seen.insert($0.release.version).inserted }
+    }
+
+    /// The builds of `builds` (one Android version's) that Avo was tested
+    /// with, in the order `tested` prefers them.
+    static func tested(_ tested: [String], in builds: [AndroidBuildAPI.Build]) -> [AndroidBuildAPI.Build] {
+        tested.compactMap { id in builds.first { $0.buildId == id } }
     }
 
     /// One Android version's builds, newest first.

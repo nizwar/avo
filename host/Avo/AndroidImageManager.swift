@@ -58,7 +58,7 @@ final class AndroidImageManager {
     /// job that brought it (nil: it was on this Mac already). AppDelegate:
     /// the Setup Assistant's start after the download.
     @ObservationIgnored var imageUsed: (@MainActor (_ job: UUID?) -> Void)?
-    @ObservationIgnored private let source = AndroidBuildSource.current()
+    @ObservationIgnored let source = AndroidBuildSource.current()
     @ObservationIgnored private let paths = AvoPaths()
     private let logger = Logger(subsystem: AvoIdentifiers.logSubsystem, category: "AndroidImages")
     /// Moves Android to the data at another place (the daemon's storage

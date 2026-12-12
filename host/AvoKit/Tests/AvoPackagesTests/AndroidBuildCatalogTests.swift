@@ -230,6 +230,60 @@ private func removeSuite(_ suite: String) {
         #expect(offers.first?.release.version == "17")
     }
 
+    @Test func offersTheBuildAvoWasTestedWith() async throws {
+        let api = try FixtureBuildAPI()
+        // The tested build of Android 17 is two behind the newest; its release is its own.
+        api.history["15885347"]?["ro.build.version.security_patch"] = "2026-05-05"
+        var source = AndroidBuildSource.standard
+        source.testedBuilds = ["15885347"]
+        let offers = try await catalog(api, source: source).offers()
+        #expect(offers.map(\.release.version) == ["17", "16"])
+        #expect(offers.map(\.build) == ["15885347", "15581820"])
+        #expect(offers[0].artifact == "aosp_cf_arm64_only_phone-img-15885347.zip")
+        #expect(offers[0].release.securityPatch == "2026-05-05")
+        // Android 16 has no tested build: its newest one, as before.
+        #expect(offers[1].release.securityPatch == "2025-12-05")
+    }
+
+    @Test func prefersTheFirstTestedBuildTheBranchStillHas() async throws {
+        let api = try FixtureBuildAPI()
+        var source = AndroidBuildSource.standard
+        // The first is not in the branch (any more), the second and third are.
+        source.testedBuilds = ["99999999", "15660610", "16102939"]
+        let offers = try await catalog(api, source: source).offers()
+        #expect(offers.first?.build == "15660610")
+        // A tested build only stands for its own Android version.
+        source.testedBuilds = ["15357239"]
+        let others = try await catalog(api, source: source).offers()
+        #expect(others.map(\.build) == ["16373615", "15357239"])
+    }
+
+    @Test func aTestedBuildWithoutAnImageZipGivesWayToTheNewest() async throws {
+        let api = try FixtureBuildAPI()
+        api.withoutImage = ["15885347"]
+        var source = AndroidBuildSource.standard
+        source.testedBuilds = ["15885347"]
+        let offers = try await catalog(api, source: source).offers()
+        #expect(offers.first?.build == "16373615")
+        #expect(offers.first?.release.version == "17")
+    }
+
+    @Test func theStandardSourceNamesTheBuildAvoKnows() async throws {
+        // The build GuestComposer, GuestCamera and the GPU wrappers are made for.
+        #expect(AndroidBuildSource.standard.testedBuilds == ["16644040"])
+        // A branch that no longer lists it: the newest build, as before.
+        let api = try FixtureBuildAPI()
+        #expect(try await catalog(api).offers().first?.build == "16373615")
+        // Another list of tested builds is another source: its last listing is not shown.
+        let folder = try scratchFolder("tested")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let cache = folder.appending(path: "builds.json")
+        _ = try await catalog(api, cache: cache).offers()
+        var source = AndroidBuildSource.standard
+        source.testedBuilds = ["15885347"]
+        #expect(catalog(api, source: source, cache: cache).lastOffers() == nil)
+    }
+
     @Test func aTargetWithoutBuildsSaysSo() async throws {
         let api = try FixtureBuildAPI()
         api.buildsList = Data("{}".utf8)

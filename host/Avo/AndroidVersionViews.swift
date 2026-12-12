@@ -22,6 +22,9 @@ struct AndroidVersionRow: Identifiable, Hashable {
     let image: AndroidImageSummary?
     /// The newest offer.
     let recommended: Bool
+    /// The build this Avo was tested with (`AndroidBuildSource.testedBuilds`):
+    /// the card says Recommended, since a newer build may be listed beside it.
+    var tested = false
     /// Older than the Android versions Avo is made for (Older Versions):
     /// it may not start on Apple silicon.
     var older = false
@@ -65,7 +68,8 @@ extension AndroidImageManager {
     /// covers; newest Android first.
     var allRows: [AndroidVersionRow] {
         var rows = offers.enumerated().map { index, offer in
-            AndroidVersionRow(kind: .offer(offer), image: installedImage(for: offer), recommended: index == 0)
+            AndroidVersionRow(kind: .offer(offer), image: installedImage(for: offer), recommended: index == 0,
+                              tested: source.testedBuilds.contains(offer.build))
         }
         rows += olderOffers.map { AndroidVersionRow(kind: .offer($0), image: installedImage(for: $0), recommended: false) }
         let covered = Set(rows.compactMap { $0.image?.path })
@@ -309,7 +313,7 @@ struct AndroidVersionRowView: View {
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 8) {
                         Text(verbatim: row.name).font(.hubot(17, 700))
-                        if row.recommended { Tag(text: "Newest", tint: Haze.accent) }
+                        if row.recommended { Tag(text: row.tested ? "Recommended" : "Newest", tint: Haze.accent) }
                         if row.older { Tag(text: "May Not Work", tint: Haze.warning) }
                         if inUse {
                             Tag(text: "In Use", tint: Haze.running)

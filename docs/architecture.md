@@ -1464,7 +1464,15 @@ daemon never reads files the user picks. Everything is in AvoPackages
   (`aosp_cf_arm64_only_phone-userdebug`); Control Panel defaults
   (`AvoBuildAPIEndpoint`, `…Key`, `…Branches`, `…Target`, `…MinimumSDK`)
   override them. Of a branch's successful builds (newest first) Avo offers
-  the newest of each Android version at or above API 36 (spec: AOSP 16+).
+  one of each Android version at or above API 36 (spec: AOSP 16+): the
+  build Avo was tested with (`AndroidBuildSource.testedBuilds`, under its
+  own security update) while the branch still has it and its image zip,
+  else the version's newest. Avo's own parts inside Android (GuestComposer,
+  GuestCamera, the GPU wrappers, GuestAudioHal) are made for exact builds
+  of Android's files and stand aside on any other, so a build Google
+  published after an Avo release would run without them; a build joins
+  `testedBuilds` once all of them know it. Images already on the Mac stay
+  listed and in use, whatever their build.
   A build's version comes from its `build.prop` artifact; within a branch
   versions only go up, so Avo reads evenly spaced builds, then only between
   two that differ, a few at a time, and caches every answer

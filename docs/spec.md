@@ -356,8 +356,9 @@ membaca hardware:
   Android dijalankan dan progresnya ditampilkan. Bantuan › Asisten
   Pengaturan… membukanya lagi.
 - Daftar versi diambil dari Android Build API publik Google (yang dipakai
-  ci.android.com dan `scripts/fetch-cuttlefish.sh`): build sukses terbaru
-  dari setiap versi Android, minimal Android 16, untuk target
+  ci.android.com dan `scripts/fetch-cuttlefish.sh`): satu build sukses
+  dari setiap versi Android (build yang sudah diuji dengan Avo; kalau tidak
+  ada, yang terbaru), minimal Android 16, untuk target
   `aosp_cf_arm64_only_phone-userdebug`, dengan nomor build, tanggal, dan
   ukuran unduhan. Endpoint, API key, branch, dan target diatur di satu tempat
   (`AndroidBuildSource`).
