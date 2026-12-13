@@ -65,8 +65,12 @@ public final class Main {
             System.out.println(task < 0 ? "no task on display " + display : "focused task " + task + " on display " + display);
             System.exit(task < 0 ? 1 : 0);
         }
+        if (args.length == 2 && args[0].equals("display-ime")) {
+            hostDisplayIme(Integer.parseInt(args[1]));
+            System.exit(0);
+        }
         if (args.length < 1 || args.length > 2 || !args[0].equals("locales")) {
-            System.err.println("usage: locales [TAGS] | audiofocus | focus-display ID");
+            System.err.println("usage: locales [TAGS] | audiofocus | focus-display ID | display-ime ID");
             System.exit(2);
         }
         Object activity = activityManager();
@@ -111,6 +115,20 @@ public final class Main {
             return task;
         }
         return -1;
+    }
+
+    /** WindowManager persists this per physical display. Cross-display cursor updates are unavailable. */
+    private static void hostDisplayIme(int display) throws Exception {
+        if (display <= 0) throw new IllegalArgumentException("expected an app display");
+        IBinder binder = (IBinder) Class.forName("android.os.ServiceManager")
+                .getMethod("getService", String.class).invoke(null, "window");
+        Object windows = Class.forName("android.view.IWindowManager$Stub")
+                .getMethod("asInterface", IBinder.class).invoke(null, binder);
+        int policy = (int) windows.getClass().getMethod("getDisplayImePolicy", int.class).invoke(windows, display);
+        if (policy == 1 /* DISPLAY_IME_POLICY_FALLBACK_DISPLAY */) {
+            windows.getClass().getMethod("setDisplayImePolicy", int.class, int.class)
+                    .invoke(windows, display, 0 /* DISPLAY_IME_POLICY_LOCAL */);
+        }
     }
 
     private static Object activityManager() throws Exception {

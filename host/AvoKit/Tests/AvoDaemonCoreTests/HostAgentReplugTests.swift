@@ -41,11 +41,12 @@ private final class AndroidDisplays: Sendable {
 
     static func physicalID(_ scanout: Int) -> String { String(4_619_827_124_781_842_688 + UInt64(scanout)) }
 
-    /// avo-vmm's `display <i> off` and `display <i> <w> <h> <hz>` (the rest is not displays).
+    /// Records key events and models avo-vmm's display plug, resize and unplug commands.
     func engine(_ line: String) {
         let words = line.split(separator: " ")
-        guard words.count >= 3, words[0] == "display", let index = Int(words[1]) else { return }
+        guard words.count >= 3, words[0] == "display" || words[0] == "key" else { return }
         engineLog.withLock { $0.append(line) }
+        guard words[0] == "display", let index = Int(words[1]) else { return }
         scanouts.withLock { scanouts in
             let now = ContinuousClock.now
             if words[2] == "off" {
@@ -120,6 +121,7 @@ private final class AndroidDisplays: Sendable {
     }
 
     private func simple(_ command: String) -> String {
+        if command == HostAgent.clipboardCommand("get") { return Data("original".utf8).base64EncodedString() + "\n" }
         if command.hasPrefix("getprop sys.boot_completed") { return "1\n" }
         if command.hasPrefix("getprop ro.build.version.sdk") { return "37\n" }
         if command.hasPrefix("getprop init.svc.bugreport") { return "stopped\n" }
@@ -264,6 +266,78 @@ private final class ModelEngineSocket: @unchecked Sendable {
         return .close(close)
     }
 
+    @Test func aNewWindowCanPressAKeyBeforeTheOldWindowReleasesIt() async throws {
+        let android = AndroidDisplays()
+        let session = try await start(android)
+        #expect(try await session.request(Self.launch(1, 1280, 720), id: 1)?.status == .ok)
+        let (clientFD, agentFD) = try UnixSocket.pair()
+        let client = FileDescriptorStream(fileDescriptor: clientFD)
+        defer { client.close() }
+        let serving = Task { await session.agent.serveInput(FileDescriptorStream(fileDescriptor: agentFD)) }
+        try await client.write(Data(InputWire.preamble()))
+        func key(_ display: UInt32, _ action: KeyAction, code: UInt32 = 45, scan: UInt32 = 16) async throws {
+            let event = KeyEvent(displayID: display, action: action, keyCode: code, scanCode: scan)
+            try await client.write(Data(InputWire.encode(.key(event))))
+        }
+        try await key(1, .down)
+        #expect(await eventually { android.engineLog.withLock { $0.contains("key 16 1") } })
+        #expect(try await session.request(Self.launch(2, 720, 1280), id: 2)?.status == .ok)
+        try await key(2, .down)
+        try await key(1, .up)
+        try await key(2, .down, code: 51, scan: 17)
+        try await key(2, .up, code: 51, scan: 17)
+        try await key(2, .up)
+        try #require(shutdown(clientFD, SHUT_WR) == 0)
+        await serving.value
+        #expect(android.engineLog.withLock { $0.filter { $0.hasPrefix("key ") } }
+                == ["key 16 1", "key 16 0", "key 16 1", "key 17 1", "key 17 0", "key 16 0"])
+        await session.agent.shutdown()
+    }
+
+    @Test func anUnfocusedWindowReceivesItsKeyAndCommittedMacText() async throws {
+        let android = AndroidDisplays()
+        let session = try await start(android)
+        #expect(try await session.request(Self.launch(1, 1280, 720), id: 1)?.status == .ok)
+        let (clientFD, agentFD) = try UnixSocket.pair()
+        let channel = InputChannel(stream: FileDescriptorStream(fileDescriptor: clientFD))
+        let serving = Task { await session.agent.serveInput(FileDescriptorStream(fileDescriptor: agentFD)) }
+        try await channel.start()
+        func forward(_ record: InputRecord) async throws {
+            try await channel.forward(Data(InputWire.encode(record)), allowedDisplays: [1], waitForKeyboard: true)
+        }
+        // Shift+Left went down before focus moved. Both keys must come up on the same keyboard.
+        try await forward(.key(KeyEvent(displayID: 1, action: .down, keyCode: 21, metaState: 1)))
+        #expect(try await session.request(Self.launch(2, 720, 1280), id: 2)?.status == .ok)
+        try await forward(.key(KeyEvent(displayID: 1, action: .up, keyCode: 21)))
+        #expect(android.engineLog.withLock { $0.filter { $0.hasPrefix("key ") } }
+                == ["key 42 1", "key 105 1", "key 105 0", "key 42 0"])
+        // The focus helper has not confirmed display 1. The up must not produce a second tap.
+        for action: KeyAction in [.down, .up] {
+            let key = KeyEvent(displayID: 1, action: action, keyCode: 21, scanCode: 105)
+            try await forward(.key(key))
+        }
+        try await forward(.text(displayID: 1, "a"))
+        let candidate = "你好👩🏽‍💻"
+        try await forward(.text(displayID: 1, candidate))
+        // A newly attached editor can receive the next edit as soon as forward returns.
+        let commands = android.commands.withLock { $0 }
+        #expect(commands.filter { $0 == "input -d 101 keyevent 21" }.count == 1)
+        #expect(commands.contains("input -d 101 text 'a'"))
+        #expect(commands.contains { $0.hasSuffix(" set " + Data(candidate.utf8).base64EncodedString()) })
+        #expect(commands.filter { $0 == "input -d 101 keycombination 113 50" }.count == 1)
+        #expect(android.engineLog.withLock { $0.filter { $0 == "key 105 1" }.count } == 1)
+        // An immediate Cmd+V must paste the original clipboard, even before the idle restore.
+        for action: KeyAction in [.down, .up] {
+            try await forward(.key(KeyEvent(displayID: 1, action: action, keyCode: AndroidKeys.v, metaState: AndroidKeys.metaCtrlOn)))
+        }
+        let restore = HostAgent.clipboardCommand("set " + Data("original".utf8).base64EncodedString())
+        let paste = "input -d 101 keycombination 113 50"
+        #expect(android.commands.withLock { $0.filter { $0 == restore || $0 == paste } } == [paste, restore, paste])
+        await channel.close()
+        await serving.value
+        await session.agent.shutdown()
+    }
+
     /// A rotation re-plugs only once SurfaceFlinger dropped the old display,
     /// and a burst of them (a portrait activity over a landscape game, the
     /// window turned back and forth) goes one re-plug at a time to the newest.
@@ -282,6 +356,12 @@ private final class ModelEngineSocket: @unchecked Sendable {
         let log = android.engineLog.withLock { $0 }
         #expect(Array(log.prefix(3)) == ["display 1 1280 720 60", "display 1 off", "display 1 720 1280 60"])
         #expect(log.last == "display 1 1600 720 60")
+        let commands = android.commands.withLock { $0 }
+        let policies = commands.filter { $0 == MacState.displayIMECommand(101) }
+        #expect(policies.count == 1)
+        let firstPolicy = try #require(commands.firstIndex(of: MacState.displayIMECommand(101)))
+        let firstActivity = try #require(commands.firstIndex { $0.hasPrefix("am start") })
+        #expect(firstPolicy < firstActivity)
         // Unplug, plug, unplug, plug…: never two of either in a row.
         #expect(zip(log, log.dropFirst()).allSatisfy { $0.hasSuffix(" off") != $1.hasSuffix(" off") })
         #expect(log.filter { $0.hasSuffix(" off") }.count <= 3)

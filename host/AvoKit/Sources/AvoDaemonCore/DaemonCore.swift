@@ -276,6 +276,12 @@ public actor DaemonCore {
                 await fingerprints.androidPaused(status.isPaused)
             }
         }
+        if let engine = deps.engine as? any AvoInputEngine {
+            let updates = engine.inputEditorUpdates
+            Task { [weak self] in
+                for await (id, editor) in updates { await self?.inputEditorChanged(id, editor: editor) }
+            }
+        }
         if let engine = deps.engine as? any ScreenLockEngine {
             let updates = engine.screenLockUpdates
             Task { [weak self] in
@@ -1917,16 +1923,39 @@ public actor DaemonCore {
         _ = try? await vm.controlSession().request(.focusDisplay(request))
     }
 
+    func inputEditorChanged(_ id: UInt32, editor: AvoInputEditorState?) {
+        guard let display = displays[id] else { return }
+        clients[display.owner]?.proxy.send(.avoInputEditor(displayID: id, editor: editor))
+    }
+
+    /// Edits and shortcuts bypass the input channel, which normally resumes Android.
+    private func inputEngine(for id: UInt32, client: ClientID) async -> (any AvoInputEngine)? {
+        guard ownedDisplay(id, by: client) != nil, let engine = deps.engine as? any AvoInputEngine else { return nil }
+        do { try await vm.wake() } catch { return nil }
+        return engine
+    }
+
+    public func editText(_ edit: AvoInputEdit, display id: UInt32, client: ClientID) async {
+        guard let engine = await inputEngine(for: id, client: client) else { return }
+        if clipboardShared, edit.action == .keyDown, AndroidKeys.isPaste(keyCode: edit.keyCode, metaState: edit.metaState) {
+            await refreshClipboardForPaste()
+        }
+        await engine.editText(edit, display: id)
+    }
+
+    public func sendKeyShortcut(_ keyCode: UInt32, metaState: UInt32, display id: UInt32, client: ClientID) async {
+        guard let engine = await inputEngine(for: id, client: client) else { return }
+        if clipboardShared, AndroidKeys.isPaste(keyCode: keyCode, metaState: metaState) { await refreshClipboardForPaste() }
+        await engine.sendKeyShortcut(keyCode, metaState: metaState, display: id)
+    }
+
     public func sendInput(_ record: Data, client: ClientID) async {
         let owned = Set(displays.values.filter { $0.owner == client }.map(\.id))
         guard !owned.isEmpty else { return }
-        // A paste uses what was just copied on the Mac, not what the clipboard
-        // sync last saw.
-        if clipboardShared, Self.isPaste(record), let text = deps.clipboard.takeChange() {
-            await hostClipboardChanged(text)
-        }
         do {
-            try await vm.inputChannel().forward(record, allowedDisplays: owned)
+            let channel = try await vm.inputChannel()
+            if clipboardShared, Self.isPaste(record) { await refreshClipboardForPaste() }
+            try await channel.forward(record, allowedDisplays: owned, waitForKeyboard: deps.engine is any AvoInputEngine)
         } catch {
             logger.debug("dropped input: \(String(describing: error), privacy: .public)")
         }
@@ -2241,7 +2270,12 @@ public actor DaemonCore {
         var decoder = InputRecordDecoder()
         decoder.append(record)
         guard case .key(let event)? = try? decoder.next() else { return false }
-        return event.action == .down && event.keyCode == 50 && event.metaState & 0x1000 != 0
+        return event.action == .down && AndroidKeys.isPaste(keyCode: event.keyCode, metaState: event.metaState)
+    }
+
+    /// A copy made since the last clipboard poll must arrive before the paste.
+    private func refreshClipboardForPaste() async {
+        if let text = deps.clipboard.takeChange() { await hostClipboardChanged(text) }
     }
 
     /// Settings › Devices › Clipboard: the Mac's clipboard is read and

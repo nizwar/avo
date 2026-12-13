@@ -268,4 +268,8 @@ extension MacState {
     static func focusDisplayCommand(_ androidID: Int) -> String {
         "CLASSPATH=\(helperJar) app_process / com.avodroid.macstate.Main focus-display \(androidID)"
     }
+
+    static func displayIMECommand(_ androidID: Int) -> String {
+        "CLASSPATH=\(helperJar) app_process / com.avodroid.macstate.Main display-ime \(androidID)"
+    }
 }

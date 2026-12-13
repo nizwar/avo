@@ -39,6 +39,8 @@ public actor ADBConnection {
         var remoteID: UInt32?
         var opening: CheckedContinuation<Void, any Error>?
         var pendingWrite: CheckedContinuation<Void, any Error>?
+        var writing = false
+        var writeWaiters: [CheckedContinuation<Void, Never>] = []
         let inbox: AsyncThrowingStream<Data, any Error>.Continuation
         let incoming: AsyncThrowingStream<Data, any Error>
 
@@ -254,11 +256,21 @@ public actor ADBConnection {
     }
 
     func write(_ data: Data, localID: UInt32) async throws {
+        guard !data.isEmpty else { return }
+        guard let state = streams[localID], let remoteID = state.remoteID else { throw failure ?? ADBError.streamClosed }
+        // Keep all chunks of one write together. Each stream has only one outstanding OKAY.
+        if state.writing {
+            await withCheckedContinuation { state.writeWaiters.append($0) }
+        }
+        state.writing = true
+        defer {
+            if state.writeWaiters.isEmpty { state.writing = false }
+            else { state.writeWaiters.removeFirst().resume() }
+        }
         let maxPayload = Int(device?.maxPayload ?? ADBMessage.maxPayload)
         var offset = data.startIndex
         while offset < data.endIndex {
-            if let failure { throw failure }
-            guard let state = streams[localID], let remoteID = state.remoteID else { throw ADBError.streamClosed }
+            guard streams[localID] === state else { throw failure ?? ADBError.streamClosed }
             let end = min(offset + maxPayload, data.endIndex)
             let chunk = data.subdata(in: offset..<end)
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in

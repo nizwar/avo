@@ -17,6 +17,7 @@ public actor InputChannel {
     private var earlyPreamble: [UInt8]?
     private var timer: Task<Void, Never>?
     private var pings: [UInt64: ContinuousClock.Instant] = [:]
+    private var keyboardReceipts: [UInt64: AsyncThrowingStream<Void, any Error>.Continuation] = [:]
     private var closed = false
 
     public init(stream: any ByteStream) {
@@ -68,7 +69,7 @@ public actor InputChannel {
 
     /// Validates and forwards one encoded record. `allowedDisplays` is the set
     /// of displays the sender owns.
-    public func forward(_ bytes: Data, allowedDisplays: Set<UInt32>) async throws {
+    public func forward(_ bytes: Data, allowedDisplays: Set<UInt32>, waitForKeyboard: Bool = false) async throws {
         guard version != nil, !closed else { throw AvoError.vmNotRunning }
         let array = [UInt8](bytes)
         guard let decoded = try InputWire.decode(array[...]), decoded.consumed == array.count, let record = decoded.record else {
@@ -80,6 +81,21 @@ public actor InputChannel {
         default:
             guard let display = Self.displayID(of: record), allowedDisplays.contains(display) else {
                 throw AvoError.unauthorizedCaller
+            }
+        }
+        if waitForKeyboard {
+            switch record {
+            case .key, .text:
+                // A window can attach to Avo Input on its next keystroke. Finish this
+                // key or paste before the client's ordered input queue dispatches that edit.
+                let token = UInt64.random(in: 1...UInt64.max)
+                let receipt = AsyncThrowingStream<Void, any Error>.makeStream()
+                keyboardReceipts[token] = receipt.continuation
+                defer { keyboardReceipts[token] = nil }
+                try await stream.write(bytes + Data(InputWire.encode(.ping(token: token))))
+                for try await _ in receipt.stream {}
+                return
+            default: break
             }
         }
         try await stream.write(bytes)
@@ -99,6 +115,8 @@ public actor InputChannel {
         timer?.cancel()
         preambleWaiter?.resume(throwing: AvoError.guestUnavailable)
         preambleWaiter = nil
+        for receipt in keyboardReceipts.values { receipt.finish(throwing: AvoError.guestUnavailable) }
+        keyboardReceipts.removeAll()
         stream.close()
     }
 
@@ -117,6 +135,7 @@ public actor InputChannel {
     }
 
     private func pong(_ token: UInt64) {
+        keyboardReceipts[token]?.finish()
         if let start = pings.removeValue(forKey: token) { lastRoundTrip = .now - start }
     }
 

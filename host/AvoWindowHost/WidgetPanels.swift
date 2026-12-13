@@ -14,17 +14,23 @@ public struct WidgetPanelsBackend: Sendable {
     public var closeDisplay: @Sendable (UInt32) async -> Void
     /// Input channel records for the panels' displays.
     public var sendInput: @Sendable (Data) async -> Void
+    public var editText: @Sendable (UInt32, AvoInputEdit) async -> Void
+    public var sendKeyShortcut: @Sendable (UInt32, UInt32, UInt32) async -> Void
     public var removeWidget: @Sendable (String) async throws -> Void
 
     public init(openDisplay: @escaping @Sendable (OpenDisplayRequest) async throws -> UInt32,
                 resizeDisplay: @escaping @Sendable (UInt32, UInt32, UInt32, UInt32) async throws -> Void,
                 closeDisplay: @escaping @Sendable (UInt32) async -> Void,
                 sendInput: @escaping @Sendable (Data) async -> Void,
+                editText: @escaping @Sendable (UInt32, AvoInputEdit) async -> Void,
+                sendKeyShortcut: @escaping @Sendable (UInt32, UInt32, UInt32) async -> Void,
                 removeWidget: @escaping @Sendable (String) async throws -> Void) {
         self.openDisplay = openDisplay
         self.resizeDisplay = resizeDisplay
         self.closeDisplay = closeDisplay
         self.sendInput = sendInput
+        self.editText = editText
+        self.sendKeyShortcut = sendKeyShortcut
         self.removeWidget = removeWidget
     }
 }
@@ -41,6 +47,7 @@ public final class WidgetPanels {
     private let frames = FrameRouter()
     private var backend: WidgetPanelsBackend?
     private var panels: [String: WidgetPanel] = [:]
+    private var pendingEditorUpdates: [UInt32: DaemonEvent] = [:]
     private var widgets: [PlacedWidget] = []
     fileprivate(set) var status = VMStatus.stopped
     /// Avo's appearance for the panels' haze (the daemon's own follows the
@@ -68,16 +75,28 @@ public final class WidgetPanels {
             reconcile()
         case .vmStatus(let status):
             self.status = status
+            if !androidReady { pendingEditorUpdates.removeAll() }
             for panel in panels.values { panel.androidChanged() }
+        case let .avoInputEditor(id, editor):
+            if let panel = panels.values.first(where: { $0.displayID == id }) {
+                panel.inputEditorChanged(editor)
+            } else if panels.values.contains(where: { $0.opening }) {
+                pendingEditorUpdates[id] = event
+            }
         case .displayReady(let id):
             panels.values.first { $0.displayID == id }?.displayReady()
         case .displayClosed(let id):
+            pendingEditorUpdates[id] = nil
             panels.values.first { $0.displayID == id }?.displayClosed()
         case .displayTitle(let id, let top):
             panels.values.first { $0.displayID == id }?.showing(top: top)
         default:
             break
         }
+    }
+
+    fileprivate func applyPendingEditorUpdate(for id: UInt32) {
+        if let event = pendingEditorUpdates.removeValue(forKey: id) { handle(event) }
     }
 
     /// A panel for every widget, none for removed ones.
@@ -165,7 +184,7 @@ final class WidgetPanel: NSObject, NSWindowDelegate {
     /// What the display was last asked to be.
     private var sentMode: WidgetDisplayMode?
     private var resizeGeneration = 0
-    private var opening = false
+    fileprivate private(set) var opening = false
     private var retries = 0
     private let logger = Logger(subsystem: AvoIdentifiers.logSubsystem, category: "Widgets")
 
@@ -314,9 +333,17 @@ final class WidgetPanel: NSObject, NSWindowDelegate {
             setPanelSize(UserDefaults.standard.bool(forKey: resizedKey) ? fitted(panelSize) : Self.contentSize(widget))
         }
         applySizeLimits()
-        displayView.send = { [backend] record in
+        displayView.sendEdit = { [weak self, backend] edit in
+            guard let id = self?.displayID else { return }
+            self?.enqueueInput { await backend.editText(id, edit) }
+        }
+        displayView.sendKeyShortcut = { [weak self, backend] key, meta in
+            guard let id = self?.displayID else { return }
+            self?.enqueueInput { await backend.sendKeyShortcut(id, key, meta) }
+        }
+        displayView.send = { [weak self, backend] record in
             guard let bytes = try? InputWire.encode(record) else { return }
-            Task { await backend.sendInput(Data(bytes)) }
+            self?.enqueueInput { await backend.sendInput(Data(bytes)) }
         }
         applyLevel()
     }
@@ -409,6 +436,10 @@ final class WidgetPanel: NSObject, NSWindowDelegate {
         panel.setFrame(frame, display: true, animate: animate)
     }
 
+    func windowDidResignKey(_ notification: Notification) {
+        displayView.releaseAll()
+    }
+
     func windowDidEndLiveResize(_ notification: Notification) {
         guard !settingUp else { return }
         UserDefaults.standard.set(true, forKey: resizedKey)
@@ -421,6 +452,7 @@ final class WidgetPanel: NSObject, NSWindowDelegate {
     }
 
     func windowDidMove(_ notification: Notification) {
+        displayView.inputContext?.invalidateCharacterCoordinates()
         if barShown, drag == nil { placeBar() }
     }
 
@@ -616,6 +648,7 @@ final class WidgetPanel: NSObject, NSWindowDelegate {
                 self.displayID = id
                 self.sentMode = mode
                 self.displayView.displayID = id
+                self.owner?.applyPendingEditorUpdate(for: id)
                 self.displayView.setDisplaySize(CGSize(width: Int(request.width), height: Int(request.height)))
                 self.frames.register(self.displayView, for: id)
                 // The widget ends the placeholder: Android's display is empty (all
@@ -647,6 +680,14 @@ final class WidgetPanel: NSObject, NSWindowDelegate {
         }
     }
 
+    private var pendingInput: Task<Void, Never>?
+    private func enqueueInput(_ action: @escaping @Sendable () async -> Void) {
+        let previous = pendingInput
+        pendingInput = Task { await previous?.value; await action() }
+    }
+
+    func inputEditorChanged(_ editor: AvoInputEditorState?) { displayView.inputEditorChanged(editor) }
+
     func displayReady() {
         retries = 0
     }
@@ -660,6 +701,7 @@ final class WidgetPanel: NSObject, NSWindowDelegate {
     /// Android ended the widget's display: the widget went away (its app was
     /// removed), or Android stopped.
     func displayClosed() {
+        displayView.releaseAll()
         if let displayID { frames.unregister(displayID) }
         displayID = nil
         sentMode = nil
@@ -671,10 +713,11 @@ final class WidgetPanel: NSObject, NSWindowDelegate {
     private func detach() {
         opening = false
         guard let displayID else { return }
+        displayView.releaseAll()
         frames.unregister(displayID)
         self.displayID = nil
         sentMode = nil
-        Task { [backend] in await backend.closeDisplay(displayID) }
+        enqueueInput { [backend] in await backend.closeDisplay(displayID) }
     }
 
     private func say(_ text: String) {
