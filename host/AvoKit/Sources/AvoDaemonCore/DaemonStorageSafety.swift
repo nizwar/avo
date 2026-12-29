@@ -119,6 +119,19 @@ extension DaemonCore {
             safetyLogger.error("Reset Android: \(url.lastPathComponent, privacy: .public) stays")
             left.append(url.lastPathComponent)
         }
+        // The manifest stays: the location record finds the folder by its id.
+        // But with `storageCreated` the data disk would count as lost, and
+        // every start be refused instead of making a new one.
+        do {
+            var manifest = try AndroidDataManifest.load(from: paths.data)
+            manifest.storageCreated = false
+            manifest.googleApps = false
+            try manifest.write(to: paths.data)
+        } catch AndroidDataManifest.ReadError.missing {
+            // Android never ran with this data: nothing says it is there.
+        } catch {
+            safetyLogger.error("Reset Android: could not update \(AvoPaths.dataManifestName, privacy: .public): \(error.localizedDescription, privacy: .public)")
+        }
         return left
     }
 

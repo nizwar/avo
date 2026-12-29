@@ -821,6 +821,43 @@ import Testing
         #expect(await harness.core.apps().isEmpty)
     }
 
+    /// Reset Android and Android's own factory reset leave no data disk. The
+    /// folder's `avo-data.json` must not say then that Android's storage is
+    /// in it: the folder would count as incomplete, and never start again.
+    @Test(arguments: [false, true]) func androidStartsFreshAfterAResetOfDataElsewhere(asked: Bool) async throws {
+        let harness = try Harness(apps: [])
+        defer { harness.cleanUp() }
+        await harness.core.start()
+        let (panel, _) = await harness.connect(.controlPanel)
+        let folder = harness.root.appending(path: "Drive/Avo Android Data", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try StorageLocationTests.makeData(in: folder)
+        let used = AndroidDataManifest(android: StorageLocationTests.seventeen, build: "16373615", diskBytes: 1 << 30,
+                                       storageCreated: true, googleApps: true)
+        try used.write(to: folder)
+        try await harness.core.changeStorageLocation(StorageChangeRequest(destination: folder.path, action: .useExisting), client: panel)
+
+        if asked {
+            // Android erases itself, and starts again by itself.
+            try await harness.core.startVM(client: panel)
+            harness.engine.exit(AndroidFactoryReset())
+            #expect(await eventually { harness.engine.launches.count == 2 })
+            #expect(await eventually { await harness.core.status().state == .running })
+        } else {
+            try await harness.core.resetAndroid(client: panel)
+            let reset = try AndroidDataManifest.load(from: folder)
+            #expect(reset.id == used.id, "the Mac's record finds the folder by its id")
+            #expect(!reset.storageCreated)
+            #expect(reset.googleApps == false)
+            #expect(try await harness.core.storageLocation(client: panel).data?.created == false)
+            try await harness.core.startVM(client: panel)
+        }
+        #expect(await harness.core.status().state == .running)
+        #expect(FileManager.default.fileExists(atPath: folder.appending(path: "userdata.img").path))
+        #expect(!DataDiskStore.isWritten(folder.appending(path: "userdata.img")), "a new disk, not the old one")
+        #expect(try AndroidDataManifest.load(from: folder).id == used.id)
+    }
+
     /// The first storage location sent after the `from`-th event that matches.
     private func location(after from: Int, in client: RecordingClient,
                           _ matches: (StorageLocationStatus) -> Bool) async -> StorageLocationStatus? {
