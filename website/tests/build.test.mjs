@@ -153,10 +153,10 @@ test('structured data: the organisation, the site, each app, its questions and t
       app.offers.map((o) => [o.name, o.price, o.priceCurrency, o.priceValidUntil ?? o.validFrom ?? null]),
       [
         ['Free', '0', 'USD', null],
-        ['Pro, monthly (launch price)', '2', 'USD', '2027-01-01'],
-        ['Pro, yearly (launch price)', '20', 'USD', '2027-01-01'],
-        ['Pro, monthly', '5', 'USD', '2027-01-02'],
-        ['Pro, yearly', '50', 'USD', '2027-01-02'],
+        ['Pro, monthly (launch price)', '2', 'USD', '2027-03-01'],
+        ['Pro, yearly (launch price)', '20', 'USD', '2027-03-01'],
+        ['Pro, monthly', '5', 'USD', '2027-03-02'],
+        ['Pro, yearly', '50', 'USD', '2027-03-02'],
       ],
       page,
     );
@@ -202,7 +202,7 @@ test('llms.txt describes both apps plainly, with their pages and prices', () => 
   for (const url of ['https://avodroid.com/', 'https://avodroid.com/id/', 'https://avodroid.com/hub/', 'https://avodroid.com/id/hub/']) assert.ok(llms.includes(`(${url})`), url);
   for (const name of HUB_PAGES) assert.ok(llms.includes(`(https://avodroid.com/hub/${name}/)`), name);
   assert.doesNotMatch(llms, /auth\.avodroid\.com\/(pricing|terms|privacy|refund)/);
-  assert.match(llms, /launch price until January 1, 2027, \$2 a month for the first device and \$1 for each one after/);
+  assert.match(llms, /launch price until March 1, 2027, \$2 a month for the first device and \$1 for each one after/);
   assert.match(llms, /after that \$5 and \$3 a month, or \$50 and \$30 a year/);
   assert.doesNotMatch(llms, /<[a-z]/i, "plain text, no markup");
 });
@@ -240,8 +240,8 @@ test('Avo Hub has its page in both languages, in the menu, honest about its rele
   assert.match(en, /<span class="plan-figure">\$2<\/span> <span class="plan-per">a month for the first device<\/span>/);
   // The launch price, said as the price it is, then what comes after: no
   // crossed-out price that was never charged.
-  assert.match(en, /<p class="plan-launch">Launch price until January\u00a01,\u00a02027<\/p>/);
-  assert.match(id, /<p class="plan-launch">Harga peluncuran sampai 1\u00a0Januari\u00a02027<\/p>/);
+  assert.match(en, /<p class="plan-launch">Launch price until March\u00a01,\u00a02027<\/p>/);
+  assert.match(id, /<p class="plan-launch">Harga peluncuran sampai 1\u00a0Maret\u00a02027<\/p>/);
   assert.match(en, /\$1 a month for each one after, or \$20 and \$10 a year\./);
   assert.match(en, /After the launch, new subscriptions are \$5 and \$3 a month, or \$50 and \$30 a year\. Subscribe at the launch price and you keep it for as long as you stay subscribed/);
   for (const html of [en, id]) assert.doesNotMatch(html, /<(s|del|strike)\b|line-through/);
@@ -681,7 +681,7 @@ test('the policies say all of their text, in both languages, with their links wo
   assert.match(terms, /<a href="\.\.\/refunds\/">Refund Policy<\/a>/);
   assert.match(terms, /<a href="\.\.\/privacy\/">Privacy Policy<\/a>/);
   assert.match(terms, /<a href="https:\/\/www\.paypal\.com\/legalhub\/paypal\/useragreement-full" rel="noopener">User Agreement<\/a>/);
-  assert.match(terms, /Launch prices apply to subscriptions started up to and including January 1, 2027\./);
+  assert.match(terms, /Launch prices apply to subscriptions started up to and including March 1, 2027\./);
   assert.match(read('id/hub/terms/index.html'), /<a href="\.\.\/refunds\/">Kebijakan Pengembalian Dana<\/a>/);
   assert.match(read('hub/refunds/index.html'), /Full refund within 14 days/);
   assert.match(read('hub/privacy/index.html'), /up to 30 days after you close it/);
@@ -710,9 +710,9 @@ test('the pricing page: Free and Pro per device, the launch price until it ends,
   // Indonesian: the site's own voice (kamu) on the pricing page, as on /id/hub/ and the footer (judge A K11).
   assert.doesNotMatch(visibleText(id), /\bAnda\b/);
   assert.match(id, />Pengembalian Dana</);
-  assert.match(en, /<body class="page page-hub-pages page-hub-pricing" data-account="https:\/\/auth\.avodroid\.com\/" data-launch-ends="2027-01-02T12:00:00Z">/);
+  assert.match(en, /<body class="page page-hub-pages page-hub-pricing" data-account="https:\/\/auth\.avodroid\.com\/" data-launch-ends="2027-03-02T12:00:00Z">/);
   // The date kept whole (no-break spaces) where the line wraps.
-  assert.match(en, /<p class="hub-plan-launch" data-price-list="launch">Launch price until January\u00a01,\u00a02027<\/p>/);
+  assert.match(en, /<p class="hub-plan-launch" data-price-list="launch">Launch price until March\u00a01,\u00a02027<\/p>/);
   assert.match(visibleText(en), /\$1 a month for each device after that\./);
   assert.match(visibleText(en), /Or \$20 a year for the first device and \$10 for each one after it/);
   assert.match(visibleText(en), /Then \$5 a month for the first device and \$3 for each one after it, or \$50 and \$30 a year\./);
@@ -739,14 +739,14 @@ test('the pricing page: Free and Pro per device, the launch price until it ends,
   // Built after the launch price ended: the standard price by itself.
   const dir = await mkdtemp(path.join(tmpdir(), 'avo-site-'));
   try {
-    await build({ outDir: dir, quiet: true, now: new Date('2027-01-02T12:00:00Z') });
+    await build({ outDir: dir, quiet: true, now: new Date('2027-03-02T12:00:00Z') });
     const later = readFileSync(path.join(dir, 'hub/pricing/index.html'), 'utf8');
     assert.match(visibleText(later), /Pro from \$5 a month\./);
     assert.doesNotMatch(visibleText(later), /Launch price|\$2 a month/);
     assert.match(visibleText(later), /\$3 a month for each device after that\./);
     assert.match(visibleText(later), /3 devices ?\$11 \$110/);
-    // Still 1 January somewhere on Earth: the launch price.
-    await build({ outDir: dir, quiet: true, now: new Date('2027-01-02T11:59:00Z') });
+    // Still 1 March somewhere on Earth: the launch price.
+    await build({ outDir: dir, quiet: true, now: new Date('2027-03-02T11:59:00Z') });
     assert.match(visibleText(readFileSync(path.join(dir, 'hub/pricing/index.html'), 'utf8')), /Pro from \$2 a month\./);
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -786,9 +786,9 @@ test("the pages' script: the old addresses' language, the way back to the sign-i
   assert.equal(keepBack('#section-2', signIn, base, account), '#section-2');
   assert.equal(keepBack('../privacy/', null, base, account), '../privacy/');
 
-  assert.equal(priceList(Date.parse('2026-11-15T10:00:00Z'), '2027-01-02T12:00:00Z'), 'launch');
-  assert.equal(priceList(Date.parse('2027-01-02T11:59:59Z'), '2027-01-02T12:00:00Z'), 'launch');
-  assert.equal(priceList(Date.parse('2027-01-02T12:00:00Z'), '2027-01-02T12:00:00Z'), 'standard');
+  assert.equal(priceList(Date.parse('2026-11-15T10:00:00Z'), '2027-03-02T12:00:00Z'), 'launch');
+  assert.equal(priceList(Date.parse('2027-03-02T11:59:59Z'), '2027-03-02T12:00:00Z'), 'launch');
+  assert.equal(priceList(Date.parse('2027-03-02T12:00:00Z'), '2027-03-02T12:00:00Z'), 'standard');
 });
 
 test('a policy whose languages differ in shape stops the build', async () => {

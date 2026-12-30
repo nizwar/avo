@@ -86,7 +86,7 @@ export default {
     // the launch price until then and the standard one after, by the
     // visitor's clock. They must match Avo Hub's PayPal plans (its D-17).
     pricing: {
-      launchEnds: '2027-01-01',
+      launchEnds: '2027-03-01',
       launch: { month: [2, 1], year: [20, 10] },
       standard: { month: [5, 3], year: [50, 30] },
     },
