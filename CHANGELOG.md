@@ -6,6 +6,16 @@ number (`CFBundleVersion`) that only goes up; see
 [docs/versioning.md](docs/versioning.md). Releases up to build 113 were
 named "Preview N".
 
+## Unreleased
+
+### Fixed
+
+- After Reset Android, or a factory reset in Android's own Settings, an
+  Android whose data is in a folder of its own (Settings › Storage ›
+  Location) could not start again: Avo took the erased data disk for a
+  lost one and called the data incomplete. It now starts fresh there, as
+  it already did in Avo's own storage (#32).
+
 ## 1.1.2 (build 129)
 
 ### Improved

@@ -1652,6 +1652,9 @@ the record, cached by the file's identity).
   back at the new place), before and again after Android stops. The data
   disk goes first, and a reset that can't remove it changes nothing; the
   snapshots, checkpoints and records that stay are named in its error.
+  `avo-data.json` stays for the folder's id, and says that Android has no
+  storage there any more: else the folder would count as incomplete without
+  its data disk, and no start would make a new one.
 - **macOS's permission.** The daemon (and avo-vmm, which it starts) reads
   and writes the folder; on a removable volume macOS asks once whether
   "Avo" may (`NSRemovableVolumesUsageDescription` in Avo.app's and the
