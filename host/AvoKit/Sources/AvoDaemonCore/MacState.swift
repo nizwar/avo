@@ -259,8 +259,7 @@ extension MacState {
 
     /// As Android's system user: AudioService stores the setting with its
     /// caller's identity, which the settings provider refuses for any other.
-    static let audioFocusCommand =
-        "su 1000 sh -c 'CLASSPATH=\(helperJar) app_process / com.avodroid.macstate.Main audiofocus'"
+    static let audioFocusCommand = asSystem("CLASSPATH=\(helperJar) app_process / com.avodroid.macstate.Main audiofocus")
 
     /// The helper gives Android display `androidID`'s top task the input
     /// focus, as a touch there would; it prints "focused task …" when it did.
@@ -274,6 +273,16 @@ extension MacState {
     /// Android; it prints "input port … on display port …" when it did. As
     /// Android's system user, which may (ASSOCIATE_INPUT_DEVICE_TO_DISPLAY).
     static func inputDisplayCommand(port: String, scanout: Int) -> String {
-        "su 1000 sh -c 'CLASSPATH=\(helperJar) app_process / com.avodroid.macstate.Main input-display \(port) \(scanout)'"
+        asSystem("CLASSPATH=\(helperJar) app_process / com.avodroid.macstate.Main input-display \(port) \(scanout)")
+    }
+
+    static func asSystem(_ command: String) -> String { "su 1000 sh -c '\(command)'" }
+
+    /// The same for an Android without `su` (HostAgent.hasRoot): Android 17's
+    /// shell user has both permissions itself.
+    static func asShell(_ systemCommand: String) -> String {
+        let prefix = "su 1000 sh -c '"
+        guard systemCommand.hasPrefix(prefix), systemCommand.hasSuffix("'") else { return systemCommand }
+        return String(systemCommand.dropFirst(prefix.count).dropLast())
     }
 }

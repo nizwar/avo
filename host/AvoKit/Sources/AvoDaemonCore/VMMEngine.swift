@@ -152,6 +152,8 @@ public final class VMMEngine: VMEngine, @unchecked Sendable {
                 "--density", "\(launch.androidScreen.dpi)",
                 "--properties", identityFile(paths).path]
                 + (launch.exitOnReboot ? ["--exit-on-reboot"] : [])
+                // As on a phone: a GSI restarts itself without it (cuttlefish.rs).
+                + (launch.image.system == nil ? [] : ["--selinux-enforcing"])
                 + gpuFlags + sharedFolderFlags(config) + refreshRateFlags(launch.displayRate)
                 + (bluetooth.map { ["--bluetooth", $0.path] } ?? [])
                 + (initBoot.map { ["--init-boot", $0.path] } ?? [])
@@ -159,6 +161,20 @@ public final class VMMEngine: VMEngine, @unchecked Sendable {
                 + (config.microphoneEnabled ? [] : ["--no-microphone"])
                 + cpuFlags(launch) + hardwareFlags(launch)
     }
+
+    /// avo-vmm's environment (nil: the daemon's own). A Generic System Image
+    /// runs without the layer that keeps the guest's Vulkan driver from
+    /// stopping an app for good (GuestGfxstreamSync: it needs root), so the
+    /// renderer lets go of a command that did not arrive (docs/engine.md,
+    /// "sequence gate"): the app misses a few frames instead.
+    static func environment(for image: AndroidImage,
+                            own: [String: String] = ProcessInfo.processInfo.environment) -> [String: String]? {
+        guard image.system != nil else { return nil }
+        return own.merging(["AVO_GFXSTREAM_SEQNO_SKIP_MS": "\(sequenceSkipMilliseconds)"]) { own, _ in own }
+    }
+
+    /// Long enough for a busy Mac to pick up a command that was sent.
+    static let sequenceSkipMilliseconds = 150
 
     /// "Emulate this phone's hardware": the profile's CPU for Android's
     /// cores (`DeviceHardware.CPU.fitted(to:)`), as avo-vmm presents it: each
@@ -219,6 +235,15 @@ public final class VMMEngine: VMEngine, @unchecked Sendable {
         return FileManager.default.fileExists(atPath: paths.instance.appending(path: "es32-refuted-\(name)").path)
     }
 
+    /// What a Generic System Image needs for Avo to reach it at all: a `user`
+    /// build starts no adbd, and one with ADB's keys turned on would ask, on
+    /// a screen no window shows, whether to let Avo in. avo-vmm alone can
+    /// open the port (vsock). Android reads these from the ramdisk, as it
+    /// does on a test device (`/adb_debug.prop`).
+    static func genericSystemProperties(_ image: AndroidImage) -> String {
+        image.system == nil ? "" : "ro.debuggable=1\nro.adb.secure=0\n"
+    }
+
     static func identityProperties(profile: DeviceProfile?, plan: GPUPlan, emulateHardware: Bool = false,
                                    vulkanWrapper: Bool = false, glesWrapper: Bool = false, gles: VMConfig.GLESVersion = .v3_2,
                                    es32Capable: Bool = false,
@@ -266,11 +291,12 @@ public final class VMMEngine: VMEngine, @unchecked Sendable {
             emulatesGPU: GuestGPUProfile.emulatesGPU(launch.profile, emulateHardware: launch.config.emulateHardware))
             && GuestGLESWrapper.installed(paths: launch.paths)
         let es32 = Self.exposesES32(image: launch.image) && !Self.es32Refuted(image: launch.image, paths: launch.paths)
-        try Self.identityProperties(profile: launch.profile, plan: plan, emulateHardware: launch.config.emulateHardware,
-                                    vulkanWrapper: wrapper, glesWrapper: glesWrapper, gles: launch.config.glesVersion,
-                                    es32Capable: es32) {
+        let identity = Self.identityProperties(profile: launch.profile, plan: plan, emulateHardware: launch.config.emulateHardware,
+                                               vulkanWrapper: wrapper, glesWrapper: glesWrapper, gles: launch.config.glesVersion,
+                                               es32Capable: es32) {
             .current(version: version, renderer: $0)
         }
+        try (identity + Self.genericSystemProperties(launch.image))
             .write(to: Self.identityFile(launch.paths), atomically: true, encoding: .utf8)
         lock.withLock {
             vulkanWrapperRuns = wrapperRuns
@@ -298,6 +324,7 @@ public final class VMMEngine: VMEngine, @unchecked Sendable {
         let initBoot = launch.config.rooted ? MagiskRoot.patchedImage(for: launch.image, paths: launch.paths) : nil
         process.arguments = Self.arguments(images: launch.image.directory, launch: launch, gpu: plan, bluetooth: bluetooth,
                                            initBoot: initBoot)
+        process.environment = Self.environment(for: launch.image)
         let monitor = plan.isGPU ? GPUBootMonitor() : nil
         lock.withLock { self.gpuMonitor = monitor }
         let log = launch.paths.logs.appending(path: "avo-vmm.log")
@@ -397,6 +424,7 @@ public final class VMMEngine: VMEngine, @unchecked Sendable {
         await agent.useDisplayRate(launch.displayRate)
         await agent.useBluetooth(bluetooth != nil)
         await agent.useMagisk(initBoot != nil)
+        await agent.useGenericSystem(launch.image.system != nil)
         // Whether Android has Avo's Vulkan driver wrapper, for the next start's failures.
         await agent.noteVulkanWrapper { [paths = launch.paths] in GuestVulkanWrapper.noteInstalled($0, paths: paths) }
         await agent.useGLESWrapper(allowed: GuestGLESWrapper.allowed(paths: launch.paths)) { [paths = launch.paths] in
