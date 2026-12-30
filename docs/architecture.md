@@ -102,6 +102,11 @@ split bundles are looked up across density splits.
   (`renamex_np(RENAME_SWAP)`), signs it ad hoc and registers it with
   LaunchServices. Same label for two apps: the second becomes
   `Label (package).app`. A label change renames the bundle.
+- An app Android calls a game (`AppRecord.isGame`) gets the games category
+  and `LSSupportsGameMode`/`GCSupportsGameMode` in its shim
+  (`ShimBuilder.gameInfo`), so macOS turns its own Game Mode on while the
+  game is in full screen; its shim is made again when Android's answer
+  changes. This is not Avo's Game Mode, which is the key mapping's.
 - Icons: the Bridge Agent renders adaptive icon layers at 432 px (108 dp);
   `MacIconRenderer` maps the 72 dp safe zone onto Apple's 824 pt
   continuous-corner squircle on a 1024 canvas with the standard shadow, and

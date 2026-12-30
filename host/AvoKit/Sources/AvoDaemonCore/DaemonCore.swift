@@ -2093,14 +2093,15 @@ public actor DaemonCore {
             logger.error("ignoring an app whose package name is not one: \(info.package.prefix(80), privacy: .public)")
             return
         }
-        let (_, iconChanged, labelChanged) = await registry.apply(info)
+        let (_, iconChanged, labelChanged, gameChanged) = await registry.apply(info)
         await serializedShimBuild(info.package) { [weak self] in
-            await self?.makeShim(for: info, changed: iconChanged || labelChanged)
+            await self?.makeShim(for: info, changed: iconChanged || labelChanged || gameChanged)
         }
         if announce, let record = await registry.record(info.package) { broadcast(.appInstalled(record), to: isControlPanel) }
     }
 
-    /// Makes `info`'s shim when its icon or name changed, it is missing, or
+    /// Makes `info`'s shim when its icon or name changed, Android began or
+    /// stopped calling it a game (ShimBuilder.gameInfo), it is missing, or
     /// another Avo.app made it (Avo was replaced or moved: its windows would
     /// run that Avo's code), from the record as the builds before left it.
     private func makeShim(for info: Avo_V1_AppInfo, changed: Bool) async {

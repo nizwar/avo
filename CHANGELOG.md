@@ -6,6 +6,14 @@ number (`CFBundleVersion`) that only goes up; see
 [docs/versioning.md](docs/versioning.md). Releases up to build 113 were
 named "Preview N".
 
+## Unreleased
+
+### New
+
+- **macOS Game Mode for Android games.** An app that Android calls a game is
+  now a game to macOS too: put it in full screen and macOS turns on its own
+  Game Mode. The games also show up under Games in the Mac's app lists.
+
 ## 1.2.0 (build 130)
 
 ### New
