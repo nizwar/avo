@@ -14,6 +14,11 @@ import Foundation
 //     cuttlefish/avo-image.json      the image avo-vmm's writable copies come from
 //     android-data.json              the newest Android that used the data disk
 //
+// A Generic System Image's folder (`gsi-17-<build>-<hash>/`) has its manifest
+// and, one folder down (`AndroidImageSummary.files`), its image files: an Avo
+// that does not know such images must not take it for a Cuttlefish build.
+// Its data is never that of another image (AndroidDataPlaces).
+//
 // Images elsewhere (~/Library/Caches/Avo/cuttlefish/<build>/img from
 // scripts/fetch-cuttlefish.sh, images/cuttlefish, the AvoCuttlefishImages
 // developer setting) are used where they are and never changed.
@@ -53,6 +58,9 @@ public struct CuttlefishImageManifest: Codable, Equatable, Sendable {
         }
     }
 
+    /// `format` of a Generic System Image (docs/gsi.md): `system` says which.
+    public static let generic = "gsi"
+
     public var schema: Int
     public var format: String
     public var trust: String
@@ -63,11 +71,15 @@ public struct CuttlefishImageManifest: Codable, Equatable, Sendable {
     public var origin: AndroidImageOrigin
     public var installedAt: Date
     public var files: [File]
+    /// The system partition someone else made (nil: a Cuttlefish build as it
+    /// is). `release`, `build` and `fingerprint` are this system's then.
+    public var system: GenericSystem?
 
     public init(id: String, release: AndroidRelease, build: String, fingerprint: String, origin: AndroidImageOrigin,
-                installedAt: Date = Date(), files: [File]) {
+                installedAt: Date = Date(), files: [File], system: GenericSystem? = nil) {
         schema = Self.schemaVersion
-        format = Self.cuttlefish
+        format = system == nil ? Self.cuttlefish : Self.generic
+        self.system = system
         trust = Self.localTrust
         self.id = id
         self.release = release
@@ -84,7 +96,7 @@ public struct CuttlefishImageManifest: Codable, Equatable, Sendable {
     public static func load(from directory: URL) throws -> CuttlefishImageManifest {
         let data = try Data(contentsOf: directory.appending(path: fileName))
         let manifest = try JSONDecoder.avoImages.decode(CuttlefishImageManifest.self, from: data)
-        guard manifest.schema == schemaVersion, manifest.format == cuttlefish else {
+        guard manifest.schema == schemaVersion, manifest.format == (manifest.system == nil ? cuttlefish : generic) else {
             throw AndroidImageError.notAnImage(String(localized: "Its manifest is not one this version of Avo reads.", bundle: .avoKit))
         }
         return manifest
@@ -93,6 +105,29 @@ public struct CuttlefishImageManifest: Codable, Equatable, Sendable {
     public func write(to directory: URL) throws {
         try JSONEncoder.avoImages.encode(self).write(to: directory.appending(path: Self.fileName), options: .atomic)
     }
+}
+
+/// The system partition of a Generic System Image, and what it runs on.
+public struct GenericSystem: Codable, Equatable, Hashable, Sendable {
+    /// What Avo calls it (`LineageOS 24.0`, `Android 17 GSI`).
+    public var name: String
+    /// `user`, `userdebug` or `eng` (`ro.system.build.type`).
+    public var variant: String
+    /// The Cuttlefish build that everything but the system partition comes from.
+    public var baseBuild: String
+    /// The version of what Avo adds to the image (`GenericSystemParts`).
+    public var parts: Int?
+
+    public init(name: String, variant: String, baseBuild: String, parts: Int? = nil) {
+        self.name = name
+        self.variant = variant
+        self.baseBuild = baseBuild
+        self.parts = parts
+    }
+
+    /// A `user` build lets nobody be root, Avo included: what Avo adds inside
+    /// Android (and Google apps and Magisk) can't be installed.
+    public var isLocked: Bool { variant == "user" }
 }
 
 /// An Android image on this Mac.
@@ -107,8 +142,11 @@ public struct AndroidImageSummary: Equatable, Hashable, Sendable, Identifiable {
     public var installedAt: Date?
     /// Bytes of the image's files.
     public var size: Int64
+    /// Set for a Generic System Image.
+    public var system: GenericSystem?
 
-    public init(directory: URL, release: AndroidRelease?, build: String?, origin: AndroidImageOrigin, installedAt: Date?, size: Int64) {
+    public init(directory: URL, release: AndroidRelease?, build: String?, origin: AndroidImageOrigin, installedAt: Date?, size: Int64,
+                system: GenericSystem? = nil) {
         // One spelling per folder (with the trailing slash), so summaries compare equal.
         self.directory = URL(filePath: directory.standardizedFileURL.path, directoryHint: .isDirectory)
         self.release = release
@@ -116,14 +154,22 @@ public struct AndroidImageSummary: Equatable, Hashable, Sendable, Identifiable {
         self.origin = origin
         self.installedAt = installedAt
         self.size = size
+        self.system = system
     }
+
+    /// Whose data Android starts with: every Generic System Image has its
+    /// own (by its folder's name), Android's own images share theirs (nil).
+    public var systemID: String? { system == nil ? nil : directory.lastPathComponent }
+    /// The folder with the image files, for avo-vmm.
+    public var files: URL { systemID.map { directory.appending(path: $0, directoryHint: .isDirectory) } ?? directory }
 
     public var id: String { path }
     public var path: String { directory.path }
     /// Installed (and removable) by Avo, with a manifest it checks.
     public var isManaged: Bool { origin != .external }
-    /// `Android 17`, or `Android` when the files do not say.
-    public var name: String { release?.name ?? "Android" }
+    /// `Android 17`, a Generic System Image's own name, or `Android` when the
+    /// files do not say.
+    public var name: String { system?.name ?? release?.name ?? "Android" }
 
     /// Newest Android first; within one, the newest build.
     public static func newestFirst(_ a: AndroidImageSummary, _ b: AndroidImageSummary) -> Bool {
@@ -161,12 +207,18 @@ public struct AndroidImageBootRecord: Codable, Equatable, Sendable {
     public var build: String?
     public var release: AndroidRelease?
     public var date: Date
+    /// `AndroidImageSummary.systemID`.
+    public var system: String?
+    /// `GenericSystem.parts` of that system.
+    public var parts: Int?
 
-    public init(path: String, build: String?, release: AndroidRelease?, date: Date) {
+    public init(path: String, build: String?, release: AndroidRelease?, date: Date, system: String? = nil, parts: Int? = nil) {
         self.path = path
         self.build = build
         self.release = release
         self.date = date
+        self.system = system
+        self.parts = parts
     }
 }
 
@@ -197,6 +249,9 @@ public enum AndroidImageChange: Equatable, Sendable {
     case upgrade
     /// Older than Android's data: it starts only after the data is erased.
     case downgrade
+    /// A Generic System Image: it has data of its own, new the first time,
+    /// and the data in use stays where it is.
+    case ownData
 }
 
 public struct AndroidImageStore: Sendable {
@@ -225,6 +280,12 @@ public struct AndroidImageStore: Sendable {
     public static func folderName(release: AndroidRelease, build: String) -> String {
         let safe = { (text: String) in String(text.map { $0.isLetter || $0.isNumber || $0 == "." ? $0 : "-" }) }
         return "android-\(safe(release.version))-\(safe(build))"
+    }
+
+    /// `gsi-17-13971234-4a869a69`: the same file again is the same image, and
+    /// finds its own data; another file never does.
+    static func folderName(release: AndroidRelease, build: String, systemSHA256: String) -> String {
+        "gsi" + folderName(release: release, build: build).dropFirst("android".count) + "-" + systemSHA256.lowercased().prefix(8)
     }
 
     // MARK: Finding images
@@ -277,8 +338,17 @@ public struct AndroidImageStore: Sendable {
     }
 
     static func summary(_ manifest: CuttlefishImageManifest, at directory: URL) -> AndroidImageSummary {
-        AndroidImageSummary(directory: directory, release: manifest.release, build: manifest.build, origin: manifest.origin,
-                            installedAt: manifest.installedAt, size: manifest.files.reduce(0) { $0 + $1.size })
+        var image = AndroidImageSummary(directory: directory, release: manifest.release, build: manifest.build, origin: manifest.origin,
+                                        installedAt: manifest.installedAt, size: manifest.files.reduce(0) { $0 + $1.size },
+                                        system: manifest.system)
+        // Its super image is a raw one with holes: what it takes, not what it could hold.
+        if image.system != nil {
+            image.size = manifest.files.reduce(0) { total, file in
+                var info = stat()
+                return total + (stat(image.files.appending(path: file.name).path, &info) == 0 ? Int64(info.st_blocks) * 512 : 0)
+            }
+        }
+        return image
     }
 
     /// What an image folder's vbmeta images and boot header say.
@@ -314,7 +384,9 @@ public struct AndroidImageStore: Sendable {
     }
 
     /// The image Android starts with: the developer setting, else the one
-    /// chosen in Avo, else images/cuttlefish, else the newest on this Mac.
+    /// chosen in Avo, else images/cuttlefish, else the newest on this Mac (a
+    /// Generic System Image only when there is nothing else: the user chooses
+    /// those).
     public func imageForBoot(override: String?) -> AndroidImageSummary? {
         if let override, !override.isEmpty, let image = summary(of: URL(filePath: override, directoryHint: .isDirectory)) {
             return image
@@ -323,7 +395,8 @@ public struct AndroidImageStore: Sendable {
             return image
         }
         if let image = summary(of: root.appending(path: "cuttlefish", directoryHint: .isDirectory)) { return image }
-        return installed().first
+        let installed = installed()
+        return installed.first { $0.system == nil } ?? installed.first
     }
 
     /// The image chosen before the current one, if it is still here.
@@ -333,7 +406,9 @@ public struct AndroidImageStore: Sendable {
     }
 
     /// Removes an image Avo installed. Never the one Android starts with.
-    public func remove(_ image: AndroidImageSummary) throws {
+    /// `withData`: with the apps and data a Generic System Image has in Avo's
+    /// own storage, which nothing else can use.
+    public func remove(_ image: AndroidImageSummary, withData: Bool = false) throws {
         guard image.isManaged, image.directory.deletingLastPathComponent().standardizedFileURL == root.standardizedFileURL else {
             throw AndroidImageError.io(String(localized: "Avo removes only images it installed itself.", bundle: .avoKit))
         }
@@ -342,10 +417,28 @@ public struct AndroidImageStore: Sendable {
             throw AndroidImageError.io(String(localized: "Android starts with this image. Choose another one first.", bundle: .avoKit))
         }
         try FileManager.default.removeItem(at: image.directory)
+        if withData, let system = image.systemID { try removeData(of: system) }
         if selection.previous == image.path {
             selection.previous = nil
             try? JSONEncoder.avoImages.encode(selection).write(to: selectionFile, options: .atomic)
         }
+    }
+
+    /// The data a Generic System Image has in Avo's own storage, with its size
+    /// on the disk (nil: none there).
+    public func ownDataSize(of image: AndroidImageSummary) -> Int64? {
+        guard let system = image.systemID else { return nil }
+        let folder = AndroidDataFolder(paths.ownData(of: system))
+        return folder.holdsData ? folder.usage().allocated : nil
+    }
+
+    private func removeData(of system: String) throws {
+        // Never what Android uses now, whatever chose it.
+        guard paths.dataSystem != system else {
+            throw AndroidImageError.io(String(localized: "Android uses this data. Choose another image first.", bundle: .avoKit))
+        }
+        let folder = paths.systems.appending(path: system, directoryHint: .isDirectory)
+        if FileManager.default.fileExists(atPath: folder.path) { try FileManager.default.removeItem(at: folder) }
     }
 
     /// Leftovers of installs that stopped halfway (Avo quit meanwhile).
@@ -377,7 +470,7 @@ public struct AndroidImageStore: Sendable {
             guard Self.isPlainName(file.name) else {
                 throw AvoError.internalError(String(localized: "Invalid file name in image manifest: \(file.name)", bundle: .avoKit))
             }
-            let url = image.directory.appending(path: file.name)
+            let url = image.files.appending(path: file.name)
             guard let identity = FileIdentity(url), identity.size == file.size else {
                 throw AvoError.internalError(String(localized: "\(file.name) has the wrong size.", bundle: .avoKit))
             }
@@ -426,14 +519,18 @@ public struct AndroidImageStore: Sendable {
         // The same build in another folder (Android's data carried to another
         // Mac) is the same image: its copies stay as they are.
         let sameBuild = last?.build != nil && last?.build == image.build && last?.release?.version == image.release?.version
-        if madeFrom != image.path, !sameBuild, copies.contains(where: { FileManager.default.fileExists(atPath: $0.path) }) {
+            && last?.system == image.systemID
+        // The same Generic System Image, imported again by an Avo that adds other parts to it.
+        let otherParts = image.system != nil && last?.system == image.systemID && last?.parts != image.system?.parts
+        if (madeFrom != image.path && !sameBuild) || otherParts, copies.contains(where: { FileManager.default.fileExists(atPath: $0.path) }) {
             let vbmeta = instance.appending(path: "vbmeta.img")
             let flags = Self.vbmetaFlags(vbmeta) ?? 0
             let before = last != nil ? last?.release : unrecorded.flatMap { summary(of: $0)?.release }
             for copy in copies where FileManager.default.fileExists(atPath: copy.path) { try FileManager.default.removeItem(at: copy) }
             change = .replaced
-            if flags != 0, let before, let release = image.release, before.version == release.version {
-                try FileManager.default.copyItem(at: image.directory.appending(path: "vbmeta.img"), to: vbmeta)
+            // A Generic System Image's own vbmeta says what it needs.
+            if flags != 0, image.system == nil, last?.system == nil, let before, let release = image.release, before.version == release.version {
+                try FileManager.default.copyItem(at: image.files.appending(path: "vbmeta.img"), to: vbmeta)
                 try Self.setVBMetaFlags(flags, in: vbmeta)
                 change = .replacedKeepingVerifiedBootOff
             }
@@ -442,7 +539,8 @@ public struct AndroidImageStore: Sendable {
             // Elsewhere than Avo's own storage, only inside a data folder that is there.
             try FileManager.default.createDirectory(at: instance, withIntermediateDirectories: paths.isDataInternal)
         }
-        let record = AndroidImageBootRecord(path: image.path, build: image.build, release: image.release, date: Date())
+        let record = AndroidImageBootRecord(path: image.path, build: image.build, release: image.release, date: Date(), system: image.systemID,
+                                           parts: image.system?.parts)
         try JSONEncoder.avoImages.encode(record).write(to: bootRecordFile, options: .atomic)
         if let release = image.release {
             var newest = release
@@ -480,12 +578,23 @@ public struct AndroidImageStore: Sendable {
     }
 
     /// What starting Android with `release` (in `path`) instead of `current` does to its data.
+    /// From a Generic System Image to one of Android's own it is their data
+    /// that counts, which waited where it was (`AndroidDataPlaces`).
     public func change(to release: AndroidRelease?, path: String?, current: AndroidImageSummary?) -> AndroidImageChange {
         if let path, path == current?.path { return .same }
+        if let path, summary(of: URL(filePath: path, directoryHint: .isDirectory))?.system != nil { return .ownData }
+        guard paths.dataSystem == nil else {
+            guard let release, let data = waitingData() else { return .sameVersion }
+            return Self.change(from: data, to: release)
+        }
         guard FileManager.default.fileExists(atPath: paths.dataDisk.path) else { return .fresh }
         guard let release, let data = dataRecord()?.release ?? current?.release else { return .sameVersion }
         return Self.change(from: data, to: release)
     }
+
+    /// Android's data has to change with the image (`StorageChangeAction.followImage`):
+    /// to, from or between Generic System Images.
+    public func changesData(to image: AndroidImageSummary?) -> Bool { paths.dataSystem != image?.systemID }
 
     public static func change(from data: AndroidRelease, to release: AndroidRelease) -> AndroidImageChange {
         if release.isOlder(than: data) { return .downgrade }

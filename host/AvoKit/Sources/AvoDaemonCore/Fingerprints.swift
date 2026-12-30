@@ -134,6 +134,9 @@ actor FingerprintCenter {
                 do {
                     try await exclusive { try await refresh() }
                     return
+                } catch AvoError.fingerprint(.unsupported) {
+                    publish(FingerprintStatus(availability: .unsupported))
+                    return
                 } catch {
                     logger.notice("fingerprints not read yet: \(String(describing: error), privacy: .public)")
                 }

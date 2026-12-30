@@ -461,6 +461,7 @@ private struct PointsField: View {
 
 struct SystemPane: View {
     @Environment(ControlPanelModel.self) private var model
+    @Environment(AndroidImageManager.self) private var images
     /// The sections to show: the Settings window spreads them over its panes.
     var sections: SystemSections = .all
     @State private var confirmADB = false
@@ -697,6 +698,10 @@ struct SystemPane: View {
                         Text("Apps can ask for root, and Magisk asks you about each one. Avo downloads Magisk from its GitHub page, adds it to Android’s boot ramdisk and starts Android again with it. Android’s data stays as it is.")
                         Text("Apps that check the device’s integrity (banking, payments, some games) may refuse to run while Android is rooted. Turned off, Android starts without Magisk the next time.")
                     }
+                }
+                .disabled(images.current?.system != nil && !config.rooted)
+                if let system = images.current?.system {
+                    Text("\(system.name) is a system image (GSI), which starts without Magisk.").font(.mona(12)).foregroundStyle(Haze.textTertiary)
                 }
             }
             .shown(sections.contains(.developer))

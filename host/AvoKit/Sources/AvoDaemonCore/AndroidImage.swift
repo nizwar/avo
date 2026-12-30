@@ -1,4 +1,5 @@
 import AvoKit
+import AvoPackages
 import CryptoKit
 import Foundation
 
@@ -28,6 +29,8 @@ public struct AndroidImage: Codable, Sendable, Equatable {
 
     /// Where the image lives; not part of the manifest.
     public var directory: URL = URL(filePath: "/")
+    /// Its system partition is a Generic System Image's; not part of the manifest.
+    public var system: GenericSystem?
 
     private enum CodingKeys: String, CodingKey {
         case schema, version, sdk, kernel, initrd, partitions

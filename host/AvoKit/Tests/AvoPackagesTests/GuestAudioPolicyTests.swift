@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AvoDaemonCore
+@testable import AvoPackages
 
 @Suite struct GuestAudioPolicyTests {
     /// /vendor/etc/primary_audio_policy_configuration.xml of AOSP Cuttlefish

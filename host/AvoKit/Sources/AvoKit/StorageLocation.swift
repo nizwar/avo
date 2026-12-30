@@ -31,16 +31,20 @@ public struct StorageLocationRecord: Codable, Equatable, Sendable {
     /// The data folder's own id (`avo-data.json`), so another folder of the
     /// same name is never taken for it.
     public var dataID: UUID?
+    /// The Generic System Image the data belongs to (`AndroidDataOwner`); nil
+    /// for the data of Android's own images.
+    public var system: String?
     public var chosenAt: Date
 
     public init(path: String, bookmark: Data? = nil, volumeName: String? = nil, volumeUUID: String? = nil,
-                pathInVolume: String? = nil, dataID: UUID? = nil, chosenAt: Date = Date()) {
+                pathInVolume: String? = nil, dataID: UUID? = nil, system: String? = nil, chosenAt: Date = Date()) {
         self.path = path
         self.bookmark = bookmark
         self.volumeName = volumeName
         self.volumeUUID = volumeUUID
         self.pathInVolume = pathInVolume
         self.dataID = dataID
+        self.system = system
         self.chosenAt = chosenAt
     }
 
@@ -91,6 +95,61 @@ public struct StorageLocationRecord: Codable, Equatable, Sendable {
         cache.withLock { $0[file.path] = (stamp, path) }
         return path
     }
+}
+
+// MARK: - Whose data it is
+
+/// The places of the data of every Android system that is not in use now.
+///
+/// A Generic System Image never shares data with Android's own images, nor
+/// with another one: its first start on their data fails, and Android's keys
+/// move to its security patch, which locks the image the data came from out
+/// of it for good. So each system has a place of its own, the location record
+/// names the system it is for, and the places of the others wait here
+/// (`systems/places.json`, written by the daemon only).
+public struct AndroidDataPlaces: Codable, Equatable, Sendable {
+    /// By system; Android's own images are `ownImages`. A system that is not
+    /// listed has its data in the folder Avo makes for it (`AvoPaths.ownData`).
+    public var places: [String: StorageLocationRecord]
+
+    static let ownImages = "android"
+
+    public init(places: [String: StorageLocationRecord] = [:]) {
+        self.places = places
+    }
+
+    public subscript(system: String?) -> StorageLocationRecord? {
+        get { places[system ?? Self.ownImages] }
+        set { places[system ?? Self.ownImages] = newValue }
+    }
+
+    public static func load(_ paths: AvoPaths) -> AndroidDataPlaces {
+        (try? Data(contentsOf: paths.dataPlacesFile)).flatMap { try? StorageLocationRecord.decoder.decode(AndroidDataPlaces.self, from: $0) }
+            ?? AndroidDataPlaces()
+    }
+
+    public func save(_ paths: AvoPaths) throws {
+        try FileManager.default.createDirectory(at: paths.systems, withIntermediateDirectories: true)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        encoder.dateEncodingStrategy = .iso8601
+        try encoder.encode(self).write(to: paths.dataPlacesFile, options: .atomic)
+    }
+}
+
+extension AvoPaths {
+    /// The data of Generic System Images, a folder for each (`ownData`).
+    public var systems: URL { applicationSupport.appending(path: "systems", directoryHint: .isDirectory) }
+    var dataPlacesFile: URL { systems.appending(path: "places.json") }
+
+    /// Avo's own storage for the data of `system` (nil: Android's own images).
+    public func ownData(of system: String?) -> URL {
+        guard let system else { return vm }
+        return systems.appending(path: system, directoryHint: .isDirectory).appending(path: Self.dataFolderName, directoryHint: .isDirectory)
+    }
+
+    /// The system the data in use belongs to, as the location record says.
+    public var dataSystem: String? { StorageLocationRecord.load(self)?.system }
 }
 
 extension AvoPaths {
@@ -166,10 +225,12 @@ public struct AndroidDataSummary: Codable, Equatable, Sendable {
     public var googleApps: Bool?
     /// The checkpoints beside it (nil: a daemon from before they were counted).
     public var checkpoints: Int?
+    /// The Generic System Image it belongs to (nil: Android's own images).
+    public var system: String?
 
     public init(id: UUID? = nil, android: String? = nil, sdk: Int? = nil, build: String? = nil, diskBytes: Int64 = 0,
                 allocatedBytes: Int64 = 0, created: Bool = false, createdAt: Date? = nil, lastUsedAt: Date? = nil,
-                lastMac: String? = nil, googleApps: Bool? = nil, checkpoints: Int? = nil) {
+                lastMac: String? = nil, googleApps: Bool? = nil, checkpoints: Int? = nil, system: String? = nil) {
         self.id = id
         self.android = android
         self.sdk = sdk
@@ -182,6 +243,7 @@ public struct AndroidDataSummary: Codable, Equatable, Sendable {
         self.lastMac = lastMac
         self.googleApps = googleApps
         self.checkpoints = checkpoints
+        self.system = system
     }
 }
 
@@ -250,6 +312,10 @@ public enum StorageProblem: Codable, Equatable, Sendable {
     /// The data is from a newer Android than any image on this Mac (or than
     /// the one Android starts with): Android cannot go back without erasing it.
     case newerAndroid(data: String, build: String?, newestHere: String?, installed: Bool)
+    /// The data belongs to another system than the one that starts (or that
+    /// uses the data now): a Generic System Image and Android's own images
+    /// can't use each other's data. `data` and `starting` name them.
+    case otherSystem(data: String, starting: String)
     /// Avo is moving Android's data right now.
     case changing
 
@@ -275,6 +341,8 @@ public enum StorageProblem: Codable, Equatable, Sendable {
             } else {
                 String(localized: "This Android data was last used by \(Self.named(data, build)). Download \(data) in Settings › Android first.", bundle: .avoKit)
             }
+        case let .otherSystem(data, starting):
+            String(localized: "This Android data belongs to \(data), and \(starting) can’t use it. Choose \(starting) again in Settings › Android: it then starts with its own data.", bundle: .avoKit)
         case .changing:
             String(localized: "Avo is changing where Android’s data is. Android starts when that is done.", bundle: .avoKit)
         }
@@ -427,6 +495,11 @@ public enum StorageChangeAction: Codable, Equatable, Sendable {
     case useExisting
     /// An empty place: Android creates its storage at `gb` when it next starts.
     case startFresh(gb: Int)
+    /// The data of the image Android starts with next, wherever it is; the
+    /// first time a Generic System Image is used, new data at `gb`. The data
+    /// in use until then stays where it is (AndroidDataPlaces). For changes
+    /// to, from and between Generic System Images; `destination` is not read.
+    case followImage(gb: Int)
 }
 
 public struct StorageChangeRequest: Codable, Equatable, Sendable {

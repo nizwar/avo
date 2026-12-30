@@ -21,6 +21,13 @@ extension CuttlefishImage {
         guard let image = store.imageForBoot(override: override) else { throw AvoError.imageMissing }
         logger.notice("Android image: \(image.path, privacy: .public) (\(image.name, privacy: .public), build \(image.build ?? "?", privacy: .public))")
         try store.verify(image)
+        // Never a Generic System Image on the data of another image, nor the
+        // other way round: Android's keys move on, and the data is lost to the
+        // image that made it.
+        if let problem = store.otherSystemProblem(starting: image, override: override) {
+            logger.error("refused: \(problem.message, privacy: .public)")
+            throw AvoError.storage(problem)
+        }
         // Never an older Android on newer data (carried from a Mac with a newer
         // one, or another image chosen meanwhile): it could not use it.
         if let problem = store.newerDataProblem(starting: image, override: override) {
@@ -36,8 +43,8 @@ extension CuttlefishImage {
         case .replacedKeepingVerifiedBootOff:
             logger.notice("the Android image changed (same Android version): new copies, verified boot stays off")
         }
-        return AndroidImage(schema: 1, version: "cuttlefish-\(image.build ?? "local")", sdk: image.release?.sdk ?? 0,
+        return AndroidImage(schema: 1, version: "\(image.system == nil ? "cuttlefish" : "gsi")-\(image.build ?? "local")", sdk: image.release?.sdk ?? 0,
                             kernel: "boot.img", initrd: nil, partitions: [], overlayStock: "", overlayRooted: "", files: [],
-                            directory: image.directory)
+                            directory: image.files, system: image.system)
     }
 }

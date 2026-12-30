@@ -109,7 +109,20 @@ struct GoogleAppsSection: View {
         }
     }
 
+    static let noneOnSystemImage: LocalizedStringKey = "Avo can’t add Google apps to a system image (GSI). To use Google Play, choose a system image that comes with it."
+
     @ViewBuilder private var rows: some View {
+        if images.current?.system != nil, running == nil {
+            Label(Self.noneOnSystemImage, systemImage: "puzzlepiece.extension")
+                .foregroundStyle(Haze.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            ownRows
+        }
+    }
+
+    /// For Android's own images.
+    @ViewBuilder private var ownRows: some View {
         LabeledContent("Status") {
             StatusText(status: model.googleApps, state: model.status.state, running: running, situation: situation)
         }

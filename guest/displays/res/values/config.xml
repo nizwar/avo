@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A display beside the built-in one shows its own apps, not a copy of
+         display 0: each app window on the Mac is one (LocalDisplayAdapter). -->
+    <bool name="config_localDisplaysMirrorContent">false</bool>
+</resources>

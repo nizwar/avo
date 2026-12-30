@@ -260,6 +260,28 @@ private struct GoogleAppsHarness {
         #expect(!FileManager.default.fileExists(atPath: copy.deletingLastPathComponent().path))
     }
 
+    /// On a Generic System Image nothing is added or removed, and the user hears why.
+    @Test func aGenericSystemImageTakesNoGoogleApps() async throws {
+        let guest = FakeSystemApps(verity: false, overlayReady: true)
+        let harness = try GoogleAppsHarness(guest: guest)
+        defer { harness.cleanUp() }
+        let (panel, _) = await harness.controlPanel()
+        #expect(try await harness.core.googleAppsStatus(client: panel).supported)
+        let image = AndroidImageSummary(directory: harness.paths.images.appending(path: "gsi-17-1-aaaaaaaa"), release: nil, build: "1", origin: .external,
+                                        installedAt: nil, size: 0, system: GenericSystem(name: "Android 17 GSI", variant: "user", baseBuild: "1"))
+        try AndroidImageStore(paths: harness.paths).prepareStart(with: image, unrecorded: nil)
+        try await harness.core.startVM(client: panel)
+        #expect(try await !harness.core.googleAppsStatus(client: panel).supported)
+        let copy = try harness.cachedPackage()
+        await #expect {
+            try await harness.core.installGoogleApps(GoogleAppsInstallRequest(source: .local(path: copy.path)), client: panel)
+        } throws: { $0.localizedDescription.contains("system image (GSI)") }
+        await #expect { try await harness.core.removeGoogleApps(UUID(), client: panel) } throws: { $0.localizedDescription.contains("system image (GSI)") }
+        #expect(await guest.steps.isEmpty)
+        #expect(await harness.core.vm.status.state == .running)
+        #expect(!FileManager.default.fileExists(atPath: copy.deletingLastPathComponent().path))
+    }
+
     /// Reset Android takes Google apps with the data disk: the mode goes
     /// back to None and nothing is left to repair.
     @Test func resetForgetsGoogleApps() async throws {

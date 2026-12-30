@@ -29,6 +29,9 @@ final class AndroidImageManager {
         /// Use it with Android data from another place (each Android version
         /// keeps its own data: AndroidDataSheet).
         case useWithData(StorageChangeRequest)
+        /// Add this system image next, which was waiting for an Android to
+        /// run on; `use`: Android starts with it then.
+        case addSystem(URL, use: Bool)
     }
 
     private(set) var catalog: Catalog = .idle
@@ -50,6 +53,9 @@ final class AndroidImageManager {
     private(set) var after: AfterInstall = .nothing
     /// The last thing that went wrong outside a job (choosing, removing).
     var problem: String?
+    /// The image Android changes to now: its data goes along, which can take
+    /// a while (Android stops first).
+    private(set) var switchingTo: String?
 
     @ObservationIgnored private var task: Task<Void, Never>?
     /// Run once the job's image is chosen (Google services follow a switch).
@@ -120,9 +126,10 @@ final class AndroidImageManager {
     /// The oldest Android an image may be (Older Versions included).
     var oldestSDK: Int { min(minimumSDK, AndroidImageCatalog.oldestSDK) }
 
-    /// The installed image of an offer's build, if any.
+    /// The installed image of an offer's build, if any (a system image has a
+    /// build number of its own kind).
     func installedImage(for offer: AndroidImageOffer) -> AndroidImageSummary? {
-        installed.first { $0.build == offer.build && $0.release?.version == offer.release.version }
+        installed.first { $0.system == nil && $0.build == offer.build && $0.release?.version == offer.release.version }
     }
 
     func change(to release: AndroidRelease?, path: String?) -> AndroidImageChange {
@@ -202,9 +209,10 @@ final class AndroidImageManager {
     }
 
     /// Checks a file or folder the user chose; nil (and `problem`) if it will not do.
-    func inspect(_ url: URL) -> AndroidImageCandidate? {
+    func inspect(_ url: URL) -> AndroidImageChoice? {
+        problem = nil
         do {
-            return try installer.inspect(url, minimumSDK: oldestSDK)
+            return try installer.choice(for: url, minimumSDK: oldestSDK, override: Self.daemonOverride)
         } catch {
             problem = error.localizedDescription
             return nil
@@ -213,15 +221,43 @@ final class AndroidImageManager {
 
     /// Installs a checked file or folder, then `after`.
     func importImage(_ candidate: AndroidImageCandidate, then after: AfterInstall) {
+        addsSystem = false
+        add(candidate.name, then: after) { installer, report in try await installer.importImage(candidate, report: report) }
+    }
+
+    /// The same for a system image, on the Cuttlefish image it needs (`base`).
+    func importSystem(_ candidate: GenericSystemCandidate, then after: AfterInstall, job id: UUID = UUID()) {
+        let override = Self.daemonOverride
+        addsSystem = true
+        add(candidate.name, then: after, job: id) { installer, report in
+            try await installer.importSystem(candidate, override: override, report: report)
+        }
+    }
+
+    /// The import under way, or the last one, is of a system image.
+    private(set) var addsSystem = false
+
+    /// The system image Avo adds once the download under way is there.
+    var systemToAdd: String? {
+        guard let job, job.offer != nil, !job.isDone, case .addSystem(let url, _) = after else { return nil }
+        return url.lastPathComponent
+    }
+
+    /// The Android to download first for a system image with nothing to run on.
+    func baseOffer(for candidate: GenericSystemCandidate) -> AndroidImageOffer? {
+        candidate.baseOffer(among: offers, tested: source.testedBuilds)
+    }
+
+    private func add(_ name: String, then after: AfterInstall, job id: UUID = UUID(),
+                     install: @escaping @Sendable (AndroidImageInstaller, @escaping AndroidImageInstaller.Report) async throws -> AndroidImageSummary) {
         guard job?.isRunning != true else { return }
         self.after = after
         whenUsed = nil
-        job = AndroidImageJob(kind: .importing(candidate.name))
+        job = AndroidImageJob(id: id, kind: .importing(name))
         let installer = self.installer
-        let id = job!.id
         task = Task {
             do {
-                let image = try await installer.importImage(candidate) { event in Task { @MainActor in self.handle(event, job: id) } }
+                let image = try await install(installer) { event in Task { @MainActor in self.handle(event, job: id) } }
                 await self.installed(image, job: id)
             } catch is CancellationError {
             } catch {
@@ -232,8 +268,12 @@ final class AndroidImageManager {
 
     /// The download or import running now is used once installed.
     func useWhenInstalled() {
-        guard job?.isRunning == true || job?.canResume == true, after == .nothing else { return }
-        after = .use
+        guard job?.isRunning == true || job?.canResume == true else { return }
+        switch after {
+        case .nothing: after = .use
+        case .addSystem(let url, _): after = .addSystem(url, use: true)
+        case .use, .useWithData: break
+        }
     }
 
     func pause() {
@@ -311,54 +351,50 @@ final class AndroidImageManager {
         case .nothing:
             return
         case .use:
-            guard use(image) else { return }
+            guard await use(image, data: nil) else { return }
             whenUsed?()
             imageUsed?(job)
         case .useWithData(let request):
             guard await use(image, data: request) else { return }
             whenUsed?()
             imageUsed?(job)
+        case .addSystem(let url, let use):
+            // The same job to whoever waits for it (the Setup Assistant).
+            guard case .system(let candidate)? = inspect(url) else { return }
+            importSystem(candidate, then: use ? .use : .nothing, job: job ?? UUID())
         }
     }
 
     // MARK: Choosing
 
-    /// Android starts with `image` from its next start.
-    @discardableResult
-    func use(_ image: AndroidImageSummary) -> Bool {
-        defer { refresh() }
-        do {
-            try store.select(image)
-            return true
-        } catch {
-            problem = error.localizedDescription
-            return false
-        }
-    }
-
-    /// Android starts with `image` and the data `request` points at. The
-    /// image is chosen first, so no start can ever pair the other Android
-    /// with that data (an older Android's data would be upgraded); when the
-    /// data cannot change, the image chosen before comes back.
+    /// Android starts with `image` from its next start, with the data that
+    /// belongs to it, or the data `request` points at. When the data cannot
+    /// change, the image chosen before stays (`AndroidImageStore.use`).
     func use(_ image: AndroidImageSummary, data request: StorageChangeRequest?) async -> Bool {
-        let before = current
-        guard use(image) else { return false }
-        guard let request else { return true }
-        do {
-            guard let changeData else { throw AvoError.daemonUnreachable(String(localized: "not connected")) }
-            try await changeData(request)
+        guard switchingTo == nil else { return false }
+        switchingTo = image.name
+        defer {
+            switchingTo = nil
             refresh()
+        }
+        do {
+            // A system image's storage is as large as Android's is set to be.
+            let gb = (try? VMConfig.load(from: paths.config))?.dataDiskGiB ?? VMConfig().dataDiskGiB
+            try await store.use(image, data: request, before: current, gb: gb) { [changeData] request in
+                guard let changeData else { throw AvoError.daemonUnreachable(String(localized: "not connected")) }
+                try await changeData(request)
+            }
             return true
         } catch {
-            if let before { use(before) }
             problem = error.localizedDescription
             return false
         }
     }
 
-    func remove(_ image: AndroidImageSummary) {
+    /// `withData`: with the apps and data a system image keeps for itself.
+    func remove(_ image: AndroidImageSummary, withData: Bool = false) {
         do {
-            try store.remove(image)
+            try store.remove(image, withData: withData)
         } catch {
             problem = error.localizedDescription
         }

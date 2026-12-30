@@ -193,6 +193,8 @@ public actor DaemonCore {
     var usage: AppUsageRecorder
     /// A change of where Android's data is runs (starts wait for it).
     private(set) var storageChanging = false
+    /// Brings the data of the image chosen for the next start (`bringImagesData`).
+    private var dataFollowing: Task<Void, any Error>?
     /// Reset Android or a checkpoint restore under way, from before its stop
     /// until it is done with the data; only `beginDataChange` and
     /// `endDataChange` (DaemonStorageSafety.swift) change it.
@@ -229,7 +231,8 @@ public actor DaemonCore {
         registry = AppRegistry(paths: deps.paths)
         let paths = deps.paths
         let imageOverride = deps.imageOverride
-        let storage = StorageLocations(paths: paths) { AndroidImageStore(paths: paths).installed(override: imageOverride) }
+        let storage = StorageLocations(paths: paths, nextImage: { AndroidImageStore(paths: paths).imageForBoot(override: imageOverride) },
+                                       images: { AndroidImageStore(paths: paths).installed(override: imageOverride) })
         self.storage = storage
         let vm = VMManager(engine: deps.engine, paths: deps.paths, softwareVersion: deps.softwareVersion,
                            adbKey: deps.adbKey, bootTimeout: deps.bootTimeout,
@@ -724,6 +727,7 @@ public actor DaemonCore {
         starting += 1
         defer { starting -= 1 }
         try refuseWhileExiting()
+        if let dataFollowing { try await dataFollowing.value }
         if storageChanging { throw AvoError.storage(.changing) }
         try refuseWhileDataChanges()
         // A commit Avo did not see to its end (it quit, or Android was
@@ -741,7 +745,39 @@ public actor DaemonCore {
                 GoogleAppsJournal.remove(deps.paths)
             }
         }
+        try await bringImagesData()
         try await bootVM(restarting: restarting)
+    }
+
+    /// The image for this start was chosen, but its data did not come along
+    /// (the Control Panel could not reach the daemon, or one of them ended
+    /// midway). A Generic System Image starts only on data of its own, and
+    /// Android's own images never on that: the right data comes now.
+    private func bringImagesData() async throws {
+        if let dataFollowing { return try await dataFollowing.value }
+        let store = AndroidImageStore(paths: deps.paths)
+        guard !storageChanging, let image = store.imageForBoot(override: deps.imageOverride), store.changesData(to: image) else { return }
+        let state = await vm.status.state
+        guard state == .stopped || state == .failed || state == .notInstalled, !storageChanging, dataFollowing == nil else {
+            // Another start brings it (or Android runs, with the data it started with).
+            if let dataFollowing { try await dataFollowing.value }
+            return
+        }
+        storageChanging = true
+        let work = Task {
+            defer {
+                storageChanging = false
+                dataFollowing = nil
+            }
+            // The engine may still hold the disks after a failed start.
+            if state == .failed { await vm.stop() }
+            logger.notice("the data of \(image.name, privacy: .public) did not come with it yet: it does now")
+            let outcome = try await storage.perform(StorageChangeRequest(destination: nil, action: .followImage(gb: config.dataDiskGiB))) { _ in }
+            await adopt(outcome)
+            await publishStorage()
+        }
+        dataFollowing = work
+        try await work.value
     }
 
     private func bootVM(restarting: Bool = false) async throws {
@@ -1263,9 +1299,25 @@ public actor DaemonCore {
 
     // MARK: Google apps (Settings › System, spec: Strategi GMS)
 
+    /// The Android running now, or the one that starts next, is a Generic
+    /// System Image: Google apps come with it or not at all. Avo's install
+    /// needs a root shell and writes to Cuttlefish's own system partitions.
+    private func usesGenericSystem() async -> Bool {
+        let store = AndroidImageStore(paths: deps.paths)
+        if store.imageForBoot(override: deps.imageOverride)?.system != nil { return true }
+        switch await vm.status.state {
+        case .stopped, .notInstalled, .failed: return false
+        default: return store.bootRecord()?.system != nil
+        }
+    }
+
+    private static var noGoogleAppsOnSystemImage: AvoError {
+        .unsupportedPackage(String(localized: "Avo can’t add or remove Google apps on a system image (GSI). Choose a system image that comes with them instead.", bundle: .avoKit))
+    }
+
     public func googleAppsStatus(client: ClientID) async throws -> GoogleAppsStatus {
         try requireControlPanel(client)
-        guard let engine = deps.engine as? any SystemAppsEngine else { return GoogleAppsStatus(supported: false) }
+        guard let engine = deps.engine as? any SystemAppsEngine, await !usesGenericSystem() else { return GoogleAppsStatus(supported: false) }
         var status = GoogleAppsStatus(supported: true)
         let android = await vm.status
         if android.state == .running, !android.isNotResponding, let guest = try? await engine.systemApps() {
@@ -1299,6 +1351,7 @@ public actor DaemonCore {
         if case .local(let path) = request.source { copy = try Self.cachedItem(path, in: cache) }
         Self.pruneCopies(in: cache, keeping: copy)
         defer { if let copy { Self.removeCopy(copy, cache: cache) } }
+        if await usesGenericSystem() { throw Self.noGoogleAppsOnSystemImage }
         guard let engine = deps.engine as? any SystemAppsEngine else {
             throw AvoError.unsupportedPackage(String(localized: "This Android image cannot take Google apps.", bundle: .avoKit))
         }
@@ -1368,6 +1421,7 @@ public actor DaemonCore {
     public func removeGoogleApps(_ id: UUID, client: ClientID) async throws {
         try requireControlPanel(client)
         guard googleAppsRun == nil else { throw AvoError.installFailed(Self.googleAppsBusyMessage) }
+        if await usesGenericSystem() { throw Self.noGoogleAppsOnSystemImage }
         guard let engine = deps.engine as? any SystemAppsEngine else {
             throw AvoError.unsupportedPackage(String(localized: "This Android image cannot take Google apps.", bundle: .avoKit))
         }
@@ -1535,9 +1589,11 @@ public actor DaemonCore {
     /// With root on, a start without Magisk (root just turned on, or a new
     /// Android version) gets Magisk: its init_boot is patched once per image
     /// inside the running Android, then Android starts again with it. When
-    /// that fails, root turns off again and the Mac says why.
+    /// that fails, root turns off again and the Mac says why. A Generic
+    /// System Image starts without, and root stays on for the others.
     private func rootIfAsked() {
-        guard config.rooted, rootRun == nil, let engine = deps.engine as? any RootEngine else { return }
+        guard config.rooted, rootRun == nil, AndroidImageStore(paths: deps.paths).bootRecord()?.system == nil,
+              let engine = deps.engine as? any RootEngine else { return }
         rootRun = Task { [weak self] in
             await self?.prepareRoot(engine)
         }
@@ -2446,6 +2502,18 @@ extension DaemonCore {
         switch outcome {
         case .moved:
             break
+        case .followed(let manifest, let gb):
+            // The apps list and its shims wait for Android's next start, which
+            // knows what is installed (`syncApps`): a system that does not
+            // start, or a change back before it, costs no app its place in the Dock.
+            if let googleApps = manifest?.googleApps ?? gb.map({ _ in false }) {
+                if googleApps { new.gms = .bringYourOwn } else if new.gms == .bringYourOwn { new.gms = .none }
+            }
+            if let gb {
+                new.dataDiskGiB = gb
+            } else if let seen = DataDiskStore(paths: deps.paths).status().android, VMConfig.dataDiskRangeGB.contains(seen.settingsTotalGB) {
+                new.dataDiskGiB = seen.settingsTotalGB
+            }
         case .adopted(let manifest):
             if let googleApps = manifest?.googleApps {
                 if googleApps { new.gms = .bringYourOwn } else if new.gms == .bringYourOwn { new.gms = .none }

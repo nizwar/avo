@@ -232,7 +232,7 @@ public struct AndroidImageInstaller: Sendable {
                 .reduce(Int64(0)) { $0 + Int64(clamping: $1.uncompressedSize) }
         }
         if let problem = identity.problem(minimumSDK: minimumSDK) { throw AndroidImageError.notAnImage(problem) }
-        let installed = store.managed().first { $0.build == identity.build && $0.release?.version == identity.release.version }
+        let installed = store.managed().first { $0.system == nil && $0.build == identity.build && $0.release?.version == identity.release.version }
         return AndroidImageCandidate(source: url, layout: layout, identity: identity, size: size, installed: installed)
     }
 

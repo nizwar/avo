@@ -37,7 +37,9 @@ enum AndroidDataMemory {
     static func note(_ status: StorageLocationStatus, defaults: UserDefaults = .standard, now: Date = Date()) {
         var places = all(defaults)
         func upsert(_ path: String?, _ summary: AndroidDataSummary?) {
-            guard let summary, let sdk = summary.sdk else { return }
+            // Not a system image's: no other Android can use it, and it comes
+            // back with that image by itself.
+            guard let summary, summary.system == nil, let sdk = summary.sdk else { return }
             let place = RememberedAndroidData(path: path, sdk: sdk, android: summary.android ?? "Android \(sdk)", lastSeen: now)
             places.removeAll { $0.id == place.id }
             places.append(place)

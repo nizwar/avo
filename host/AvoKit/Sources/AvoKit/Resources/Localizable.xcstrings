@@ -81,6 +81,22 @@
         }
       }
     },
+    "%@ GSI" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GSI %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ GSI"
+          }
+        }
+      }
+    },
     "%@ has the wrong size." : {
       "localizations" : {
         "id" : {
@@ -125,6 +141,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 保存有除此处使用的数据 Avo 之外的其他 Android 数据。在“设置”>“存储”中再次选择它即可使用它。"
+          }
+        }
+      }
+    },
+    "%@ is damaged or incomplete. Download it again." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ rusak atau tidak lengkap. Unduh lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已损坏或不完整。请重新下载。"
           }
         }
       }
@@ -174,6 +206,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 不是 GitHub 发布链接。"
+          }
+        }
+      }
+    },
+    "%@ is not an Android system image." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bukan image sistem Android."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不是 Android 系统镜像。"
           }
         }
       }
@@ -1118,6 +1166,22 @@
         }
       }
     },
+    "Android uses this data. Choose another image first." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android sedang memakai data ini. Pilih image lain terlebih dahulu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 正在使用此数据。请先选择其他镜像。"
+          }
+        }
+      }
+    },
     "Android was reset, but Avo couldn’t remove %@ beside its data." : {
       "localizations" : {
         "id" : {
@@ -1342,6 +1406,22 @@
         }
       }
     },
+    "Android’s own image" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "image bawaan Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 自带的镜像"
+          }
+        }
+      }
+    },
     "Android’s storage can grow to %@; “%@” has %@ free. Android runs out of space when the drive is full." : {
       "localizations" : {
         "id" : {
@@ -1470,6 +1550,22 @@
         }
       }
     },
+    "Avo can’t add or remove Google apps on a system image (GSI). Choose a system image that comes with them instead." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo tidak bisa menambah atau menghapus aplikasi Google di image sistem (GSI). Pilih image sistem yang sudah menyertakannya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 无法在系统镜像（GSI）上添加或移除 Google 应用。请改用自带这些应用的系统镜像。"
+          }
+        }
+      }
+    },
     "Avo Widgets did not answer." : {
       "localizations" : {
         "id" : {
@@ -1530,6 +1626,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo 找不到 %@。"
+          }
+        }
+      }
+    },
+    "Avo can’t read which Android this image is: its files are compressed (EROFS) and it isn’t signed. Use the ext4 version of it." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo tidak bisa membaca versi Android image ini: isinya dikompres (EROFS) dan tidak ditandatangani. Gunakan versi ext4-nya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 无法读取此镜像的 Android 版本：其文件经过压缩（EROFS）且未签名。请使用它的 ext4 版本。"
           }
         }
       }
@@ -1802,6 +1914,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo 最多保留 %lld 个指纹。请先移除一个。"
+          }
+        }
+      }
+    },
+    "Avo opens .img files, and .zip, .gz and .xz archives. Unpack this archive first, then choose the .img file in it." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo membuka file .img serta arsip .zip, .gz, dan .xz. Ekstrak dulu arsip ini, lalu pilih file .img di dalamnya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 可以打开 .img 文件以及 .zip、.gz 和 .xz 压缩包。请先解压此压缩包，然后选择其中的 .img 文件。"
           }
         }
       }
@@ -2753,6 +2881,28 @@
         }
       }
     },
+    "It’s %@. Avo starts system images of Android %@ and newer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It’s %1$@. Avo starts system images of Android %2$@ and newer."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ini %1$@. Avo menjalankan image sistem Android %2$@ dan yang lebih baru."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它是 %1$@。Avo 可启动 Android %2$@ 及更新版本的系统镜像。"
+          }
+        }
+      }
+    },
     "It’s a %@ build. Avo needs a userdebug build, which lets it set Android up as root." : {
       "localizations" : {
         "id" : {
@@ -2787,6 +2937,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这是 %@ 的镜像，而不是 Apple 芯片的镜像。使用 arm64 Cuttlefish 镜像（%@）。"
+          }
+        }
+      }
+    },
+    "It’s not a Generic System Image: it doesn’t say which Android it is." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ini bukan Generic System Image: versi Android-nya tidak disebutkan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它不是通用系统镜像：没有说明是哪个 Android 版本。"
           }
         }
       }
@@ -3011,6 +3177,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "切勿在其中：Android 的数据和你的应用文件、Avo 用于 ADB 的密钥、你的指纹和你的帐户。电子邮件地址、帐户名、令牌和位置将从日志中取出，并且你的主文件夹显示为 ~."
+          }
+        }
+      }
+    },
+    "New Android data needs %@ free on “%@”, which has %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "New Android data needs %1$@ free on “%2$@”, which has %3$@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data Android baru butuh ruang kosong %1$@ di “%2$@”, yang hanya punya %3$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的 Android 数据需要“%2$@”上有 %1$@ 可用空间，目前只有 %3$@。"
           }
         }
       }
@@ -4333,6 +4521,22 @@
         }
       }
     },
+    "The system image is damaged or incomplete. Download it again." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image sistem ini rusak atau tidak lengkap. Unduh lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统镜像已损坏或不完整。请重新下载。"
+          }
+        }
+      }
+    },
     "The zip has no %@, so it isn’t an Android image Avo can use." : {
       "localizations" : {
         "id" : {
@@ -4435,6 +4639,38 @@
         }
       }
     },
+    "There’s no Android image in this zip. Avo looks for a Cuttlefish image, or a Generic System Image (system.img)." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada image Android di zip ini. Avo mencari image Cuttlefish atau Generic System Image (system.img)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 zip 中没有 Android 镜像。Avo 会查找 Cuttlefish 镜像或通用系统镜像（system.img）。"
+          }
+        }
+      }
+    },
+    "There’s no Android system image in %@." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada image sistem Android di %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 中没有 Android 系统镜像。"
+          }
+        }
+      }
+    },
     "This Android cannot be shaken." : {
       "localizations" : {
         "id" : {
@@ -4447,6 +4683,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这个 Android 是不能动摇的。"
+          }
+        }
+      }
+    },
+    "This Android data belongs to %@, and %@ can’t use it. Choose %@ again in Settings › Android: it then starts with its own data." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This Android data belongs to %1$@, and %2$@ can’t use it. Choose %3$@ again in Settings › Android: it then starts with its own data."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data Android ini milik %1$@, dan %2$@ tidak bisa memakainya. Pilih lagi %3$@ di Pengaturan › Android: setelah itu Android berjalan dengan datanya sendiri."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Android 数据属于 %1$@，%2$@ 无法使用。请在“设置”›“Android”中重新选择 %3$@：它会使用自己的数据启动。"
           }
         }
       }
@@ -4751,6 +5009,54 @@
         }
       }
     },
+    "This image is for 32-bit ARM processors, which Apple silicon can’t run. Use the arm64 version of it." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image ini untuk prosesor ARM 32-bit, yang tidak bisa dijalankan Apple silicon. Gunakan versi arm64-nya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此镜像适用于 32 位 ARM 处理器，Apple 芯片无法运行。请使用它的 arm64 版本。"
+          }
+        }
+      }
+    },
+    "This image is for another kind of processor. This Mac needs an arm64 image." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image ini untuk jenis prosesor lain. Mac ini butuh image arm64."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此镜像适用于其他类型的处理器。此 Mac 需要 arm64 镜像。"
+          }
+        }
+      }
+    },
+    "This image is for Intel and AMD processors (x86). This Mac needs an arm64 image." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image ini untuk prosesor Intel dan AMD (x86). Mac ini butuh image arm64."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此镜像适用于 Intel 和 AMD 处理器（x86）。此 Mac 需要 arm64 镜像。"
+          }
+        }
+      }
+    },
     "This is not a MindTheGapps package: build.prop or the system folder is missing. Choose the .zip, or the folder it unzips to." : {
       "localizations" : {
         "id" : {
@@ -4971,6 +5277,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "捆绑包中缺少必需的拆分 APK"
+          }
+        }
+      }
+    },
+    "A system image needs a Cuttlefish image of the same Android version to run on, and there is no %@ one on this Mac. Download %@ first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A system image needs a Cuttlefish image of the same Android version to run on, and there is no %1$@ one on this Mac. Download %2$@ first."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image sistem butuh image Cuttlefish dengan versi Android yang sama, dan image %1$@ belum ada di Mac ini. Unduh %2$@ terlebih dahulu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统镜像需要相同 Android 版本的 Cuttlefish 镜像才能运行，而此 Mac 上没有 %1$@ 的镜像。请先下载 %2$@。"
           }
         }
       }

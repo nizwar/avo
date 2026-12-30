@@ -98,6 +98,10 @@ actor HostAgent: DisplayResizing {
     private var hasBluetooth = false
     /// Android starts with Magisk this boot: its su may ask before letting the shell in (`letShellUseMagisk`).
     private var hasMagisk = false
+    /// A Generic System Image runs this boot (`GenericSystem`).
+    private var isGenericSystem = false
+    /// Android has `su` (`checkRoot`).
+    private var hasRoot = true
     /// Settings › Devices: Android's Wi-Fi, the Mac's Bluetooth devices for
     /// it, and whether the modem has a SIM.
     private var wifiWanted = true
@@ -223,8 +227,10 @@ actor HostAgent: DisplayResizing {
         sdk = UInt32(try await shell("getprop ro.build.version.sdk").trimmed) ?? 0
         build = try await shell("getprop ro.build.fingerprint").trimmed
         // Before every other root step: they all go through su.
+        await checkRoot()
         if hasMagisk { await letShellUseMagisk() }
         try await provision()
+        if isGenericSystem { await finishSetup() }
         // Before the Mac hears of Android: a screen lock keeps the windows locked.
         await checkScreenLock(initial: true)
         // A listing that fails leaves `known` empty: the first poll then
@@ -318,6 +324,11 @@ actor HostAgent: DisplayResizing {
         hasBluetooth = on
     }
 
+    /// A Generic System Image runs on the Cuttlefish image's vendor this boot.
+    func useGenericSystem(_ on: Bool) {
+        isGenericSystem = on
+    }
+
     /// Android starts with Magisk this boot (avo-vmm's `--init-boot`, MagiskRoot).
     func useMagisk(_ on: Bool) {
         hasMagisk = on
@@ -388,7 +399,7 @@ actor HostAgent: DisplayResizing {
         await bluetoothBridge?.stop()
         await sharedFolder?.stop()
         let asked = await adb?.isOpen == true
-        _ = try? await root("reboot -p")
+        if (try? await root("reboot -p"))?.succeeded == false { _ = try? await shell("reboot -p") }
         await adb?.close()
         adb = nil
         isReady = false
@@ -491,11 +502,30 @@ actor HostAgent: DisplayResizing {
         _ = try await connectADB(deadline: SuspendingClock.now + .seconds(30))
     }
 
-    /// Runs `command` as root through su (userdebug images).
+    /// Runs `command` as root through su (userdebug images). An Android
+    /// without su runs it as the shell user, which may do most of what Avo
+    /// needs every day; the parts that change files ask `hasRoot` first.
     @discardableResult
     private func root(_ command: String, timeout: Duration? = ADBConnection.shellTimeout) async throws -> ShellResult {
         guard let adb = await liveADB() else { throw AvoError.guestUnavailable }
-        return try await adb.shell("su 0 sh -c " + Self.quote(command), timeout: timeout)
+        return try await adb.shell(Self.rootCommand(command, hasRoot: hasRoot), timeout: timeout)
+    }
+
+    static func rootCommand(_ command: String, hasRoot: Bool) -> String {
+        (hasRoot ? "su 0 sh -c " : "sh -c ") + quote(command)
+    }
+
+    /// Whether Android has `su`: Avo's own images do; a Generic System Image
+    /// often has none (`user` builds, LineageOS). Only a clear answer says no.
+    private func checkRoot() async {
+        guard let answer = try? await shell("command -v su || echo none"), answer.trimmed == "none" else { return }
+        hasRoot = false
+        logger.notice("root: this Android has no su; Avo's parts that change files in Android stay out")
+    }
+
+    /// Runs one of MacState's commands for Android's system user.
+    private func system(_ command: String) async throws -> ShellResult {
+        try await adbShell(hasRoot ? command : MacState.asShell(command))
     }
 
     /// Before `prepare`: the folder avo-vmm serves this start (nil: none).
@@ -520,16 +550,22 @@ actor HostAgent: DisplayResizing {
         // Extra displays host their own task instead of mirroring display 0
         // (LocalDisplayAdapter: config_localDisplaysMirrorContent). Fabricated
         // overlays do not survive a reboot, so this runs every boot.
-        try await root("cmd overlay fabricate --target android --name avodisplays "
-                       + "android:bool/config_localDisplaysMirrorContent 0x12 0x0")
-        try await root("cmd overlay enable com.android.shell:avodisplays")
+        // Android lets only root fabricate one: a Generic System Image has it
+        // from its odm partition (GenericSystemParts).
+        if hasRoot {
+            try await root("cmd overlay fabricate --target android --name avodisplays "
+                           + "android:bool/config_localDisplaysMirrorContent 0x12 0x0")
+            try await root("cmd overlay enable com.android.shell:avodisplays")
+        }
         // Windows are the UI: no lock screen, no screen timeout.
         _ = try? await shell("cmd lock_settings set-disabled true")
         _ = try? await shell("settings put global stay_on_while_plugged_in 7")
         _ = try? await shell("svc power stayon true")
         _ = try? await shell("wm dismiss-keyguard")
-        try await root("mkdir -p /data/system/devices/idc && chown -R system:system /data/system/devices "
-                       + "&& chmod 755 /data/system/devices /data/system/devices/idc")
+        if hasRoot {
+            try await root("mkdir -p /data/system/devices/idc && chown -R system:system /data/system/devices "
+                           + "&& chmod 755 /data/system/devices /data/system/devices/idc")
+        }
         // There is no UWB radio: Android's UWB service fails to turn it on and
         // files a full bug report for it (minutes of dumpstate) every boot.
         // Off stays off across boots.
@@ -556,6 +592,41 @@ actor HostAgent: DisplayResizing {
         await setUpCameras()
     }
 
+    /// A Generic System Image that brings a setup wizard (LineageOS) starts it
+    /// on Android's own screen, which no Mac window shows, and holds back
+    /// Settings and more until somebody went through it. Avo's images have
+    /// none (`androidboot.setupwizard_mode=DISABLED`), and Avo asks what it
+    /// needs on the Mac: Android counts as set up, and the wizard is off.
+    private func finishSetup() async {
+        let state = try? await shell("settings get global device_provisioned; settings get secure user_setup_complete")
+        guard state?.split(whereSeparator: \.isNewline).map(String.init) != ["1", "1"] else { return }
+        _ = try? await shell("settings put global device_provisioned 1; settings put secure user_setup_complete 1")
+        let wizard = (try? await shell(Self.setupWizardQuery)) ?? ""
+        guard let package = Self.setupWizard(from: wizard) else { return }
+        let result = (try? await shell("pm disable-user --user 0 \(package) 2>&1"))?.trimmed ?? ""
+        logger.notice("setup: Android counts as set up; its wizard \(package, privacy: .public): \(result, privacy: .public)")
+    }
+
+    static let setupWizardQuery =
+        "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME"
+
+    /// The wizard among the home screens: the one that comes before every
+    /// launcher, whose priority is 0 (Android lets only its own apps ask for
+    /// more). `priority=9 preferredOrder=0 …`, then
+    /// `org.lineageos.setupwizard/.SetupWizardActivity`.
+    static func setupWizard(from output: String) -> String? {
+        var priority = 0
+        for line in output.split(separator: "\n").map(\.trimmed) {
+            if let match = line.prefixMatch(of: #/priority=(-?[0-9]+) /#) {
+                priority = Int(match.1) ?? 0
+            } else if priority > 0, let name = line.split(separator: "/").first.map(String.init), line.contains("/"),
+                      AndroidPackageName.isValid(name) {
+                return name
+            }
+        }
+        return nil
+    }
+
     /// GPU mode: installs Avo's gfxstream sync layer and names it for the
     /// apps started from now on (GuestGfxstreamSync). The property waits for
     /// the next boot when this one had no layer at its start: processes that
@@ -564,6 +635,7 @@ actor HostAgent: DisplayResizing {
     /// every app. So does a boot that runs Avo's Vulkan driver wrapper, which
     /// runs the layer inside the driver (GuestVulkanWrapper).
     private func enableGfxstreamSync() async {
+        guard hasRoot else { return }
         guard let driver = try? await shell("getprop ro.hardware.vulkan").trimmed else { return }
         let wrapped = await checkVulkanWrapper()
         guard driver == GuestGfxstreamSync.gpuModeDriver, !wrapped else {
@@ -712,7 +784,7 @@ actor HostAgent: DisplayResizing {
     /// press on the Mac's keyboard: stop it before it takes minutes of CPU.
     /// `state`: `getprop init.svc.bugreport` (`lookAround`).
     private func stopChordBugreport(_ state: String) async {
-        guard isReady, state.trimmed == "running" else { return }
+        guard isReady, hasRoot, state.trimmed == "running" else { return }
         _ = try? await root("setprop ctl.stop bugreport")
         logger.notice("stopped the bug report Android starts for the A+B key chord")
     }
@@ -750,8 +822,26 @@ actor HostAgent: DisplayResizing {
         let maximum = try await mediaVolume().maximum
         let level = min(max(level, 0), maximum)
         // As root: Android's audio hardening ignores volume changes from the shell user.
+        guard hasRoot else { return try await pressVolumeKeys(to: level) }
         try await root("cmd media_session volume --stream \(Self.musicStream) --set \(level)")
         return AndroidVolume(level: level, maximum: maximum)
+    }
+
+    /// The same without root: the volume keys, which the shell user may
+    /// press. Android skips some of a quick row, so it looks and presses again.
+    private func pressVolumeKeys(to level: Int) async throws -> AndroidVolume {
+        var volume = try await mediaVolume()
+        for _ in 0..<8 where volume.level != level {
+            _ = try await shell(Self.volumeKeysCommand(from: volume.level, to: level))
+            try await Task.sleep(for: .milliseconds(150))
+            volume = try await mediaVolume()
+        }
+        return volume
+    }
+
+    /// KEYCODE_VOLUME_UP (24) or _DOWN (25), once for every step.
+    static func volumeKeysCommand(from: Int, to: Int) -> String {
+        "input keyevent" + String(repeating: to > from ? " 24" : " 25", count: abs(to - from))
     }
 
     /// "volume is 3 in range [0..15]" (`cmd media_session volume --get`).
@@ -788,6 +878,7 @@ actor HostAgent: DisplayResizing {
     /// changes: written once, counted from the next boot. The `ro.boot.avo.*`
     /// properties need nothing here; the engine sets them at every boot.
     private func declareAvoFeature() async {
+        guard hasRoot else { return }
         guard let check = try? await root(IdentityFeature.checkCommand()), check.succeeded,
               IdentityFeature.needsWrite(checkOutput: check.output) else { return }
         let result = try? await root(IdentityFeature.writeScript())
@@ -856,6 +947,7 @@ actor HostAgent: DisplayResizing {
     /// layer alone, takes the Vulkan layer out of `/data/local/debug` — that
     /// path needs `ro.debuggable=1` — and leaves `debug.vulkan.layers` unset.
     private func installGPUProfileLayers() async {
+        guard hasRoot else { return }
         guard !GuestGPUProfile.layers.isEmpty, let check = try? await shell(GuestGPUProfile.checkCommand) else { return }
         await checkGLESWrapper()
         let vulkan = !vulkanWrapperRuns, gles = !glesWrapperRuns
@@ -2289,6 +2381,17 @@ actor HostAgent: DisplayResizing {
     /// virtio device so Android opens it again.
     private func associateTouchscreen(scanout: Int, uniqueID: String) async throws {
         guard touchTargets[scanout] != uniqueID else { return }
+        guard hasRoot else {
+            // The tie is to the scanout's port: it holds for every display there.
+            if touchTargets[scanout] == nil {
+                guard await pushMacHelper(), let port = try await inputPort(of: "Avo Touch Screen \(scanout)"),
+                      await tieInput(port: port, scanout: scanout) else {
+                    throw AvoError.displayUnavailable("Android did not tie touch screen \(scanout) to its display")
+                }
+            }
+            touchTargets[scanout] = uniqueID
+            return
+        }
         let file = String(format: "/data/system/devices/idc/Vendor_1af4_Product_%04x.idc", 0x0100 + scanout)
         let current = try await root("cat \(file) 2>/dev/null").output
         let wanted = "touch.deviceType = touchScreen\ntouch.displayId = \(uniqueID)\n"
@@ -2306,6 +2409,33 @@ actor HostAgent: DisplayResizing {
                 """)
         }
         touchTargets[scanout] = uniqueID
+    }
+
+    /// Where Android says the input device `name` is plugged in ("virtio25/input0").
+    private func inputPort(of name: String) async throws -> String? {
+        Self.inputPort(of: name, in: try await shell("dumpsys input"))
+    }
+
+    /// From `dumpsys input`'s Event Hub: `6: Avo Touch Screen 1`, then `Location: virtio25/input0`.
+    static func inputPort(of name: String, in dump: String) -> String? {
+        var found = false
+        for line in dump.split(separator: "\n").lazy.map(\.trimmed) {
+            if found, line.hasPrefix("Location: ") {
+                let port = String(line.dropFirst("Location: ".count))
+                // It goes into a command: nothing but such a name is taken.
+                return port.wholeMatch(of: /[A-Za-z0-9\/._-]+/) == nil ? nil : port
+            }
+            if line.wholeMatch(of: /-?[0-9]+: .*/) != nil { found = line.hasSuffix(": " + name) }
+        }
+        return nil
+    }
+
+    /// Ties the input device at `port` to the display on `scanout` until Android restarts.
+    private func tieInput(port: String, scanout: Int) async -> Bool {
+        let tied = try? await system(MacState.inputDisplayCommand(port: port, scanout: scanout))
+        if tied?.output.contains("on display port \(scanout)") == true { return true }
+        logger.error("Android did not tie \(port, privacy: .public) to display port \(scanout): \(((tied?.output ?? "") + (tied?.errorOutput ?? "")).trimmed, privacy: .public)")
+        return false
     }
 
     private func launcherComponent(_ package: String) async throws -> String {
@@ -3176,16 +3306,18 @@ actor HostAgent: DisplayResizing {
     /// it is: in this order, so its pointer never shows on another display.
     private func plugMouse(into scanout: Int) async -> Bool {
         guard await pushMacHelper() else { return false }
+        guard hasRoot else {
+            // It stays plugged in from Android's start: only a driver's
+            // unbinding, which takes root, unplugs it.
+            guard let port = try? await inputPort(of: EngineMouse.name) else { return false }
+            return await tieInput(port: port, scanout: scanout)
+        }
         let device = ((try? await root(EngineMouse.findScript))?.output ?? "").trimmed
         guard device.hasPrefix("virtio"), device.dropFirst(6).allSatisfy(\.isNumber) else {
             logger.error("the engine's mouse is not there")
             return false
         }
-        let tied = try? await adbShell(MacState.inputDisplayCommand(port: EngineMouse.port(of: device), scanout: scanout))
-        guard tied?.output.contains("on display port \(scanout)") == true else {
-            logger.error("Android did not tie the mouse to display port \(scanout): \(((tied?.output ?? "") + (tied?.errorOutput ?? "")).trimmed, privacy: .public)")
-            return false
-        }
+        guard await tieInput(port: EngineMouse.port(of: device), scanout: scanout) else { return false }
         return (try? await root(EngineMouse.attachScript(device)))?.succeeded == true
     }
 
@@ -3262,7 +3394,8 @@ actor HostAgent: DisplayResizing {
     }
 
     /// As root, so it does not matter which of these Android lets the shell
-    /// user do (it hardens some, like the media volume).
+    /// user do (it hardens some, like the media volume). Without su, what the
+    /// shell user may not do has a command of its own (`asRoot`).
     @discardableResult
     private func macStep(_ what: String, _ command: String) async -> Bool {
         do {
@@ -3291,7 +3424,7 @@ actor HostAgent: DisplayResizing {
         if (try? await root(MacState.autoTimeZoneQuery))?.output.trimmed == "true" {
             await macStep("time zone", MacState.autoTimeZoneOffCommand)
         }
-        await macStep("time zone", MacState.timeZoneCommand(id))
+        await macStep("time zone", MacState.timeZoneCommand(id, asRoot: hasRoot))
         // The detector says "injected" whether or not it took the zone.
         if (try? await shell("getprop persist.sys.timezone"))?.trimmed == id {
             logger.notice("Android's time zone is \(id, privacy: .public) like the Mac's")
@@ -3302,7 +3435,7 @@ actor HostAgent: DisplayResizing {
 
     private func applyClock(uses24HourClock: Bool) async {
         guard (try? await shell(MacState.clockQuery))?.trimmed != (uses24HourClock ? "24" : "12") else { return }
-        if await macStep("clock", MacState.clockCommand(uses24HourClock: uses24HourClock)) {
+        if await macStep("clock", MacState.clockCommand(uses24HourClock: uses24HourClock, asRoot: hasRoot)) {
             logger.notice("Android's clock is \(uses24HourClock ? 24 : 12)-hour like the Mac's")
         }
     }
@@ -3361,7 +3494,9 @@ actor HostAgent: DisplayResizing {
     /// games side by side silenced each other. Once on, Android keeps it.
     func shareAudioFocus() async {
         guard (try? await shell(MacState.audioFocusQuery))?.trimmed != "1", await pushMacHelper() else { return }
-        let result = try? await adbShell(MacState.audioFocusCommand)
+        let result = try? await system(MacState.audioFocusCommand)
+        // The call's own write to the settings is refused from the shell user.
+        if !hasRoot { _ = try? await shell("settings put system multi_audio_focus_enabled 1") }
         // The call is one-way: AudioService may finish it a moment later.
         for _ in 0..<10 {
             if (try? await shell(MacState.audioFocusQuery))?.trimmed == "1" {
@@ -3504,6 +3639,7 @@ extension HostAgent {
     /// with overlays, Android lists camera features from its next start on
     /// either way.
     func setUpCameras() async {
+        guard hasRoot else { return }
         if (try? await root(GuestCamera.featuresCheck))?.succeeded != true {
             if (try? await root(GuestCamera.featuresScript))?.succeeded == true {
                 logger.notice("cameras: features listed from the next Android start")
@@ -3538,6 +3674,9 @@ extension HostAgent {
     /// (GuestAudioHal), and audioserver starts again, which restarts the HAL
     /// (audioserver.rc's `onrestart`).
     func dropStubAudioPorts() async {
+        // A Generic System Image has them from its odm partition
+        // (GenericSystemParts), and SELinux keeps the HAL from files in /data.
+        guard hasRoot, !isGenericSystem else { return }
         guard let adb = await liveADB(), let listing = try? await shell(GuestAudioPolicy.findCommand) else { return }
         let files = listing.split(separator: "\n").map(\.trimmed).filter { $0.hasPrefix("/") }
         if files.isEmpty {
@@ -3599,6 +3738,12 @@ extension HostAgent {
             logger.notice("audio: unknown audio HAL build; it keeps its 85 ms mixer period")
             return false
         case .stock(let build):
+            // Where SELinux enforces its policy (a Generic System Image) init
+            // may not start a program from /data, and Android had no sound.
+            guard (try? await shell("getenforce"))?.trimmed != "Enforcing" else {
+                logger.notice("audio: SELinux is enforcing; the audio HAL keeps its 85 ms mixer period")
+                return false
+            }
             guard let result = try? await root(GuestAudioHal.installScript(build)), result.succeeded else {
                 logger.error("audio: the HAL keeps its 85 ms mixer period: patching it failed")
                 return false
@@ -4031,7 +4176,9 @@ extension Substring {
 
 extension HostAgent: FingerprintGuest {
     func fingerprintShell(_ command: String, asRoot: Bool) async throws -> ShellResult {
-        asRoot ? try await root(command) : try await adbShell(command)
+        // Android lets only root manage fingerprints from its shell.
+        guard hasRoot || !asRoot else { throw AvoError.fingerprint(.unsupported) }
+        return asRoot ? try await root(command) : try await adbShell(command)
     }
 
     func fingerprintPush(_ data: Data, to path: String) async throws {

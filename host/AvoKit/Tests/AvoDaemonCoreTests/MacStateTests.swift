@@ -39,6 +39,13 @@ import Testing
         #expect(MacState.autoTimeZoneOffCommand == "cmd time_zone_detector set_auto_detection_enabled false")
     }
 
+    /// Android refuses the detector's manual choice and the clock's broadcast from the shell user.
+    @Test func anAndroidWithoutSuGetsWhatTheShellMayDo() {
+        #expect(MacState.timeZoneCommand("Asia/Jakarta", asRoot: false) == "cmd alarm set-timezone Asia/Jakarta")
+        #expect(MacState.clockCommand(uses24HourClock: true, asRoot: false) == "settings put system time_12_24 24")
+        #expect(MacState.clockCommand(uses24HourClock: false, asRoot: false) == "settings put system time_12_24 12")
+    }
+
     // MARK: Clock
 
     @Test func clockSettingAndItsBroadcast() {
