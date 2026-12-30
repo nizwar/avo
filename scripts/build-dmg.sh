@@ -35,7 +35,8 @@
 #      hypervisor entitlement);
 #   4. dmgbuild with scripts/dmg/settings.py (a virtual environment with
 #      dmgbuild is created in build/dmg-venv when none is there);
-#   5. checks: the image verifies and the app inside it still validates.
+#   5. checks: the image verifies, the app inside it still validates and its
+#      avoctl starts.
 #
 # An ad hoc build makes testers confirm the first open in System Settings ›
 # Privacy & Security. A Developer ID build, notarized, opens like any app
@@ -108,13 +109,15 @@ entitlements() {
   [[ -s "$plist" ]] && /usr/libexec/PlistBuddy -c "Delete :com.apple.security.get-task-allow" "$plist" >/dev/null 2>&1 || true
   printf '%s' "$plist"
 }
+# sign <item> <name for its entitlements file> [<identifier, without an Info.plist to name it>]
 sign() {
-  local path="$1" plist
+  local path="$1" plist flags=("${SIGN_FLAGS[@]}")
+  [[ -n "${3:-}" ]] && flags+=(--identifier "$3")
   plist="$(entitlements "$1" "$2")"
   if [[ -s "$plist" ]]; then
-    codesign --force "${SIGN_FLAGS[@]}" --sign "$IDENTITY" --entitlements "$plist" "$path"
+    codesign --force "${flags[@]}" --sign "$IDENTITY" --entitlements "$plist" "$path"
   else
-    codesign --force "${SIGN_FLAGS[@]}" --sign "$IDENTITY" "$path"
+    codesign --force "${flags[@]}" --sign "$IDENTITY" "$path"
   fi
 }
 # What Xcode makes of the AvoKit package carries SwiftPM's identifiers
@@ -157,7 +160,9 @@ done
 sign_as "$APP/Contents/Resources/bluetooth/rootcanal" com.avodroid.rootcanal
 [[ -d "$APP/Contents/Library/Shim/AvoShim.app" ]] && sign "$APP/Contents/Library/Shim/AvoShim.app" shim
 sign "$APP/Contents/Library/Helpers/AvoDaemon.app" daemon
-sign_as "$APP/Contents/MacOS/avoctl" com.avodroid.avoctl
+# Like the app and the daemon, not sign_as: avoctl loads AvoHostKit.framework,
+# which the hardened runtime refuses when both are signed ad hoc (no team).
+sign "$APP/Contents/MacOS/avoctl" avoctl com.avodroid.avoctl
 sign_as "$APP/Contents/MacOS/avo-vmm" com.avodroid.avo-vmm
 sign "$APP" app
 codesign --verify --deep --strict "$APP"
@@ -234,6 +239,10 @@ if [[ "$NOTARIZE" == 1 ]]; then
 fi
 MOUNT="$(hdiutil attach -nobrowse -readonly "$DMG" | awk -F'\t' '/\/Volumes\//{print $NF}' | tail -1)"
 codesign --verify --deep --strict "$MOUNT/Avo.app"
+# A valid signature does not mean that macOS loads its libraries. Without
+# arguments avoctl prints its usage and asks no daemon.
+"$MOUNT/Avo.app/Contents/MacOS/avoctl" > /dev/null \
+  || { hdiutil detach "$MOUNT" -quiet; echo "avoctl in the disk image does not start"; exit 1; }
 if [[ "$NOTARIZE" == 1 ]]; then
   # What Gatekeeper says to a download: "Notarized Developer ID".
   spctl --assess --type execute -vv "$MOUNT/Avo.app" 2>&1 | sed 's/^/   /'
