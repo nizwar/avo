@@ -1,0 +1,129 @@
+Follow an invariant position through local variables
+
+Games draw leaves and grass twice: their depth first, then their colour
+where the depth is equal. The two vertex shaders work out the same position
+(marked invariant) but are written differently, and SPIRV-Cross then groups
+the steps into Metal statements differently. Metal fuses a multiply and an
+add within a statement, so the two positions differ in the last bit, the
+depth is not equal, and the leaves have black holes (Unreal Engine 4).
+
+SPIRV-Cross gives each step of an invariant value a statement of its own for
+this reason, but lost track when a value went through a local variable or a
+Phi, which is how ANGLE and games write their shaders. Now what is stored in
+such a variable counts as invariant too. Steps inside a function the shader
+calls are not followed: both shaders bring the same function.
+
+Found and first fixed in Mini by ohaiibuzzle, who has every step of such a
+shader written this way (https://github.com/ohaiibuzzle/mini-android-emulator-mac,
+commit "waving foliage no longer renders with black holes"). SPIRV-Cross'
+force_temporary, which that takes, does not compile for a column of a
+row-major matrix.
+
+diff --git a/spirv_cross.cpp b/spirv_cross.cpp
+index 866981d..c61e347 100644
+--- a/spirv_cross.cpp
++++ b/spirv_cross.cpp
+@@ -2590,7 +2590,9 @@ void Compiler::inherit_expression_dependencies(uint32_t dst, uint32_t source_exp
+ {
+ 	auto *ptr_e = maybe_get<SPIRExpression>(dst);
+ 
+-	if (is_position_invariant() && ptr_e && maybe_get<SPIRExpression>(source_expression))
++	auto *source_variable = maybe_get<SPIRVariable>(source_expression);
++	if (is_position_invariant() && ptr_e &&
++	    (maybe_get<SPIRExpression>(source_expression) || (source_variable && source_variable->phi_variable)))
+ 	{
+ 		auto &deps = ptr_e->invariance_dependencies;
+ 		if (std::find(deps.begin(), deps.end(), source_expression) == deps.end())
+diff --git a/spirv_cross.hpp b/spirv_cross.hpp
+index 5093716..c184ceb 100644
+--- a/spirv_cross.hpp
++++ b/spirv_cross.hpp
+@@ -924,6 +924,8 @@ protected:
+ 	std::unordered_set<uint32_t> suppressed_usage_tracking;
+ 	std::unordered_set<uint32_t> hoisted_temporaries;
+ 	std::unordered_set<uint32_t> forced_invariant_temporaries;
++	// Avo: local variables (Phi variables too) whose value ends up in an invariant variable.
++	std::unordered_set<uint32_t> invariant_locals;
+ 
+ 	Bitset active_input_builtins;
+ 	Bitset active_output_builtins;
+diff --git a/spirv_glsl.cpp b/spirv_glsl.cpp
+index 5392bd7..c181c10 100644
+--- a/spirv_glsl.cpp
++++ b/spirv_glsl.cpp
+@@ -12075,11 +12075,31 @@ void CompilerGLSL::disallow_forwarding_in_expression_chain(const SPIRExpression
+ 			force_temporary_and_recompile(expr.self);
+ 		forced_invariant_temporaries.insert(expr.self);
+ 
++		// Avo: a value that was in a local variable is as invariant as what was stored there.
++		if (expr.loaded_from)
++			follow_invariance_into_local(expr.loaded_from);
++
+ 		for (auto &dependent : expr.invariance_dependencies)
+-			disallow_forwarding_in_expression_chain(get<SPIRExpression>(dependent));
++		{
++			if (auto *dependent_expr = maybe_get<SPIRExpression>(dependent))
++				disallow_forwarding_in_expression_chain(*dependent_expr);
++			else
++				follow_invariance_into_local(dependent);
++		}
+ 	}
+ }
+ 
++// Avo: from now on, what is stored in this local variable is written as an invariant output is
++// (handle_store_to_invariant_variable). Stores before this point were already emitted, so compile again.
++void CompilerGLSL::follow_invariance_into_local(uint32_t variable_id)
++{
++	auto *var = maybe_get<SPIRVariable>(variable_id);
++	if (!var || !(var->phi_variable || var->storage == StorageClassFunction || var->storage == StorageClassPrivate))
++		return;
++	if (invariant_locals.insert(variable_id).second)
++		force_recompile_guarantee_forward_progress();
++}
++
+ void CompilerGLSL::handle_store_to_invariant_variable(uint32_t store_id, uint32_t value_id)
+ {
+ 	// Variables or access chains marked invariant are complicated. We will need to make sure the code-gen leading up to
+@@ -12090,11 +12110,20 @@ void CompilerGLSL::handle_store_to_invariant_variable(uint32_t store_id, uint32_
+ 	// It is uncertain if this is enough to support invariant in all possible cases, but it should be good enough
+ 	// for all reasonable uses of invariant.
+ 	if (!has_decoration(store_id, DecorationInvariant))
+-		return;
++	{
++		// Avo: a local variable that feeds an invariant one counts too, and a part of it (an access chain).
++		auto *backing = invariant_locals.empty() ? nullptr : maybe_get_backing_variable(store_id);
++		if (!backing || invariant_locals.count(backing->self) == 0)
++			return;
++	}
+ 
+ 	auto *expr = maybe_get<SPIRExpression>(value_id);
+ 	if (!expr)
++	{
++		// Avo: a Phi variable, or nothing to follow (a constant, an input).
++		follow_invariance_into_local(value_id);
+ 		return;
++	}
+ 
+ 	disallow_forwarding_in_expression_chain(*expr);
+ }
+@@ -17518,6 +17547,8 @@ void CompilerGLSL::flush_phi(BlockID from, BlockID to)
+ 				// use this to emit ESSL 1.0 compliant increments/decrements.
+ 				auto lhs = to_expression(phi.function_variable);
+ 
++				handle_store_to_invariant_variable(phi.function_variable, phi.local_variable);
++
+ 				string rhs;
+ 				if (temporary_phi_variables.count(phi.local_variable))
+ 					rhs = join("_", phi.local_variable, "_copy");
+diff --git a/spirv_glsl.hpp b/spirv_glsl.hpp
+index 776ab8a..0ef4031 100644
+--- a/spirv_glsl.hpp
++++ b/spirv_glsl.hpp
+@@ -1047,6 +1047,7 @@ protected:
+ 	void convert_non_uniform_expression(std::string &expr, uint32_t ptr_id);
+ 
+ 	void handle_store_to_invariant_variable(uint32_t store_id, uint32_t value_id);
++	void follow_invariance_into_local(uint32_t variable_id);
+ 	void disallow_forwarding_in_expression_chain(const SPIRExpression &expr);
+ 
+ 	bool expression_is_constant_null(uint32_t id) const;

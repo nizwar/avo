@@ -6,6 +6,16 @@ number (`CFBundleVersion`) that only goes up; see
 [docs/versioning.md](docs/versioning.md). Releases up to build 113 were
 named "Preview N".
 
+## Unreleased
+
+### Fixed
+
+- Black holes that flicker in leaves and grass as they sway: the GPU drew
+  the same leaf in two slightly different places, in games that draw its
+  depth first (Unreal Engine 4 games do). Each game prepares its shaders
+  once more after this update, so its first minutes can stutter. Thanks to
+  @ohaiibuzzle, whose Mini found the cause.
+
 ## 1.2.0 (build 130)
 
 ### New

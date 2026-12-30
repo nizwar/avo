@@ -196,17 +196,29 @@ GLES 3.2 and Vulkan 1.3.
   from source by `scripts/build-gfxstream.sh`, `make gfxstream`): gfxstream's
   host backend at the snapshot the Android Emulator 37.1 has (emu-main-dev
   `ec3143b`, built standalone, so it needs only the system's libraries), the
-  Khronos Vulkan loader 1.4.365 and MoltenVK 1.4.0 (the release binary), in
+  Khronos Vulkan loader 1.4.365 and MoltenVK 1.4.0, in
   the emulator's layout (`lib64/`, `lib64/vulkan/`), its `source.properties`
   saying `Pkg.Desc=Avo GPU renderer…` and `Pkg.Revision=avo.N`, which keys
-  the shader cache. Avo's build carries two patches
+  the shader cache. gfxstream carries two patches
   (`scripts/gfxstream-patches`, tested by their `tests/run.sh`): a sequence
   gate that keeps a guest process's commands in order, and can let go of
   numbers guest threads took but never sent (`AVO_GFXSTREAM_SEQNO_SKIP_MS`,
   0 by default, which never skips: Avo's guest layer keeps that deadlock
   away, and a host too busy to take a sent number in time would run commands
   out of order); and one that hides the linear ASTC sampling avo-vmm's layer
-  reports (below) from the guest. A development build passes it unless
+  reports (below) from the guest. MoltenVK carries two as well
+  (`scripts/moltenvk-patches`, tested by their `tests/run.sh`). One
+  closes the black holes in leaves and grass (Unreal Engine 4): a game draws
+  them twice, their depth, then their colour where the depth is equal, with
+  two vertex shaders that work out the same `invariant` position but are
+  written differently. SPIRV-Cross grouped the steps into Metal statements
+  differently as soon as the position went through a local variable, Metal
+  fuses a multiply and an add within a statement, and the two positions
+  differed in the last bit. SPIRV-Cross (`scripts/moltenvk-patches/spirv-cross`)
+  now follows the position through such variables and gives each of its steps
+  a statement. The other patch puts the patches' checksum into the device's
+  `pipelineCacheUUID`, so apps drop the MSL an unpatched MoltenVK left in
+  their caches (below). A development build passes the renderer unless
   `defaults write com.avodroid.daemon AvoAndroidEmulator <dir>` names another,
   with an Android Emulator 37 or later (`~/Library/Android/sdk/emulator`) as
   the fallback; a release (Developer ID) loads only its own renderer and
