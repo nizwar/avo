@@ -10,7 +10,9 @@ import Foundation
 public struct AndroidDataManifest: Codable, Equatable, Sendable {
     public static let formatName = "avo-android-data"
     /// Readers refuse a higher version: a newer Avo changed what the folder holds.
-    public static let formatVersion = 1
+    /// 2: the data of a Generic System Image, which an Avo that does not know
+    /// them would start with Android's own image, and damage for good.
+    public static let formatVersion = 2
 
     public var format: String
     public var formatVersion: Int
@@ -30,12 +32,17 @@ public struct AndroidDataManifest: Codable, Equatable, Sendable {
     /// Google apps are in this Android (Settings › Google Apps).
     public var googleApps: Bool?
     public var avoVersion: String?
+    /// The Generic System Image the data belongs to (`AndroidImageSummary.systemID`)
+    /// and its name; nil for Android's own images.
+    public var system: String?
+    public var systemName: String?
 
     public init(id: UUID = UUID(), createdAt: Date = Date(), lastUsedAt: Date? = nil, lastMac: String? = nil,
                 android: AndroidRelease? = nil, build: String? = nil, diskBytes: Int64? = nil, storageCreated: Bool = false,
-                googleApps: Bool? = nil, avoVersion: String? = nil) {
+                googleApps: Bool? = nil, avoVersion: String? = nil, system: String? = nil, systemName: String? = nil) {
         format = Self.formatName
-        formatVersion = Self.formatVersion
+        // Data every Avo can use says so (an older one may get the folder).
+        formatVersion = system == nil ? 1 : Self.formatVersion
         self.id = id
         self.createdAt = Self.wholeSeconds(createdAt)
         self.lastUsedAt = lastUsedAt.map(Self.wholeSeconds)
@@ -46,6 +53,8 @@ public struct AndroidDataManifest: Codable, Equatable, Sendable {
         self.storageCreated = storageCreated
         self.googleApps = googleApps
         self.avoVersion = avoVersion
+        self.system = system
+        self.systemName = systemName
     }
 
     public static func wholeSeconds(_ date: Date) -> Date { Date(timeIntervalSince1970: date.timeIntervalSince1970.rounded(.down)) }
@@ -154,13 +163,14 @@ public struct AndroidDataFolder: Sendable {
                                   diskBytes: disk, allocatedBytes: usage().allocated,
                                   created: exists ? Self.isWritten(dataDisk) : (manifest?.storageCreated ?? false),
                                   createdAt: manifest?.createdAt, lastUsedAt: manifest?.lastUsedAt, lastMac: manifest?.lastMac,
-                                  googleApps: manifest?.googleApps)
+                                  googleApps: manifest?.googleApps, system: manifest?.system)
     }
 
     /// Why this Mac cannot use the data (nil: it can): a format it does not
     /// read, files that belong to it gone, or an Android newer than every
-    /// image here (`images`, newest first).
-    public func problem(images: [AndroidImageSummary]) -> StorageProblem? {
+    /// image here (`images`, newest first), or data of another system than
+    /// `system` (nil: Android's own images).
+    public func problem(images: [AndroidImageSummary], system: String? = nil) -> StorageProblem? {
         let manifest: AndroidDataManifest?
         do {
             manifest = try AndroidDataManifest.load(from: url)
@@ -178,10 +188,23 @@ public struct AndroidDataFolder: Sendable {
             let missing = ["userdata.img", "cuttlefish/metadata.img"].filter { !FileManager.default.fileExists(atPath: url.appending(path: $0).path) }
             if !missing.isEmpty { return .incomplete(path: url.path, missing: missing) }
         }
+        if let problem = Self.otherSystemProblem(data: manifest, system: system, images: images) { return problem }
         if created, let newest = newestAndroid(manifest: manifest) {
-            return Self.newerAndroidProblem(data: newest.release, build: newest.build, images: images, starting: nil)
+            return Self.newerAndroidProblem(data: newest.release, build: newest.build, images: images.filter { $0.systemID == system },
+                                            starting: nil)
         }
         return nil
+    }
+
+    /// Data (its manifest; nil: none, as in Avo's own storage before Android
+    /// ever started) refused because it belongs to another system than `system`.
+    static func otherSystemProblem(data manifest: AndroidDataManifest?, system: String?, images: [AndroidImageSummary]) -> StorageProblem? {
+        guard manifest?.system != system else { return nil }
+        func name(_ id: String?, _ fallback: String?) -> String {
+            guard let id else { return String(localized: "Android’s own image", bundle: .avoKit) }
+            return images.first { $0.systemID == id }?.name ?? fallback ?? id
+        }
+        return .otherSystem(data: name(manifest?.system, manifest?.systemName ?? manifest?.android?.name), starting: name(system, nil))
     }
 
     /// Data from `data` refused for this Mac's images (newest first), or for
@@ -207,5 +230,17 @@ extension AndroidImageStore {
         guard let record = dataRecord() else { return nil }
         return AndroidDataFolder.newerAndroidProblem(data: record.release, build: record.build, images: installed(override: override),
                                                      starting: image)
+    }
+
+    /// Refuses to start `image` on the data of another system: a Generic
+    /// System Image starts only with data made for it, and Android's own
+    /// images never with that. Asked of the folder itself and of the record
+    /// that says where it is.
+    public func otherSystemProblem(starting image: AndroidImageSummary, override: String?) -> StorageProblem? {
+        let images = installed(override: override) + [image]
+        let manifest = try? AndroidDataManifest.load(from: paths.data)
+        if let problem = AndroidDataFolder.otherSystemProblem(data: manifest, system: image.systemID, images: images) { return problem }
+        guard paths.dataSystem != image.systemID else { return nil }
+        return AndroidDataFolder.otherSystemProblem(data: AndroidDataManifest(system: paths.dataSystem), system: image.systemID, images: images)
     }
 }

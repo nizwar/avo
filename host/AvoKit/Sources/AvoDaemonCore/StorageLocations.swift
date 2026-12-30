@@ -17,6 +17,8 @@ actor StorageLocations {
     let paths: AvoPaths
     /// The Android images on this Mac, newest first (data from a newer Android is refused).
     private let images: @Sendable () -> [AndroidImageSummary]
+    /// The image Android starts with next (`StorageChangeAction.followImage`).
+    private let nextImage: @Sendable () -> AndroidImageSummary?
     /// What DiskArbitration must not let go now.
     nonisolated let volumeGuard = VolumeGuard()
     private(set) var change: StorageChangeProgress?
@@ -29,12 +31,20 @@ actor StorageLocations {
     private let destinationVolume: @Sendable (URL) -> VolumeSummary?
 
     init(paths: AvoPaths, cloning: Bool = true, destinationVolume: @escaping @Sendable (URL) -> VolumeSummary? = { volumeSummary(for: $0) },
+         nextImage: @escaping @Sendable () -> AndroidImageSummary? = { nil },
          images: @escaping @Sendable () -> [AndroidImageSummary]) {
         self.paths = paths
         self.cloning = cloning
         self.destinationVolume = destinationVolume
         self.images = images
+        self.nextImage = nextImage
     }
+
+    /// Avo's own storage for the data in use: a Generic System Image's data
+    /// has a folder of its own, never the one of Android's own images.
+    private var own: URL { paths.ownData(of: paths.dataSystem) }
+
+    private func isOwn(_ folder: URL) -> Bool { folder.standardizedFileURL.path == own.standardizedFileURL.path }
 
     /// Room kept free on the destination beyond what a move copies.
     static let spareBytes: Int64 = 1_000_000_000
@@ -52,7 +62,19 @@ actor StorageLocations {
     /// Finds the data folder, and notes where it is now when its volume was
     /// renamed or mounted elsewhere. Avo's own storage needs no finding.
     func resolve() -> Resolution {
-        guard var record = StorageLocationRecord.load(paths) else { return Resolution(folder: paths.vm, problem: nil, record: nil) }
+        guard let record = StorageLocationRecord.load(paths) else { return Resolution(folder: paths.vm, problem: nil, record: nil) }
+        let resolution = resolve(record)
+        if let now = resolution.record, now != record {
+            do { try now.save(paths) } catch {
+                logger.error("could not note where Android's data is: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        return resolution
+    }
+
+    /// Finds the folder of `record`, with the record as it should be now.
+    private func resolve(_ record: StorageLocationRecord) -> Resolution {
+        var record = record
         var found: URL?
         var stale = false
         if let bookmark = record.bookmark,
@@ -80,10 +102,7 @@ actor StorageLocations {
         if !moved { found = URL(filePath: record.path, directoryHint: .isDirectory) }
         if moved || stale || record.bookmark == nil {
             logger.notice("Android's data is at \(path, privacy: .public) now (was \(record.path, privacy: .public))")
-            record = Self.record(for: found, id: record.dataID, chosenAt: record.chosenAt)
-            do { try record.save(paths) } catch {
-                logger.error("could not note where Android's data is: \(error.localizedDescription, privacy: .public)")
-            }
+            record = Self.record(for: found, id: record.dataID, system: record.system, chosenAt: record.chosenAt)
         }
         return Resolution(folder: found, problem: nil, record: record)
     }
@@ -144,7 +163,7 @@ actor StorageLocations {
     }
 
     /// A record for the folder: its path, a bookmark and its volume.
-    static func record(for folder: URL, id: UUID?, chosenAt: Date = Date()) -> StorageLocationRecord {
+    static func record(for folder: URL, id: UUID?, system: String? = nil, chosenAt: Date = Date()) -> StorageLocationRecord {
         let volume = volumeSummary(for: folder)
         let path = folder.standardizedFileURL.path
         var inVolume: String?
@@ -152,7 +171,7 @@ actor StorageLocations {
         let bookmark = try? folder.bookmarkData(options: [], includingResourceValuesForKeys: [.volumeNameKey, .volumeUUIDStringKey],
                                                 relativeTo: nil)
         return StorageLocationRecord(path: path, bookmark: bookmark, volumeName: volume?.name, volumeUUID: volume?.uuid,
-                                     pathInVolume: inVolume, dataID: id, chosenAt: chosenAt)
+                                     pathInVolume: inVolume, dataID: id, system: system, chosenAt: chosenAt)
     }
 
     // MARK: Volumes
@@ -225,7 +244,7 @@ actor StorageLocations {
 
     func status() -> StorageLocationStatus {
         let resolution = resolve()
-        let isInternal = resolution.record == nil
+        let isInternal = isOwn(resolution.folder)
         var status = StorageLocationStatus(path: resolution.folder.standardizedFileURL.path, isInternal: isInternal,
                                            volumeName: resolution.record?.volumeName, problem: resolution.problem, change: change)
         if resolution.problem == nil {
@@ -236,11 +255,11 @@ actor StorageLocations {
             status.data?.checkpoints = CheckpointStore.count(in: resolution.folder)
         }
         if !isInternal {
-            let own = AndroidDataFolder(paths.vm)
-            if FileManager.default.fileExists(atPath: own.dataDisk.path) {
-                status.internalCopy = own.summary(manifest: try? AndroidDataManifest.load(from: paths.vm))
+            let copy = AndroidDataFolder(own)
+            if FileManager.default.fileExists(atPath: copy.dataDisk.path) {
+                status.internalCopy = copy.summary(manifest: try? AndroidDataManifest.load(from: own))
                 // Removing the copy removes them too (Settings › Storage says so).
-                status.internalCopy?.checkpoints = CheckpointStore.count(in: paths.vm)
+                status.internalCopy?.checkpoints = CheckpointStore.count(in: own)
             }
         }
         status.space = Self.space(on: status.volume, name: status.volumeName, androidRuns: androidRuns, writesWait: writesWait)
@@ -271,8 +290,8 @@ actor StorageLocations {
             logger.error("a checkpoint restore was cut short and is not finished")
             throw AvoError.internalError(RestoreJournal.cutShortMessage)
         }
-        guard resolution.record != nil else { return }
-        if let problem = AndroidDataFolder(resolution.folder).problem(images: []) { throw AvoError.storage(problem) }
+        guard let record = resolution.record else { return }
+        if let problem = AndroidDataFolder(resolution.folder).problem(images: [], system: record.system) { throw AvoError.storage(problem) }
     }
 
     /// Notes in the folder's manifest who used it and with which Android, and
@@ -286,7 +305,7 @@ actor StorageLocations {
         do {
             manifest = try AndroidDataManifest.load(from: folder)
         } catch .missing {
-            manifest = AndroidDataManifest()
+            manifest = AndroidDataManifest(system: paths.dataSystem)
         } catch {
             return
         }
@@ -323,16 +342,17 @@ actor StorageLocations {
         let current = resolve()
         let currentFolder = AndroidDataFolder(current.folder)
         let currentAvailable = current.problem == nil
-        let ownPath = paths.vm.standardizedFileURL.path
+        let own = self.own
+        let ownPath = own.standardizedFileURL.path
         var issues: [StorageIssue] = []
         let chosen: URL
         var folder: URL
         if let path, !path.isEmpty {
             chosen = URL(filePath: path, directoryHint: .isDirectory).standardizedFileURL
-            folder = chosen.path == ownPath ? paths.vm : Self.dataFolder(for: chosen)
+            folder = chosen.path == ownPath ? own : Self.dataFolder(for: chosen)
         } else {
-            chosen = paths.vm
-            folder = paths.vm
+            chosen = own
+            folder = own
         }
         folder = folder.standardizedFileURL
         let isInternal = folder.path == ownPath
@@ -365,7 +385,7 @@ actor StorageLocations {
             existing = target.summary(manifest: manifest)
             // Replacing Avo's own copy erases them with it (the sheet says so).
             existing?.checkpoints = CheckpointStore.count(in: folder)
-            problem = target.problem(images: images())
+            problem = target.problem(images: images(), system: paths.dataSystem)
         }
         let usage = currentAvailable ? currentFolder.usage() : (allocated: Int64(0), logical: Int64(0))
         var moveBytes = usage.allocated
@@ -452,6 +472,9 @@ actor StorageLocations {
         case adopted(AndroidDataManifest?)
         /// No data yet: Android creates its storage at `gb` at its next start.
         case fresh(gb: Int)
+        /// The data of the image Android starts with next, new at `gb` or
+        /// (nil) as that image left it.
+        case followed(AndroidDataManifest?, gb: Int?)
     }
 
     func cancel() {
@@ -519,18 +542,19 @@ actor StorageLocations {
             let source = resolve().folder
             // Half of a checkpoint's disks would travel as Android's data.
             if RestoreJournal.exists(in: source) { throw AvoError.internalError(RestoreJournal.cutShortMessage) }
-            if replacing { try removeData(in: paths.vm) }
+            if replacing { try removeData(in: own) }
             let carried = checkpoints?.comeAlong == true ? CheckpointStore.movable(in: source).files : []
             try await copyData(from: source, to: destination, checkpoints: carried, id: request.id, publish: publish)
-            var manifest = (try? AndroidDataManifest.load(from: source)) ?? AndroidDataManifest()
+            var manifest = (try? AndroidDataManifest.load(from: source)) ?? AndroidDataManifest(system: paths.dataSystem)
             if manifest.diskBytes == nil { manifest.diskBytes = DataDiskStore.size(AndroidDataFolder(source).dataDisk) }
             try manifest.write(to: destination)
             publish(StorageChangeProgress(id: request.id, phase: .switching))
-            try use(destination, isInternal: candidate.isInternal, id: manifest.id)
+            let old = own
+            try use(destination, system: paths.dataSystem, id: manifest.id)
             if !keepOldCopy {
                 publish(StorageChangeProgress(id: request.id, phase: .removingOld))
                 try removeData(in: source)
-                if source.standardizedFileURL.path != paths.vm.standardizedFileURL.path { Self.removeIfEmpty(source) }
+                if source.standardizedFileURL.path != old.standardizedFileURL.path { Self.removeIfEmpty(source) }
             }
             let left = checkpoints.map { $0.comeAlong ? "came along" : keepOldCopy ? "stayed with the old copy" : "went with the old copy" }
             logger.notice("moved Android's data to \(destination.path, privacy: .public) (old copy \(keepOldCopy ? "kept" : "removed", privacy: .public); its \(checkpoints?.count ?? 0) checkpoints \(left ?? "-", privacy: .public))")
@@ -548,7 +572,7 @@ actor StorageLocations {
                 try made.write(to: destination)
                 manifest = made
             }
-            try use(destination, isInternal: candidate.isInternal, id: manifest?.id)
+            try use(destination, system: paths.dataSystem, id: manifest?.id)
             logger.notice("using the Android data at \(destination.path, privacy: .public)")
             return .adopted(manifest)
         case .startFresh(let gb):
@@ -558,24 +582,73 @@ actor StorageLocations {
                 throw AvoError.internalError(String(localized: "Avo’s own storage holds a copy of Android’s data already. Use it, or replace it.", bundle: .avoKit))
             }
             publish(StorageChangeProgress(id: request.id, phase: .switching))
-            if replacing { try removeData(in: paths.vm) }
-            try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
-            let manifest = AndroidDataManifest(diskBytes: VMConfig.dataDiskBytes(gb: gb))
-            try manifest.write(to: destination)
-            try use(destination, isInternal: candidate.isInternal, id: manifest.id)
+            if replacing { try removeData(in: own) }
+            let manifest = try startData(in: destination, gb: gb, system: paths.dataSystem)
+            try use(destination, system: paths.dataSystem, id: manifest.id)
             logger.notice("Android's data starts fresh at \(destination.path, privacy: .public)")
             return .fresh(gb: gb)
+        case .followImage(let gb):
+            return try followImage(gb: gb, id: request.id, publish: publish)
         }
     }
 
+    /// Makes `folder` one that Android's data can start in.
+    private func startData(in folder: URL, gb: Int, system: String?) throws -> AndroidDataManifest {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let name = system.flatMap { id in images().first { $0.systemID == id }?.name }
+        let manifest = AndroidDataManifest(diskBytes: VMConfig.dataDiskBytes(gb: gb), system: system, systemName: name)
+        try manifest.write(to: folder)
+        return manifest
+    }
+
     /// Android's data is in `folder` from now on.
-    private func use(_ folder: URL, isInternal: Bool, id: UUID?) throws {
-        if isInternal {
+    private func use(_ folder: URL, system: String?, id: UUID?) throws {
+        if folder.standardizedFileURL.path == paths.vm.standardizedFileURL.path {
             try StorageLocationRecord.remove(paths)
         } else {
-            try Self.record(for: folder, id: id).save(paths)
+            try Self.record(for: folder, id: id, system: system).save(paths)
         }
     }
+
+    /// The data of the image Android starts with next: where it was left
+    /// (AndroidDataPlaces), or new data the first time. What Android used
+    /// until now is not touched; its place is noted before the change, so
+    /// that nothing is lost wherever this stops.
+    private func followImage(gb: Int, id: UUID, publish: (StorageChangeProgress) -> Void) throws -> Outcome {
+        guard let image = nextImage() else { throw AvoError.imageMissing }
+        let system = image.systemID, now = StorageLocationRecord.load(paths)
+        guard system != now?.system else {
+            return .followed(try? AndroidDataManifest.load(from: resolve().folder), gb: nil)
+        }
+        var places = AndroidDataPlaces.load(paths)
+        var folder = paths.ownData(of: system)
+        if let place = places[system] {
+            let resolution = resolve(place)
+            if let problem = resolution.problem { throw AvoError.storage(problem) }
+            folder = resolution.folder
+        }
+        let data = AndroidDataFolder(folder)
+        let isInternal = folder.standardizedFileURL.path == paths.ownData(of: system).standardizedFileURL.path
+        // Android's own storage has no manifest before Android's first start.
+        let starts = system == nil ? !FileManager.default.fileExists(atPath: data.dataDisk.path) && isInternal : !data.holdsData
+        if !starts, let problem = data.problem(images: images(), system: system) { throw AvoError.storage(problem) }
+        if starts, let volume = Self.volumeSummary(for: folder) {
+            guard volume.freeBytes >= Self.freshBytes else {
+                throw AvoError.internalError(String(localized: "New Android data needs \(Self.bytes(Self.freshBytes)) free on “\(volume.name)”, which has \(Self.bytes(volume.freeBytes)).", bundle: .avoKit))
+            }
+        }
+        publish(StorageChangeProgress(id: id, phase: .switching))
+        var manifest = try? AndroidDataManifest.load(from: folder)
+        if starts, system != nil { manifest = try startData(in: folder, gb: gb, system: system) }
+        places[now?.system] = now
+        try places.save(paths)
+        try use(folder, system: system, id: manifest?.id)
+        logger.notice("Android's data follows \(image.name, privacy: .public): \(folder.path, privacy: .public) (\(starts ? "new" : "as it was left", privacy: .public))")
+        return .followed(starts ? nil : manifest, gb: starts ? gb : nil)
+    }
+
+    /// Room a new Android needs to get through its first start.
+    static let freshBytes: Int64 = 8_000_000_000
 
     /// Folder a move copies into, beside the data's place: nothing in it
     /// counts as Android's data until the copy is checked and moved in.
@@ -724,7 +797,7 @@ actor StorageLocations {
             if move.createdFolder { Self.removeIfEmpty(folder) }
         }
         saveMoves(kept)
-        for folder in Set([paths.vm.standardizedFileURL, paths.data.standardizedFileURL]) {
+        for folder in Set([paths.vm.standardizedFileURL, own.standardizedFileURL, paths.data.standardizedFileURL]) {
             _ = Self.removeStaging(in: folder, logger: logger)
         }
     }
@@ -763,8 +836,9 @@ actor StorageLocations {
 
     /// The copy kept in Avo's own storage, while another folder is used.
     func removeInternalCopy() throws {
-        guard !isChanging, StorageLocationRecord.load(paths) != nil else { return }
-        try removeData(in: paths.vm)
+        guard !isChanging, let record = StorageLocationRecord.load(paths),
+              !isOwn(URL(filePath: record.path, directoryHint: .isDirectory)) else { return }
+        try removeData(in: own)
         logger.notice("removed the copy of Android's data in Avo's own storage")
     }
 

@@ -229,7 +229,8 @@ public actor DaemonCore {
         registry = AppRegistry(paths: deps.paths)
         let paths = deps.paths
         let imageOverride = deps.imageOverride
-        let storage = StorageLocations(paths: paths) { AndroidImageStore(paths: paths).installed(override: imageOverride) }
+        let storage = StorageLocations(paths: paths, nextImage: { AndroidImageStore(paths: paths).imageForBoot(override: imageOverride) },
+                                       images: { AndroidImageStore(paths: paths).installed(override: imageOverride) })
         self.storage = storage
         let vm = VMManager(engine: deps.engine, paths: deps.paths, softwareVersion: deps.softwareVersion,
                            adbKey: deps.adbKey, bootTimeout: deps.bootTimeout,
@@ -2446,6 +2447,18 @@ extension DaemonCore {
         switch outcome {
         case .moved:
             break
+        case .followed(let manifest, let gb):
+            // The apps list and its shims wait for Android's next start, which
+            // knows what is installed (`syncApps`): a system that does not
+            // start, or a change back before it, costs no app its place in the Dock.
+            if let googleApps = manifest?.googleApps ?? gb.map({ _ in false }) {
+                if googleApps { new.gms = .bringYourOwn } else if new.gms == .bringYourOwn { new.gms = .none }
+            }
+            if let gb {
+                new.dataDiskGiB = gb
+            } else if let seen = DataDiskStore(paths: deps.paths).status().android, VMConfig.dataDiskRangeGB.contains(seen.settingsTotalGB) {
+                new.dataDiskGiB = seen.settingsTotalGB
+            }
         case .adopted(let manifest):
             if let googleApps = manifest?.googleApps {
                 if googleApps { new.gms = .bringYourOwn } else if new.gms == .bringYourOwn { new.gms = .none }

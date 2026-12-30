@@ -97,9 +97,9 @@ import Testing
         #expect(text.contains(#""formatVersion" : 1"#))
 
         // A newer Avo's folder, and something that is not Avo's at all.
-        try Data(#"{"format":"avo-android-data","formatVersion":2,"id":"\#(UUID())"}"#.utf8).write(to: folder.appending(path: "avo-data.json"))
-        #expect(throws: AndroidDataManifest.ReadError.unknownFormat(version: 2)) { try AndroidDataManifest.load(from: folder) }
-        #expect(AndroidDataFolder(folder).problem(images: []) == .unknownFormat(path: folder.path, version: 2))
+        try Data(#"{"format":"avo-android-data","formatVersion":3,"id":"\#(UUID())"}"#.utf8).write(to: folder.appending(path: "avo-data.json"))
+        #expect(throws: AndroidDataManifest.ReadError.unknownFormat(version: 3)) { try AndroidDataManifest.load(from: folder) }
+        #expect(AndroidDataFolder(folder).problem(images: []) == .unknownFormat(path: folder.path, version: 3))
         try Data(#"{"format":"something-else","formatVersion":1}"#.utf8).write(to: folder.appending(path: "avo-data.json"))
         #expect(throws: AndroidDataManifest.ReadError.unknownFormat(version: 1)) { try AndroidDataManifest.load(from: folder) }
         try FileManager.default.removeItem(at: folder.appending(path: "avo-data.json"))

@@ -203,7 +203,9 @@ public final class VMMEngine: VMEngine, @unchecked Sendable {
     /// the feature merely ignores the name, and Android would promise 3.2
     /// contexts it cannot make, so nothing is written for such an image.
     static func exposesES32(image: AndroidImage?) -> Bool {
-        (image?.sdk ?? 0) >= 36
+        // In a `user` build the layer that makes the promise good loads only
+        // in debuggable apps: every other app would be told 3.2 and get 3.1.
+        (image?.sdk ?? 0) >= 36 && image?.system?.isLocked != true
     }
 
     /// An image this Mac has already seen refuse the promise: the sync layer
