@@ -98,6 +98,9 @@ const HOLD_LIMIT: Duration = Duration::from_secs(1);
 /// with periods in it may go without playing one before it is replaced.
 const WATCH_INTERVAL: Duration = Duration::from_millis(100);
 const STALL_LIMIT: Duration = Duration::from_millis(500);
+/// How long a run without a queue waits before it asks Core Audio for its
+/// output again (no output device, or one that did not start).
+const REOPEN_INTERVAL: Duration = Duration::from_secs(2);
 /// A Core Audio start that takes longer than this goes into the log.
 const SLOW_START: Duration = Duration::from_millis(250);
 
@@ -782,76 +785,116 @@ fn start_speaker(state: &Arc<Mutex<State>>, id: u64, params: Params, tag: Arc<Ta
 }
 
 /// Opens and starts the Mac's output for one playback run, off the vCPU
-/// thread: the lead-in first, then the periods that waited.
+/// thread. Without one (no output device, or Core Audio could not start it)
+/// the run goes on on its clock and asks again every REOPEN_INTERVAL: Android
+/// may keep one stream open for hours, and would be silent for as long.
 fn open_speaker(state: Arc<Mutex<State>>, id: u64, params: Params, tag: Arc<Tag>) {
+    let weak = Arc::downgrade(&state);
+    drop(state);
     let _ = std::thread::Builder::new().name("avo-speaker".into()).spawn(move || {
-        let began = Instant::now();
-        let opened = open_queue(PLAYBACK, &params, &tag).and_then(|(queue, mut buffers)| {
-            if muted() {
-                unsafe { AudioQueueSetParameter(queue.0, QUEUE_VOLUME, 0.0) };
-            }
-            for _ in 0..params.lead_in_periods() {
-                let Some(buffer) = buffers.pop() else { break };
-                unsafe {
-                    std::ptr::write_bytes((*buffer.0).data as *mut u8, 0, params.period_bytes as usize);
-                    (*buffer.0).size = params.period_bytes;
-                    (*buffer.0).user_data = LEAD_IN_BUFFER;
-                    if AudioQueueEnqueueBuffer(queue.0, buffer.0, 0, std::ptr::null()) != 0 {
-                        (*buffer.0).user_data = std::ptr::null_mut();
-                        buffers.push(buffer);
-                    }
-                }
-            }
-            // The lead-in's buffers come back through `played` before the
-            // queue is installed; they wait in the run's idle list.
-            match unsafe { AudioQueueStart(queue.0, std::ptr::null()) } {
-                0 => Ok((queue, buffers)),
-                status => {
-                    unsafe { AudioQueueDispose(queue.0, 1) };
-                    Err(status)
-                }
-            }
-        });
-        if began.elapsed() > SLOW_START {
-            eprintln!("[vmm] sound: the Mac's audio output took {} ms to start", began.elapsed().as_millis());
-        } else if debug() {
-            eprintln!("[vmm] sound: output queue up in {:.1} ms", began.elapsed().as_secs_f64() * 1000.0);
-        }
+        let Some((queue, buffers)) = open_while_current(&weak, id, REOPEN_INTERVAL, || start_queue(&params, &tag)) else { return };
+        let Some(state) = weak.upgrade() else { return dispose(queue) };
         let mut guard = state.lock().unwrap();
-        let State { active, streams, .. } = &mut *guard;
-        let entry = &mut streams[PLAYBACK];
-        let current = entry.started && entry.audio.as_ref().is_some_and(|audio| audio.id == id);
-        match opened {
-            Ok((queue, buffers)) if current => {
-                let audio = entry.audio.as_mut().unwrap();
-                audio.queue = Some(queue);
-                audio.total = buffers.len() + params.lead_in_periods();
-                audio.idle.extend(buffers);
-                audio.heard = Instant::now();
-                let _ = active;
-                drop(guard);
-                // Paused while it opened: the gate's resume starts it again
-                // (and should the two cross, the watchdog does).
-                if crate::pause::is_paused() {
-                    unsafe { AudioQueuePause(queue.0) };
+        let entry = &mut guard.streams[PLAYBACK];
+        let Some(audio) = entry.audio.as_mut().filter(|audio| entry.started && audio.id == id) else {
+            drop(guard);
+            return dispose(queue);
+        };
+        audio.queue = Some(queue);
+        audio.total = buffers.len() + params.lead_in_periods();
+        audio.idle.extend(buffers);
+        audio.heard = Instant::now();
+        drop(guard);
+        // Paused while it opened: the gate's resume starts it again (and
+        // should the two cross, the watchdog does).
+        if crate::pause::is_paused() {
+            unsafe { AudioQueuePause(queue.0) };
+        }
+        spawn_watchdog(&state, id);
+        drop(tag);
+    });
+}
+
+/// `open`'s result once it succeeds, tried every `interval` for as long as
+/// playback run `id` lasts; None when the run ended first. The first failure
+/// and the recovery go into the log.
+fn open_while_current<T>(state: &Weak<Mutex<State>>, id: u64, interval: Duration, mut open: impl FnMut() -> Result<T, i32>) -> Option<T> {
+    let current = || {
+        state.upgrade().is_some_and(|state| {
+            let state = state.lock().unwrap();
+            let entry = &state.streams[PLAYBACK];
+            entry.started && entry.audio.as_ref().is_some_and(|audio| audio.id == id)
+        })
+    };
+    let mut failed = false;
+    loop {
+        match open() {
+            Ok(opened) => {
+                if failed {
+                    eprintln!("[vmm] sound: the Mac has an audio output again");
                 }
-                spawn_watchdog(&state, id);
+                return Some(opened);
             }
-            Ok((queue, _)) => {
-                drop(guard);
-                unsafe {
-                    AudioQueueStop(queue.0, 1);
-                    AudioQueueDispose(queue.0, 1);
-                }
-            }
-            Err(status) if current => {
-                drop(guard);
-                eprintln!("[vmm] sound: no audio output on the Mac (OSStatus {status}); running on a clock");
+            Err(status) if !failed && current() => {
+                failed = true;
+                eprintln!("[vmm] sound: no audio output on the Mac (OSStatus {status}); running on a clock until there is one");
             }
             Err(_) => {}
         }
-        drop(tag);
+        if !current() {
+            return None;
+        }
+        std::thread::sleep(interval);
+        if !current() {
+            return None;
+        }
+    }
+}
+
+/// The Mac's output, started: the lead-in first, then the run's periods.
+fn start_queue(params: &Params, tag: &Arc<Tag>) -> Result<(QueueRef, Vec<BufferRef>), i32> {
+    let began = Instant::now();
+    let opened = open_queue(PLAYBACK, params, tag).and_then(|(queue, mut buffers)| {
+        if muted() {
+            unsafe { AudioQueueSetParameter(queue.0, QUEUE_VOLUME, 0.0) };
+        }
+        for _ in 0..params.lead_in_periods() {
+            let Some(buffer) = buffers.pop() else { break };
+            unsafe {
+                std::ptr::write_bytes((*buffer.0).data as *mut u8, 0, params.period_bytes as usize);
+                (*buffer.0).size = params.period_bytes;
+                (*buffer.0).user_data = LEAD_IN_BUFFER;
+                if AudioQueueEnqueueBuffer(queue.0, buffer.0, 0, std::ptr::null()) != 0 {
+                    (*buffer.0).user_data = std::ptr::null_mut();
+                    buffers.push(buffer);
+                }
+            }
+        }
+        // The lead-in's buffers come back through `played` before the queue
+        // is installed; they wait in the run's idle list.
+        match unsafe { AudioQueueStart(queue.0, std::ptr::null()) } {
+            0 => Ok((queue, buffers)),
+            status => {
+                unsafe { AudioQueueDispose(queue.0, 1) };
+                Err(status)
+            }
+        }
     });
+    if began.elapsed() > SLOW_START {
+        eprintln!("[vmm] sound: the Mac's audio output took {} ms to start", began.elapsed().as_millis());
+    } else if debug() {
+        eprintln!("[vmm] sound: output queue up in {:.1} ms", began.elapsed().as_secs_f64() * 1000.0);
+    }
+    opened
+}
+
+/// Stops and frees a queue; never under the state's lock (callbacks in
+/// flight take it).
+fn dispose(queue: QueueRef) {
+    unsafe {
+        AudioQueueStop(queue.0, 1);
+        AudioQueueDispose(queue.0, 1);
+    }
 }
 
 /// Watches one playback run on a queue: a queue that stops handing buffers
@@ -1408,6 +1451,55 @@ mod tests {
     unsafe extern "C" {
         fn AudioQueueSetProperty(queue: AudioQueueRef, id: u32, data: *const c_void, size: u32) -> i32;
         fn AudioQueueGetProperty(queue: AudioQueueRef, id: u32, data: *mut c_void, size: *mut u32) -> i32;
+    }
+
+    /// A device whose playback runs as `id`, without a queue.
+    fn playing(id: u64) -> Arc<Mutex<State>> {
+        let mut state = State::default();
+        state.streams[PLAYBACK].started = true;
+        state.streams[PLAYBACK].audio = Some(Audio::new(id, None));
+        Arc::new(Mutex::new(state))
+    }
+
+    #[test]
+    fn a_run_without_an_output_asks_for_one_until_it_opens() {
+        let state = playing(7);
+        let mut tries = 0;
+        let opened = open_while_current(&Arc::downgrade(&state), 7, Duration::from_millis(1), || {
+            tries += 1;
+            if tries < 4 { Err(-1) } else { Ok("queue") }
+        });
+        assert_eq!((opened, tries), (Some("queue"), 4));
+    }
+
+    #[test]
+    fn a_run_that_ended_asks_for_no_output() {
+        let ends: [fn(&mut State); 3] = [
+            // Android stopped it.
+            |state| state.streams[PLAYBACK].started = false,
+            |state| state.streams[PLAYBACK].audio = None,
+            // Another run took its place.
+            |state| state.streams[PLAYBACK].audio = Some(Audio::new(8, None)),
+        ];
+        for end in ends {
+            let state = playing(7);
+            let mut tries = 0;
+            let opened = open_while_current(&Arc::downgrade(&state), 7, Duration::from_millis(1), || {
+                tries += 1;
+                if tries == 2 {
+                    end(&mut state.lock().unwrap());
+                }
+                Err::<(), i32>(-1)
+            });
+            assert_eq!((opened, tries), (None, 2));
+        }
+        // The device is gone (Android stopped).
+        let mut tries = 0;
+        let opened = open_while_current(&Weak::new(), 7, Duration::from_millis(1), || {
+            tries += 1;
+            Err::<(), i32>(-1)
+        });
+        assert_eq!((opened, tries), (None, 1));
     }
 
     /// Core Audio itself, on the Mac's output at volume 0 (its level meter

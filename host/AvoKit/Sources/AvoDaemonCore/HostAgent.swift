@@ -3412,7 +3412,12 @@ extension HostAgent {
     func dropStubAudioPorts() async {
         guard let adb = await liveADB(), let listing = try? await shell(GuestAudioPolicy.findCommand) else { return }
         let files = listing.split(separator: "\n").map(\.trimmed).filter { $0.hasPrefix("/") }
-        guard !files.isEmpty else { return }
+        if files.isEmpty {
+            // Cuttlefish has always had one: a build that moved it keeps its
+            // stub streams, and apps that take them play to nothing.
+            logger.error("audio: no audio policy configuration found; apps that use MMAP or offload streams stay silent")
+            return
+        }
         _ = try? await root("rm -rf " + GuestAudioPolicy.staging)
         var replaced: [String] = []
         for file in files {
@@ -3442,7 +3447,15 @@ extension HostAgent {
         if GuestAudioHal.enabled, await shortenAudioPeriods() {
             replaced.append(GuestAudioHal.binary)
         }
-        guard !replaced.isEmpty else { return }
+        guard !replaced.isEmpty else {
+            // Nothing to change: right after a restart of the daemon only
+            // (Android still has the edited files). Otherwise the build
+            // declares its stub streams in a way Avo does not know.
+            if let dump = try? await shell("dumpsys media.audio_policy"), GuestAudioPolicy.offersStubPorts(dump: dump) {
+                logger.error("audio: Android offers MMAP or offload streams that \(files.joined(separator: ", "), privacy: .public) does not declare; apps that use them stay silent")
+            }
+            return
+        }
         await restartAudioServer(for: replaced)
     }
 
