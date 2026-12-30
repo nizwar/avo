@@ -622,7 +622,11 @@ actor StorageLocations {
         }
         var places = AndroidDataPlaces.load(paths)
         var folder = paths.ownData(of: system)
-        if let place = places[system] {
+        // Its data in Avo's own storage went with the image, which was added
+        // again: new data (elsewhere, a missing folder is a missing drive).
+        let removed = system != nil && !FileManager.default.fileExists(atPath: folder.path)
+            && places[system].map { URL(filePath: $0.path).standardizedFileURL.path == folder.standardizedFileURL.path } ?? false
+        if let place = places[system], !removed {
             let resolution = resolve(place)
             if let problem = resolution.problem { throw AvoError.storage(problem) }
             folder = resolution.folder

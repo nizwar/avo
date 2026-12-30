@@ -150,6 +150,14 @@ import Testing
         #expect(mac.store.ownDataSize(of: first) == nil)
         #expect(!FileManager.default.fileExists(atPath: mac.paths.ownData(of: first.systemID).path))
         #expect(try Data(contentsOf: mac.paths.dataDisk) == Data("second".utf8))
+
+        // The same image added again starts new.
+        let again = try mac.install("gsi-17-1-aaaaaaaa", build: "1", system: Self.aosp)
+        #expect(again.systemID == first.systemID)
+        try mac.store.select(again)
+        #expect(try await mac.follow() == .followed(nil, gb: 64))
+        #expect(mac.paths.dataSystem == again.systemID)
+        _ = try await mac.start()
     }
 
     @Test func dataInAChosenFolderIsFoundAgain() async throws {
