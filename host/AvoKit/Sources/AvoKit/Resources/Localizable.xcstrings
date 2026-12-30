@@ -1470,6 +1470,22 @@
         }
       }
     },
+    "Avo can’t add or remove Google apps on a system image (GSI). Choose a system image that comes with them instead." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo tidak bisa menambah atau menghapus aplikasi Google di image sistem (GSI). Pilih image sistem yang sudah menyertakannya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 无法在系统镜像（GSI）上添加或移除 Google 应用。请改用自带这些应用的系统镜像。"
+          }
+        }
+      }
+    },
     "Avo Widgets did not answer." : {
       "localizations" : {
         "id" : {

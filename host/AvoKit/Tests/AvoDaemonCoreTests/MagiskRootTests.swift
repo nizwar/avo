@@ -26,6 +26,10 @@ import Testing
         let stock = try MagiskRoot.sha256(of: MagiskRoot.stockImage(of: image))
         try MagiskRoot.store(Data("ANDROID!patched".utf8), stock: stock, paths: paths)
         #expect(MagiskRoot.patchedImage(for: image, paths: paths) == MagiskRoot.patchedImage(paths))
+        // A Generic System Image has the same init_boot, and starts with it as it is.
+        var system = image
+        system.system = GenericSystem(name: "LineageOS 24.0", variant: "userdebug", baseBuild: "1")
+        #expect(MagiskRoot.patchedImage(for: system, paths: paths) == nil)
         // Another Android version: patched again.
         try Data("ANDROID!newer".utf8).write(to: MagiskRoot.stockImage(of: image))
         #expect(MagiskRoot.patchedImage(for: image, paths: paths) == nil)
@@ -224,6 +228,28 @@ actor Gate {
         try await harness.core.restartVM(client: panel)
         #expect(await eventually { await rootedAndRunning(harness) })
         #expect(harness.engine.prepares == 1)
+    }
+
+    /// A Generic System Image starts without Magisk, and root stays on for
+    /// Android's own image: no patch, no restart, no message.
+    @Test func aGenericSystemImageLeavesRootAlone() async throws {
+        let harness = try Harness()
+        defer { harness.cleanUp() }
+        let panel = await harness.controlPanel()
+        let image = AndroidImageSummary(directory: harness.paths.images.appending(path: "gsi-17-1-aaaaaaaa"), release: nil, build: "1", origin: .external,
+                                        installedAt: nil, size: 0, system: GenericSystem(name: "LineageOS 24.0", variant: "userdebug", baseBuild: "1"))
+        try AndroidImageStore(paths: harness.paths).prepareStart(with: image, unrecorded: nil)
+        try await harness.core.startVM(client: panel)
+        var config = await harness.core.configurationSnapshot().config
+        config.rooted = true
+        _ = try await harness.core.updateConfiguration(config, client: panel)
+        try await harness.core.restartVM(client: panel)
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(await harness.core.vm.status.state == .running)
+        #expect(harness.engine.prepares == 0)
+        #expect(harness.engine.launches.count == 2, "the start and the restart asked for")
+        #expect(await harness.core.configurationSnapshot().config.rooted)
+        #expect(harness.notifications.posted.isEmpty)
     }
 
     /// Magisk could not be prepared (no network): root turns off again, the Mac says why.

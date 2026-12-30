@@ -1264,9 +1264,25 @@ public actor DaemonCore {
 
     // MARK: Google apps (Settings › System, spec: Strategi GMS)
 
+    /// The Android running now, or the one that starts next, is a Generic
+    /// System Image: Google apps come with it or not at all. Avo's install
+    /// needs a root shell and writes to Cuttlefish's own system partitions.
+    private func usesGenericSystem() async -> Bool {
+        let store = AndroidImageStore(paths: deps.paths)
+        if store.imageForBoot(override: deps.imageOverride)?.system != nil { return true }
+        switch await vm.status.state {
+        case .stopped, .notInstalled, .failed: return false
+        default: return store.bootRecord()?.system != nil
+        }
+    }
+
+    private static var noGoogleAppsOnSystemImage: AvoError {
+        .unsupportedPackage(String(localized: "Avo can’t add or remove Google apps on a system image (GSI). Choose a system image that comes with them instead.", bundle: .avoKit))
+    }
+
     public func googleAppsStatus(client: ClientID) async throws -> GoogleAppsStatus {
         try requireControlPanel(client)
-        guard let engine = deps.engine as? any SystemAppsEngine else { return GoogleAppsStatus(supported: false) }
+        guard let engine = deps.engine as? any SystemAppsEngine, await !usesGenericSystem() else { return GoogleAppsStatus(supported: false) }
         var status = GoogleAppsStatus(supported: true)
         let android = await vm.status
         if android.state == .running, !android.isNotResponding, let guest = try? await engine.systemApps() {
@@ -1300,6 +1316,7 @@ public actor DaemonCore {
         if case .local(let path) = request.source { copy = try Self.cachedItem(path, in: cache) }
         Self.pruneCopies(in: cache, keeping: copy)
         defer { if let copy { Self.removeCopy(copy, cache: cache) } }
+        if await usesGenericSystem() { throw Self.noGoogleAppsOnSystemImage }
         guard let engine = deps.engine as? any SystemAppsEngine else {
             throw AvoError.unsupportedPackage(String(localized: "This Android image cannot take Google apps.", bundle: .avoKit))
         }
@@ -1369,6 +1386,7 @@ public actor DaemonCore {
     public func removeGoogleApps(_ id: UUID, client: ClientID) async throws {
         try requireControlPanel(client)
         guard googleAppsRun == nil else { throw AvoError.installFailed(Self.googleAppsBusyMessage) }
+        if await usesGenericSystem() { throw Self.noGoogleAppsOnSystemImage }
         guard let engine = deps.engine as? any SystemAppsEngine else {
             throw AvoError.unsupportedPackage(String(localized: "This Android image cannot take Google apps.", bundle: .avoKit))
         }
@@ -1536,9 +1554,11 @@ public actor DaemonCore {
     /// With root on, a start without Magisk (root just turned on, or a new
     /// Android version) gets Magisk: its init_boot is patched once per image
     /// inside the running Android, then Android starts again with it. When
-    /// that fails, root turns off again and the Mac says why.
+    /// that fails, root turns off again and the Mac says why. A Generic
+    /// System Image starts without, and root stays on for the others.
     private func rootIfAsked() {
-        guard config.rooted, rootRun == nil, let engine = deps.engine as? any RootEngine else { return }
+        guard config.rooted, rootRun == nil, AndroidImageStore(paths: deps.paths).bootRecord()?.system == nil,
+              let engine = deps.engine as? any RootEngine else { return }
         rootRun = Task { [weak self] in
             await self?.prepareRoot(engine)
         }

@@ -58,7 +58,11 @@ enum MagiskRoot {
     }
 
     /// The patched init_boot for `image`, when there is one made from its init_boot.
+    /// Never for a Generic System Image: its init_boot is the Cuttlefish
+    /// build's, so the copy made for that one would match, but Magisk was
+    /// not tried with another system partition (docs/gsi.md).
     static func patchedImage(for image: AndroidImage, paths: AvoPaths) -> URL? {
+        guard image.system == nil else { return nil }
         let patched = patchedImage(paths)
         guard FileManager.default.fileExists(atPath: patched.path),
               let data = try? Data(contentsOf: recordFile(paths)),
