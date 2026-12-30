@@ -8,6 +8,14 @@ named "Preview N".
 
 ## Unreleased
 
+### Improved
+
+- Games download their files faster, and apps that save often wait less.
+  Android asks for its writes to be stored after every few KiB, and Avo
+  then synced all seven of Android's writable disks each time; it now
+  syncs only those written to (#34). Thanks to @wangl-cc for finding and
+  measuring it.
+
 ### Fixed
 
 - After Reset Android, or a factory reset in Android's own Settings, an

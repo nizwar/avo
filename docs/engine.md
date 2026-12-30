@@ -588,6 +588,16 @@ banner (architecture.md, "Where Android's data is"). Other failures still
 reach the guest as S_IOERR, and the log says so (the first, then at most
 one a minute).
 
+**Flushes.** Android's flush (virtio-blk's T_FLUSH) syncs the files behind
+the composite disk's partitions with F_FULLFSYNC, so what Android was told
+is stored survives a power cut of the Mac. Only the partitions written since
+their last sync are synced (`CompositeDisk::sync_written`, disk.rs), each at
+least once per start. Android flushes after every few KiB of a game's
+download, nearly always for userdata alone, and every F_FULLFSYNC has the
+drive empty its cache: after an 8 KiB write, on an Apple SSD, about 6 to 9 ms
+for all seven writable partitions, under 4 ms for one. A partition whose
+sync failed stays marked, so the flush tried again (above) syncs it.
+
 **Quick boot** (not there). Starting from a snapshot of a running Android
 needs everything the guest can see saved and put back: guest RAM (anonymous
 memory today, `hvf/src/memory.rs`), every vCPU's registers and system registers
