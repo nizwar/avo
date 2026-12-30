@@ -29,6 +29,9 @@ named "Preview N".
   Location) could not start again: Avo took the erased data disk for a
   lost one and called the data incomplete. It now starts fresh there, as
   it already did in Avo's own storage (#32).
+- The help for **Smooth edges** now says that High and Ultra change nothing in
+  games that pick their own resolution, such as PUBG MOBILE and BGMI, and only
+  cost GPU time there (#29).
 - When the Mac's sound output could not be opened as Android began to play,
   Android stayed silent until its apps stopped and played again. Avo now
   tries again every 2 seconds until the sound is back.

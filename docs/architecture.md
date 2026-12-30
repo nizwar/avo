@@ -593,6 +593,10 @@ black bars). The renderer (`MetalRenderer`) then picks a path with
   same), up to the 8192-px display and 1280 dpi, past Android's own 640.
   The renderer then shrinks the frame to the window, and Android lays out
   the same either way. Recordings and screenshots keep Android's frame.
+  A game that renders at a size of its own choosing gains nothing from it:
+  PUBG MOBILE and BGMI draw 720 lines whatever Android's size is, which
+  Android then only enlarges, so the help texts name them (FXAA works on
+  their frames as on any).
 
 When MetalFX does not apply the picture is drawn bilinearly, and the
 performance HUD (⌥⌘P) says why: preparing, resizing, failed (remembered

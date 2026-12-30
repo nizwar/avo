@@ -97,7 +97,7 @@ struct GraphicsSettingsEditor: View {
         } label: {
             HelpTitle("Smooth edges") {
                 HelpTerm("Fast (FXAA)", "Smooths jagged edges in Avo's renderer, before the picture is scaled. Light on the GPU; edges and small text get a little softer.")
-                HelpTerm("High and Ultra", "Android renders 2 or 4 times the pixels at the same layout, and Avo shrinks the picture to the window: the smoothest edges, but the GPU draws that many more pixels.")
+                HelpTerm("High and Ultra", "Android renders 2 or 4 times the pixels at the same layout, and Avo shrinks the picture to the window: the smoothest edges, but the GPU draws that many more pixels. Games that pick their own resolution, such as PUBG MOBILE and BGMI, look the same with it; Fast works there too.")
             }
         }
 
