@@ -193,6 +193,8 @@ public actor DaemonCore {
     var usage: AppUsageRecorder
     /// A change of where Android's data is runs (starts wait for it).
     private(set) var storageChanging = false
+    /// Brings the data of the image chosen for the next start (`bringImagesData`).
+    private var dataFollowing: Task<Void, any Error>?
     /// Reset Android or a checkpoint restore under way, from before its stop
     /// until it is done with the data; only `beginDataChange` and
     /// `endDataChange` (DaemonStorageSafety.swift) change it.
@@ -725,6 +727,7 @@ public actor DaemonCore {
         starting += 1
         defer { starting -= 1 }
         try refuseWhileExiting()
+        if let dataFollowing { try await dataFollowing.value }
         if storageChanging { throw AvoError.storage(.changing) }
         try refuseWhileDataChanges()
         // A commit Avo did not see to its end (it quit, or Android was
@@ -742,7 +745,39 @@ public actor DaemonCore {
                 GoogleAppsJournal.remove(deps.paths)
             }
         }
+        try await bringImagesData()
         try await bootVM(restarting: restarting)
+    }
+
+    /// The image for this start was chosen, but its data did not come along
+    /// (the Control Panel could not reach the daemon, or one of them ended
+    /// midway). A Generic System Image starts only on data of its own, and
+    /// Android's own images never on that: the right data comes now.
+    private func bringImagesData() async throws {
+        if let dataFollowing { return try await dataFollowing.value }
+        let store = AndroidImageStore(paths: deps.paths)
+        guard !storageChanging, let image = store.imageForBoot(override: deps.imageOverride), store.changesData(to: image) else { return }
+        let state = await vm.status.state
+        guard state == .stopped || state == .failed || state == .notInstalled, !storageChanging, dataFollowing == nil else {
+            // Another start brings it (or Android runs, with the data it started with).
+            if let dataFollowing { try await dataFollowing.value }
+            return
+        }
+        storageChanging = true
+        let work = Task {
+            defer {
+                storageChanging = false
+                dataFollowing = nil
+            }
+            // The engine may still hold the disks after a failed start.
+            if state == .failed { await vm.stop() }
+            logger.notice("the data of \(image.name, privacy: .public) did not come with it yet: it does now")
+            let outcome = try await storage.perform(StorageChangeRequest(destination: nil, action: .followImage(gb: config.dataDiskGiB))) { _ in }
+            await adopt(outcome)
+            await publishStorage()
+        }
+        dataFollowing = work
+        try await work.value
     }
 
     private func bootVM(restarting: Bool = false) async throws {

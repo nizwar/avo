@@ -384,7 +384,9 @@ public struct AndroidImageStore: Sendable {
     }
 
     /// The image Android starts with: the developer setting, else the one
-    /// chosen in Avo, else images/cuttlefish, else the newest on this Mac.
+    /// chosen in Avo, else images/cuttlefish, else the newest on this Mac (a
+    /// Generic System Image only when there is nothing else: the user chooses
+    /// those).
     public func imageForBoot(override: String?) -> AndroidImageSummary? {
         if let override, !override.isEmpty, let image = summary(of: URL(filePath: override, directoryHint: .isDirectory)) {
             return image
@@ -393,7 +395,8 @@ public struct AndroidImageStore: Sendable {
             return image
         }
         if let image = summary(of: root.appending(path: "cuttlefish", directoryHint: .isDirectory)) { return image }
-        return installed().first
+        let installed = installed()
+        return installed.first { $0.system == nil } ?? installed.first
     }
 
     /// The image chosen before the current one, if it is still here.

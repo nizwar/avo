@@ -1,4 +1,5 @@
 import AvoKit
+import AvoTestSupport
 import CryptoKit
 import Foundation
 import Testing
@@ -25,22 +26,9 @@ import Testing
                                          images: { store.installed(override: nil) })
         }
 
-        /// An image as the installer leaves it; `system` makes it a Generic System Image.
         @discardableResult
         func install(_ id: String, build: String, patch: String = "2026-06-05", system: GenericSystem? = nil) throws -> AndroidImageSummary {
-            let folder = paths.images.appending(path: id, directoryHint: .isDirectory)
-            let files = system == nil ? folder : folder.appending(path: id, directoryHint: .isDirectory)
-            try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
-            var listed: [CuttlefishImageManifest.File] = []
-            for name in CuttlefishImageFiles.required {
-                let data = Data("\(id) \(name)".utf8) + Data(count: 200)
-                try data.write(to: files.appending(path: name))
-                listed.append(.init(name: name, sha256: SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined(), size: Int64(data.count)))
-            }
-            let release = AndroidRelease(version: "17", sdk: 37, securityPatch: patch)
-            try CuttlefishImageManifest(id: id, release: release, build: build, fingerprint: "test/\(build)", origin: .imported(name: id),
-                                        files: listed, system: system).write(to: folder)
-            return try #require(store.summary(of: folder))
+            try GenericSystemDataTests.install(id, build: build, patch: patch, system: system, paths: paths)
         }
 
         func follow() async throws -> StorageLocations.Outcome {
@@ -56,6 +44,24 @@ import Testing
 
     static let aosp = GenericSystem(name: "Android 17 GSI", variant: "user", baseBuild: "16644040")
     static let lineage = GenericSystem(name: "LineageOS 24.0", variant: "userdebug", baseBuild: "16644040")
+
+    /// An image as the installer leaves it; `system` makes it a Generic System Image.
+    static func install(_ id: String, build: String, patch: String = "2026-06-05", system: GenericSystem? = nil,
+                        paths: AvoPaths) throws -> AndroidImageSummary {
+        let folder = paths.images.appending(path: id, directoryHint: .isDirectory)
+        let files = system == nil ? folder : folder.appending(path: id, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
+        var listed: [CuttlefishImageManifest.File] = []
+        for name in CuttlefishImageFiles.required {
+            let data = Data("\(id) \(name)".utf8) + Data(count: 200)
+            try data.write(to: files.appending(path: name))
+            listed.append(.init(name: name, sha256: SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined(), size: Int64(data.count)))
+        }
+        let release = AndroidRelease(version: "17", sdk: 37, securityPatch: patch)
+        try CuttlefishImageManifest(id: id, release: release, build: build, fingerprint: "test/\(build)", origin: .imported(name: id),
+                                    files: listed, system: system).write(to: folder)
+        return try #require(AndroidImageStore(paths: paths).summary(of: folder))
+    }
 
     /// Every file below `folder` with its hash.
     static func contents(_ folder: URL) throws -> [String: String] {
@@ -277,6 +283,65 @@ import Testing
         #expect(mac.store.imageForBoot(override: nil)?.path == gsi.path)
         #expect(mac.paths.dataSystem == gsi.systemID)
         #expect(try await mac.start().system == Self.aosp)
+    }
+
+    /// Avo's background service does not answer: the image stays chosen, and
+    /// the next start brings its data (below).
+    @MainActor @Test func anImageStaysChosenWhenTheDaemonDoesNotAnswer() async throws {
+        let mac = try Mac()
+        defer { mac.scratch.cleanUp() }
+        let own = try mac.install("android-17-16644040", build: "16644040")
+        // Added, not chosen: Android keeps its own image.
+        let gsi = try mac.install("gsi-17-1-aaaaaaaa", build: "1", system: Self.aosp)
+        #expect(mac.store.imageForBoot(override: nil)?.path == own.path)
+        for error in [AvoError.daemonUnreachable("gone"), .timedOut("Avo")] {
+            try await mac.store.use(gsi, before: own, gb: 64) { _ in throw error }
+            #expect(mac.store.imageForBoot(override: nil)?.path == gsi.path)
+            #expect(mac.store.changesData(to: gsi))
+        }
+        // The user's own choice of data did not happen: that is said.
+        let elsewhere = StorageChangeRequest(destination: "/none", action: .useExisting)
+        await #expect(throws: AvoError.self) {
+            try await mac.store.use(own, data: elsewhere, before: gsi, gb: 64) { _ in throw AvoError.daemonUnreachable("gone") }
+        }
+        #expect(mac.store.imageForBoot(override: nil)?.path == gsi.path)
+    }
+
+    /// A start with an image whose data did not come along brings it, once
+    /// for all the starts that wait for it, and back.
+    @Test func aStartBringsTheDataOfItsImage() async throws {
+        let harness = try Harness(apps: [FakeBridgeAgent.app("org.fdroid.fdroid", label: "F-Droid")]) { $0.dataDiskGiB = 32 }
+        defer { harness.cleanUp() }
+        let own = try Self.install("android-17-16644040", build: "16644040", paths: harness.paths)
+        let gsi = try Self.install("gsi-17-1-aaaaaaaa", build: "1", system: Self.aosp, paths: harness.paths)
+        try Storage.makeData(in: harness.paths.vm, diskBytes: 400 << 20)
+        let before = try Self.contents(harness.paths.vm)
+        let store = AndroidImageStore(paths: harness.paths)
+        try store.select(own)
+        await harness.core.start()
+        let (panel, _) = await harness.connect(.controlPanel)
+
+        try store.select(gsi)
+        let core = harness.core
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for _ in 0..<4 { group.addTask { try await core.startVM(client: panel) } }
+            try await group.waitForAll()
+        }
+        #expect(await core.status().state == .running)
+        #expect(harness.paths.dataSystem == gsi.systemID)
+        #expect(try AndroidDataManifest.load(from: harness.paths.data).system == gsi.systemID)
+        #expect(await core.configurationSnapshot().config.dataDiskGiB == 32)
+        // (The daemon writes this one here for every start, whatever the data.)
+        #expect(try Self.contents(harness.paths.vm).filter { $0.key != "/avo_config.img" } == before)
+
+        // Another image chosen while Android runs changes nothing under it.
+        try store.select(own)
+        try await core.startVM(client: panel)
+        #expect(harness.paths.dataSystem == gsi.systemID)
+        try await core.restartVM(client: panel)
+        #expect(await core.status().state == .running)
+        #expect(harness.paths.dataSystem == nil && harness.paths.isDataInternal)
+        #expect(await !core.storageChanging)
     }
 
     /// An Avo from before Generic System Images neither lists such an image

@@ -12,6 +12,8 @@ extension AndroidImageStore {
     /// The image is chosen first, so that no start can pair the other Android
     /// with that data. When the data cannot change, `before` (the image chosen
     /// until now) comes back, with its own data, and the error is thrown.
+    /// Except when Avo's background service does not answer: it brings the
+    /// image's own data at the next start then (`DaemonCore.ensureRunning`).
     /// - gb: the size of a system image's storage when it has none yet.
     /// - changeData: the daemon's change of Android's storage.
     @MainActor
@@ -23,6 +25,8 @@ extension AndroidImageStore {
         do {
             if changesData(to: image) { try await changeData(follow()) }
             if let request { try await changeData(request) }
+        } catch let error as AvoError where request == nil && error.isNoAnswer {
+            return
         } catch {
             if let before, before.path != image.path {
                 try? select(before)
@@ -41,6 +45,15 @@ extension AndroidImageStore {
         let waiting = AndroidDataFolder(place)
         guard FileManager.default.fileExists(atPath: waiting.dataDisk.path) else { return nil }
         return waiting.newestAndroid(manifest: try? AndroidDataManifest.load(from: place))?.release
+    }
+}
+
+private extension AvoError {
+    var isNoAnswer: Bool {
+        switch self {
+        case .daemonUnreachable, .timedOut: true
+        default: false
+        }
     }
 }
 
