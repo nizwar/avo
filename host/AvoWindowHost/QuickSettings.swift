@@ -473,7 +473,7 @@ private struct QuickGraphicsCard: View {
                 }
                 sharpness(settings)
             }
-            QuickRow(label: L("Smooth edges"), help: L("Fast smooths jagged edges in Avo (FXAA) and costs almost nothing. High and Ultra have Android draw 2 or 4 times the pixels and shrink them: the smoothest, but much more work for the GPU.")) {
+            QuickRow(label: L("Smooth edges"), help: L("Fast smooths jagged edges in Avo (FXAA) and costs almost nothing. High and Ultra have Android draw 2 or 4 times the pixels and shrink them: the smoothest, but much more work for the GPU. Games that pick their own resolution, such as PUBG MOBILE and BGMI, look the same with those two.")) {
                 QuickSegmented(label: L("Smooth edges"), options: GraphicsSettings.AntiAliasing.allCases.map { ($0, GraphicsMenu.shortTitle($0)) },
                                selection: settings.antiAliasing, fill: true) { value in
                     model.changeGraphics { $0.antiAliasing = value }

@@ -3118,18 +3118,18 @@
         }
       }
     },
-    "Android renders 2 or 4 times the pixels at the same layout, and Avo shrinks the picture to the window: the smoothest edges, but the GPU draws that many more pixels." : {
+    "Android renders 2 or 4 times the pixels at the same layout, and Avo shrinks the picture to the window: the smoothest edges, but the GPU draws that many more pixels. Games that pick their own resolution, such as PUBG MOBILE and BGMI, look the same with it; Fast works there too." : {
       "localizations" : {
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Android merender 2 atau 4 kali piksel dengan tata letak yang sama, lalu Avo memperkecil gambarnya ke jendela: tepi paling halus, tapi GPU menggambar piksel sebanyak itu."
+            "value" : "Android merender 2 atau 4 kali piksel dengan tata letak yang sama, lalu Avo memperkecil gambarnya ke jendela: tepi paling halus, tapi GPU menggambar piksel sebanyak itu. Game yang memilih resolusinya sendiri, seperti PUBG MOBILE dan BGMI, tetap terlihat sama; Cepat tetap bekerja di situ."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Android 会在相同布局下渲染 2 或 4 倍像素，Avo 再将画面缩小到窗口：边缘最平滑，但 GPU 要多绘制这些像素。"
+            "value" : "Android 会在相同布局下渲染 2 或 4 倍像素，Avo 再将画面缩小到窗口：边缘最平滑，但 GPU 要多绘制这些像素。PUBG MOBILE、BGMI 等自行决定分辨率的游戏画面不会有变化；“快速”在这些游戏中仍然有效。"
           }
         }
       }
@@ -4532,6 +4532,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo"
+          }
+        }
+      }
+    },
+    "Avo could not change this: its file in Library › LaunchAgents cannot be written." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo tidak bisa mengubahnya: file-nya di Library › LaunchAgents tidak bisa ditulis."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 无法更改此设置：“资源库 › LaunchAgents”中的文件无法写入。"
           }
         }
       }
@@ -10733,6 +10749,22 @@
         }
       }
     },
+    "Login" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录"
+          }
+        }
+      }
+    },
     "Look for new Android builds again" : {
       "localizations" : {
         "id" : {
@@ -12110,6 +12142,22 @@
         }
       }
     },
+    "Off, nothing of Avo runs until you open Avo or one of your Android apps. This applies from your next login." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika mati, Avo tidak berjalan sama sekali sampai Anda membuka Avo atau salah satu aplikasi Android. Berlaku mulai login berikutnya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭后，在你打开 Avo 或某个 Android App 之前，Avo 不会运行。从下次登录起生效。"
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "id" : {
@@ -12378,6 +12426,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "位于“%@”（%@）"
+          }
+        }
+      }
+    },
+    "On, Avo’s menu bar item is there as soon as you log in to your Mac. Android itself waits until you open an app." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika nyala, ikon Avo di bar menu langsung ada begitu Anda login ke Mac. Android sendiri menunggu sampai Anda membuka aplikasi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开后，登录 Mac 时 Avo 的菜单栏图标就会出现。Android 本身会等到你打开 App 时才启动。"
           }
         }
       }
@@ -15548,6 +15612,22 @@
         }
       }
     },
+    "Start Avo at login" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai Avo saat login"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录时启动 Avo"
+          }
+        }
+      }
+    },
     "Start Fresh" : {
       "localizations" : {
         "id" : {
@@ -15706,6 +15786,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在启动…"
+          }
+        }
+      }
+    },
+    "Startup" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat login"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动"
           }
         }
       }

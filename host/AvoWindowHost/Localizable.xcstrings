@@ -2141,18 +2141,18 @@
         }
       }
     },
-    "Fast smooths jagged edges in Avo (FXAA) and costs almost nothing. High and Ultra have Android draw 2 or 4 times the pixels and shrink them: the smoothest, but much more work for the GPU." : {
+    "Fast smooths jagged edges in Avo (FXAA) and costs almost nothing. High and Ultra have Android draw 2 or 4 times the pixels and shrink them: the smoothest, but much more work for the GPU. Games that pick their own resolution, such as PUBG MOBILE and BGMI, look the same with those two." : {
       "localizations" : {
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cepat menghaluskan tepi bergerigi di Avo (FXAA) dan hampir tidak membebani. Tinggi dan Ultra membuat Android menggambar 2 atau 4 kali piksel lalu memperkecilnya: paling halus, tapi jauh lebih berat untuk GPU."
+            "value" : "Cepat menghaluskan tepi bergerigi di Avo (FXAA) dan hampir tidak membebani. Tinggi dan Ultra membuat Android menggambar 2 atau 4 kali piksel lalu memperkecilnya: paling halus, tapi jauh lebih berat untuk GPU. Game yang memilih resolusinya sendiri, seperti PUBG MOBILE dan BGMI, tetap terlihat sama dengan keduanya."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "快速模式在 Avo 中用 FXAA 平滑锯齿边缘，几乎不增加开销。高和极致会让 Android 绘制 2 或 4 倍像素再缩小：最平滑，但 GPU 负担大得多。"
+            "value" : "快速模式在 Avo 中用 FXAA 平滑锯齿边缘，几乎不增加开销。高和极致会让 Android 绘制 2 或 4 倍像素再缩小：最平滑，但 GPU 负担大得多。PUBG MOBILE、BGMI 等自行决定分辨率的游戏，用这两档画面不会有变化。"
           }
         }
       }

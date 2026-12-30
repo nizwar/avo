@@ -17,6 +17,17 @@ named "Preview N".
   with all its buttons and its wheel, for looking around as on a PC; ⌥ frees
   the mouse again. Avo remembers it per app, and the key mapping's Game Mode
   turns off while it is on (#21).
+- **Start Avo at login** (Settings › General) can be turned off: nothing of
+  Avo runs after you log in until you open Avo or one of your Android apps
+  (#33).
+
+### Improved
+
+- Games download their files faster, and apps that save often wait less.
+  Android asks for its writes to be stored after every few KiB, and Avo
+  then synced all seven of Android's writable disks each time; it now
+  syncs only those written to (#34). Thanks to @wangl-cc for finding and
+  measuring it.
 
 ### Fixed
 
@@ -25,6 +36,12 @@ named "Preview N".
   Location) could not start again: Avo took the erased data disk for a
   lost one and called the data incomplete. It now starts fresh there, as
   it already did in Avo's own storage (#32).
+- The help for **Smooth edges** now says that High and Ultra change nothing in
+  games that pick their own resolution, such as PUBG MOBILE and BGMI, and only
+  cost GPU time there (#29).
+- When the Mac's sound output could not be opened as Android began to play,
+  Android stayed silent until its apps stopped and played again. Avo now
+  tries again every 2 seconds until the sound is back.
 
 ## 1.1.2 (build 129)
 

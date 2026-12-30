@@ -593,6 +593,10 @@ black bars). The renderer (`MetalRenderer`) then picks a path with
   same), up to the 8192-px display and 1280 dpi, past Android's own 640.
   The renderer then shrinks the frame to the window, and Android lays out
   the same either way. Recordings and screenshots keep Android's frame.
+  A game that renders at a size of its own choosing gains nothing from it:
+  PUBG MOBILE and BGMI draw 720 lines whatever Android's size is, which
+  Android then only enlarges, so the help texts name them (FXAA works on
+  their frames as on any).
 
 When MetalFX does not apply the picture is drawn bilinearly, and the
 performance HUD (⌥⌘P) says why: preparing, resizing, failed (remembered
@@ -1157,6 +1161,14 @@ that without the player's say:
   Android meanwhile (`ControlPanelModel.checkDaemonBuild`).
   `DaemonAgent.install` never stops a running daemon. A changed agent plist
   waits for `DaemonAgent.reload` the same way.
+- **Start Avo at login** (Settings › General; on unless turned off) is the
+  agent's plist, not whether the agent is there: apps, App Shims and
+  `avoctl` reach the daemon by its Mach service, and launchd starts it for
+  the first of them. Off, `RunAtLoad` is false and `KeepAlive` waits for that
+  first start (`AfterInitialDemand`; `SuccessfulExit` alone starts the job as
+  it loads, whatever `RunAtLoad` says), so a crash or an update still brings
+  the daemon back (`DaemonLaunchAgent`). The setting only rewrites the file:
+  launchd reads it at the next login, and the daemon that runs stays.
 - **App Shims** made from another build's template are made again
   (`ShortcutManager.madeForAnotherAvo` compares `CFBundleVersion`).
 - **From `dev.avo` to `com.avodroid`** (0.3.0 Preview 2): every helper's
