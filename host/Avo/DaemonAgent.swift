@@ -22,7 +22,7 @@ import ServiceManagement
 /// (ControlPanelModel.checkDaemonBuild). `install` says whether the loaded
 /// agent is out of date; `reload` restarts it on this Avo's daemon.
 enum DaemonAgent {
-    static let label = "\(AvoIdentifiers.prefix).daemon.agent"
+    static let label = DaemonLaunchAgent.label
     /// The agent of the builds before 0.3.0 Preview 2 (AvoIdentifiers.formerPrefix).
     /// It may hold Android when this Avo first opens, so it stays until
     /// Android stops: the Control Panel talks to its daemon under the former
@@ -44,19 +44,10 @@ enum DaemonAgent {
         Bundle.main.bundleURL.appending(path: "Contents/Library/Helpers/AvoDaemon.app/Contents/MacOS/AvoDaemon")
     }
 
-    static func plist(daemon: URL) -> [String: Any] {
-        [
-            "Label": label,
-            "Program": daemon.path,
-            "MachServices": [AvoIdentifiers.daemonMachService: true],
-            "RunAtLoad": true,
-            // Back after a crash, not after Quit Avo from its menu bar item.
-            "KeepAlive": ["SuccessfulExit": false],
-            // Without it the daemon and the engine are held to utility QoS, and timers coalesce.
-            "ProcessType": "Interactive",
-            "LimitLoadToSessionType": "Aqua",
-            "AssociatedBundleIdentifiers": [Bundle.main.bundleIdentifier ?? AvoIdentifiers.app],
-        ]
+    /// The agent this Avo wants: its own daemon, at login as the user chose.
+    private static func wantedPlist() -> [String: Any] {
+        DaemonLaunchAgent.plist(daemon: daemonExecutable.resolvingSymlinksInPath(), app: Bundle.main.bundleIdentifier ?? AvoIdentifiers.app,
+                                startsAtLogin: DaemonLaunchAgent.startsAtLogin())
     }
 
     /// Installs the agent, or points its plist at this Avo's daemon, and
@@ -72,6 +63,23 @@ enum DaemonAgent {
             _ = retireLegacy()
             IdentifierMigration.finish()
             return installNow()
+        }.value
+    }
+
+    /// Settings › General › Start Avo at login: chosen, and written into the
+    /// agent's plist. launchd reads that at the next login, the only time the
+    /// choice matters, so the loaded agent and its daemon (which may hold
+    /// Android) stay as they are. False, with nothing changed, when the plist
+    /// could not be written. An agent that is not installed yet gets the
+    /// choice from `install`.
+    static func setStartsAtLogin(_ on: Bool) async -> Bool {
+        await Task.detached(priority: .userInitiated) {
+            let before = DaemonLaunchAgent.startsAtLogin()
+            UserDefaults.standard.set(on, forKey: DaemonLaunchAgent.startsAtLoginKey)
+            guard FileManager.default.fileExists(atPath: plistURL.path) else { return true }
+            if writePlist() != nil { return true }
+            UserDefaults.standard.set(before, forKey: DaemonLaunchAgent.startsAtLoginKey)
+            return false
         }.value
     }
 
@@ -159,21 +167,7 @@ enum DaemonAgent {
             _ = launchctl(["bootout", "\(domain)/\(former)"])
             try? FileManager.default.removeItem(at: launchAgents.appending(path: "\(former).plist"))
         }
-        let wanted = plist(daemon: daemonExecutable.resolvingSymlinksInPath())
-        let current = (try? Data(contentsOf: plistURL)).flatMap {
-            try? PropertyListSerialization.propertyList(from: $0, format: nil) as? NSDictionary
-        }
-        let changed = current != (wanted as NSDictionary)
-        if changed {
-            do {
-                try FileManager.default.createDirectory(at: launchAgents, withIntermediateDirectories: true)
-                let data = try PropertyListSerialization.data(fromPropertyList: wanted, format: .xml, options: 0)
-                try data.write(to: plistURL, options: .atomic)
-            } catch {
-                logger.error("cannot write \(plistURL.path, privacy: .public): \(error.localizedDescription, privacy: .public)")
-                return false
-            }
-        }
+        guard let changed = writePlist() else { return false }
         guard launchctl(["print", "\(domain)/\(label)"]) == 0 else {
             bootstrap()
             return false
@@ -183,6 +177,27 @@ enum DaemonAgent {
         return changed
     }
 
+    /// Writes the wanted plist unless it is there already. True when it
+    /// changed, nil when it could not be written.
+    private static func writePlist() -> Bool? {
+        let wanted = wantedPlist()
+        let current = (try? Data(contentsOf: plistURL)).flatMap {
+            try? PropertyListSerialization.propertyList(from: $0, format: nil) as? NSDictionary
+        }
+        guard current != (wanted as NSDictionary) else { return false }
+        do {
+            try FileManager.default.createDirectory(at: launchAgents, withIntermediateDirectories: true)
+            let data = try PropertyListSerialization.data(fromPropertyList: wanted, format: .xml, options: 0)
+            try data.write(to: plistURL, options: .atomic)
+            return true
+        } catch {
+            logger.error("cannot write \(plistURL.path, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+
+    /// Loads the agent and starts its daemon, which an agent that does not
+    /// start at login leaves to the first who asks.
     private static func bootstrap() {
         // launchd finishes a bootout in the background: the bootstrap waits for it.
         var status: Int32 = -1
@@ -192,6 +207,7 @@ enum DaemonAgent {
             if status == 0 { break }
         }
         if status == 0 {
+            _ = launchctl(["kickstart", "\(domain)/\(label)"])
             logger.notice("daemon agent loaded")
         } else {
             logger.error("launchctl bootstrap \(label, privacy: .public) failed: \(status)")
