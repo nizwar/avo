@@ -255,7 +255,7 @@
     "q5": "How is Avo different from BlueStacks and other Android emulators?",
     "a5": "Most Android emulators show Android in one big window, like a tablet on your screen. Avo gives each app its own Mac window, Dock icon and menu bar, with its notifications in Notification Center. It's free and open source, with no ads and no account.",
     "q6": "Can I play Android games with a keyboard and mouse?",
-    "a6": "Yes. Game Mode puts your keys and mouse on a game's touch controls, with ready-made layouts for shooters, MOBAs and racing games, and a controller works too. Games are still being tested: some online games block programs like Avo, and Avo won't try to get around that.",
+    "a6": "Yes. Game Mode puts your keys and mouse on a game's touch controls, with ready-made layouts for shooters, MOBAs and racing games, and a controller works too. For games that support a keyboard and mouse themselves, Native Keyboard and Mouse hands them over directly. Games are still being tested: some online games block programs like Avo, and Avo won't try to get around that.",
     "q7": "Can I use Google Play?",
     "a7": "It isn't included, but you can add it in Avo's settings. Other stores, like F-Droid, work too.",
     "q8": "Do banking apps work?",

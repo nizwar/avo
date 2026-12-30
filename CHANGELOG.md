@@ -6,7 +6,7 @@ number (`CFBundleVersion`) that only goes up; see
 [docs/versioning.md](docs/versioning.md). Releases up to build 113 were
 named "Preview N".
 
-## Unreleased
+## 1.2.0 (build 130)
 
 ### New
 
@@ -35,13 +35,19 @@ named "Preview N".
   Android whose data is in a folder of its own (Settings › Storage ›
   Location) could not start again: Avo took the erased data disk for a
   lost one and called the data incomplete. It now starts fresh there, as
-  it already did in Avo's own storage (#32).
+  it already did in Avo's own storage (#32). Thanks to @Jalmusta (#35).
 - The help for **Smooth edges** now says that High and Ultra change nothing in
   games that pick their own resolution, such as PUBG MOBILE and BGMI, and only
   cost GPU time there (#29).
 - When the Mac's sound output could not be opened as Android began to play,
   Android stayed silent until its apps stopped and played again. Avo now
   tries again every 2 seconds until the sound is back.
+
+### Known issues
+
+- Native keyboard and mouse is new: it was tested against models of
+  Android, not yet in a running game. If a game does not take the mouse,
+  please say which one on #21.
 
 ## 1.1.2 (build 129)
 

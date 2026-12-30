@@ -255,7 +255,7 @@
     "q5": "Apa bedanya Avo dengan BlueStacks dan emulator Android lain?",
     "a5": "Kebanyakan emulator Android menampilkan Android di satu jendela besar, seperti tablet di layar kamu. Avo memberi setiap aplikasi jendela Mac, ikon Dock, dan bilah menunya sendiri, dengan notifikasi di Pusat Notifikasi. Avo gratis dan open source, tanpa iklan dan tanpa akun.",
     "q6": "Bisa main game Android pakai keyboard dan mouse?",
-    "a6": "Bisa. Mode Game memasang keyboard dan mouse kamu di kontrol sentuh game, dengan tata letak siap pakai untuk game tembak-tembakan, MOBA, dan balap, dan controller juga bisa. Game masih terus diuji: beberapa game online memblokir program seperti Avo, dan Avo tidak akan mencoba mengakalinya.",
+    "a6": "Bisa. Mode Game memasang keyboard dan mouse kamu di kontrol sentuh game, dengan tata letak siap pakai untuk game tembak-tembakan, MOBA, dan balap, dan controller juga bisa. Untuk game yang mendukung keyboard dan mouse sendiri, Keyboard dan Mouse Asli meneruskan keduanya langsung ke game. Game masih terus diuji: beberapa game online memblokir program seperti Avo, dan Avo tidak akan mencoba mengakalinya.",
     "q7": "Bisa pakai Google Play?",
     "a7": "Tidak ada bawaannya, tapi bisa kamu tambahkan lewat pengaturan Avo. Toko aplikasi lain seperti F-Droid juga bisa.",
     "q8": "Aplikasi bank bisa jalan?",

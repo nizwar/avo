@@ -69,6 +69,8 @@ your Mac's GPU through gfxstream and Metal.
   buttons.
 - Shooter mode with mouse-look, and full game controller support with a
   visual controller editor.
+- Native keyboard and mouse for games that support them themselves: held
+  keys, and a real mouse the game can capture.
 - GPU rendering through gfxstream and MoltenVK, a frame-rate cap of 30, 60,
   90 or 120 fps (or the display's own rate), render scale and sharpening, and
   a persistent shader cache.
