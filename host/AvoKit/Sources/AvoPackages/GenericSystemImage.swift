@@ -64,13 +64,23 @@ enum GenericSystemImage {
         return System(fileSystem: fileSystem, size: image.size, hasSignature: footer == Array("AVBf".utf8))
     }
 
+    /// The partitions of the Cuttlefish image that `system` has init skip,
+    /// because it carries its own (`skip_mount.cfg`): they need not be in the
+    /// new super image. None when it says nothing (they are mounted then).
+    static func skippedPartitions(_ system: URL) throws -> Set<String> {
+        let files = try AndroidFileSystem(try AndroidDiskImage(url: system))
+        guard let list = try? files.contents(of: "/system/system_ext/etc/init/config/skip_mount.cfg") else { return [] }
+        let lines = String(decoding: list, as: UTF8.self).split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
+        return Set(["product", "system_ext"].filter { lines.contains("/" + $0) })
+    }
+
     /// Makes `folder` (which must not be there yet) an image folder that
     /// starts `system` on the Cuttlefish image in `base`. `emptied` names
     /// partitions to leave out of the new super image, such as "product" and
     /// "system_ext", which a GSI carries inside its system partition.
     @discardableResult
     static func makeImage(in folder: URL, base: URL, system: URL, verity: Verity = .off,
-                          emptied: Set<String> = []) throws -> SuperPartitionTable {
+                          emptied: Set<String> = [], progress: (Double) throws -> Void = { _ in }) throws -> SuperPartitionTable {
         _ = try inspect(system)
         guard CuttlefishImageFiles.isImage(base) else { throw AndroidImageError.notAnImage("\(base.lastPathComponent): not a Cuttlefish image") }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
@@ -83,8 +93,10 @@ enum GenericSystemImage {
             }
             if verity == .off { try AndroidImageStore.setVBMetaFlags(1, in: folder.appending(path: "vbmeta.img")) }
             var contents: [String: SuperImage.Content] = ["system": .image(system)]
-            for name in emptied { contents[name] = .nothing }
-            return try SuperImage.write(base.appending(path: "super.img"), to: folder.appending(path: "super.img"), replacing: contents)
+            let table = try SuperPartitionTable.read(from: AndroidDiskImage(url: base.appending(path: "super.img")))
+            for name in emptied where table.partition(name + "_a") != nil { contents[name] = .nothing }
+            return try SuperImage.write(base.appending(path: "super.img"), to: folder.appending(path: "super.img"), replacing: contents,
+                                        progress: progress)
         } catch {
             try? FileManager.default.removeItem(at: folder)
             throw error

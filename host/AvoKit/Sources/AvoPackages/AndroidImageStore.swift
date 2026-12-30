@@ -332,8 +332,17 @@ public struct AndroidImageStore: Sendable {
     }
 
     static func summary(_ manifest: CuttlefishImageManifest, at directory: URL) -> AndroidImageSummary {
-        AndroidImageSummary(directory: directory, release: manifest.release, build: manifest.build, origin: manifest.origin,
-                            installedAt: manifest.installedAt, size: manifest.files.reduce(0) { $0 + $1.size }, system: manifest.system)
+        var image = AndroidImageSummary(directory: directory, release: manifest.release, build: manifest.build, origin: manifest.origin,
+                                        installedAt: manifest.installedAt, size: manifest.files.reduce(0) { $0 + $1.size },
+                                        system: manifest.system)
+        // Its super image is a raw one with holes: what it takes, not what it could hold.
+        if image.system != nil {
+            image.size = manifest.files.reduce(0) { total, file in
+                var info = stat()
+                return total + (stat(image.files.appending(path: file.name).path, &info) == 0 ? Int64(info.st_blocks) * 512 : 0)
+            }
+        }
+        return image
     }
 
     /// What an image folder's vbmeta images and boot header say.

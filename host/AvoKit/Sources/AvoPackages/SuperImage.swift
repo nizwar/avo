@@ -280,7 +280,9 @@ enum SuperImage {
     /// table asks for. A system partition larger than the build planned for
     /// makes the image and its partition group larger.
     @discardableResult
-    static func write(_ source: URL, to destination: URL, replacing contents: [String: Content]) throws -> SuperPartitionTable {
+    /// `progress`: the share done; throw from it to stop.
+    static func write(_ source: URL, to destination: URL, replacing contents: [String: Content],
+                      progress: (Double) throws -> Void = { _ in }) throws -> SuperPartitionTable {
         let original = try AndroidDiskImage(url: source)
         var table = try SuperPartitionTable.read(from: original)
         guard table.devices.count == 1 else { throw AndroidImageError.notAnImage("super: it spans several block devices") }
@@ -333,7 +335,14 @@ enum SuperImage {
         do {
             guard ftruncate(target, off_t(table.devices[0].size)) == 0 else { throw AndroidImageError.io(String(cString: strerror(errno))) }
             try table.serialized().withUnsafeBytes { try AndroidDiskImage.write($0, to: target, at: 0) }
-            for piece in pieces { try piece.image.copy(piece.from..<piece.from + piece.length, to: target, at: piece.to) }
+            let total = Double(max(pieces.reduce(0) { $0 + $1.length }, 1))
+            var done: UInt64 = 0
+            for piece in pieces {
+                try piece.image.copy(piece.from..<piece.from + piece.length, to: target, at: piece.to) { count in
+                    done += count
+                    try progress(Double(done) / total)
+                }
+            }
             guard fsync(target) == 0 else { throw AndroidImageError.io(String(cString: strerror(errno))) }
         } catch {
             close(target)

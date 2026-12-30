@@ -141,14 +141,14 @@ final class AndroidDiskImage: @unchecked Sendable {
 
     /// Copies `range` of the image to `target` at `offset`. Long runs of
     /// zeros are left out: `target` has to read as zeros there (a new file).
-    func copy(_ range: Range<UInt64>, to target: Int32, at offset: UInt64) throws {
+    /// `progress` gets the bytes done since its last call.
+    func copy(_ range: Range<UInt64>, to target: Int32, at offset: UInt64, progress: (UInt64) throws -> Void = { _ in }) throws {
         let memory = UnsafeMutableRawBufferPointer.allocate(byteCount: Self.buffer, alignment: 16)
         defer { memory.deallocate() }
         try forEach(range) { stretch, at in
-            if case .hole = stretch.backing { return }
+            if case .hole = stretch.backing { return try progress(stretch.length) }
             var done: UInt64 = 0
             while done < stretch.length {
-                try Task.checkCancellation()
                 let n = min(stretch.length - done, UInt64(Self.buffer))
                 var piece = stretch
                 piece.length = n
@@ -157,6 +157,7 @@ final class AndroidDiskImage: @unchecked Sendable {
                 try fill(bytes, from: piece)
                 try Self.writeWithoutZeros(UnsafeRawBufferPointer(bytes), to: target, at: offset + at + done)
                 done += n
+                try progress(n)
             }
         }
     }
@@ -199,7 +200,7 @@ final class AndroidDiskImage: @unchecked Sendable {
         }
     }
 
-    private static func writeWithoutZeros(_ bytes: UnsafeRawBufferPointer, to target: Int32, at offset: UInt64) throws {
+    static func writeWithoutZeros(_ bytes: UnsafeRawBufferPointer, to target: Int32, at offset: UInt64) throws {
         var start: Int?
         var index = 0
         while index < bytes.count {

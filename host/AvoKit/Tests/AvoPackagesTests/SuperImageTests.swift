@@ -13,7 +13,7 @@ private func sha(_ data: Data) -> Data { Data(SHA256.hash(data: data)) }
 private func joined(_ fields: Data...) -> Data { fields.reduce(Data(), +) }
 
 /// A super image of 4 MiB: 1 MiB alignment, 4 KiB of metadata a slot, 2 slots.
-private struct SyntheticSuper {
+struct SyntheticSuper {
     var minorVersion: UInt16 = 2
     var system = pattern(0x11, 300 << 10)
     var product = pattern(0x22, 8 << 10)
