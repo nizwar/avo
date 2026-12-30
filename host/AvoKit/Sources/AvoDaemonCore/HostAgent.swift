@@ -4175,7 +4175,9 @@ extension Substring {
 
 extension HostAgent: FingerprintGuest {
     func fingerprintShell(_ command: String, asRoot: Bool) async throws -> ShellResult {
-        asRoot ? try await root(command) : try await adbShell(command)
+        // Android lets only root manage fingerprints from its shell.
+        guard hasRoot || !asRoot else { throw AvoError.fingerprint(.unsupported) }
+        return asRoot ? try await root(command) : try await adbShell(command)
     }
 
     func fingerprintPush(_ data: Data, to path: String) async throws {

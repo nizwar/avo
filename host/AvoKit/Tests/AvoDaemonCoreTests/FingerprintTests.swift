@@ -249,12 +249,14 @@ actor SimulatedFingerprintAndroid: FingerprintGuest {
     var strongAuth = 0
     var lockout = 0
     var helperInstalled = false
+    var hasRoot = true
     var request: FingerprintRequest?
     var stats = GuestFingerprints.Stats()
     var wrongInARow = 0
     private(set) var commands: [String] = []
     private(set) var pushes = 0
 
+    func set(hasRoot: Bool) { self.hasRoot = hasRoot }
     func set(request: FingerprintRequest?) { self.request = request }
     func set(credentialType: Int) { self.credentialType = credentialType }
     func set(android: [Fingerprint], sensor: [Int]) { self.android = android; self.sensor = sensor }
@@ -267,6 +269,7 @@ actor SimulatedFingerprintAndroid: FingerprintGuest {
     }
 
     func fingerprintShell(_ command: String, asRoot: Bool) async throws -> ShellResult {
+        guard hasRoot || !asRoot else { throw AvoError.fingerprint(.unsupported) }
         commands.append(command)
         var output = ""
         var status: Int32 = 0
@@ -560,6 +563,21 @@ final class FingerprintTestEngine: VMEngine, FingerprintEngine, @unchecked Senda
         await center.androidChanged(.running)
         #expect(await center.status(refresh: true).availability == .unsupported)
         await #expect(throws: AvoError.fingerprint(.unsupported)) { try await center.add(named: "Right thumb") }
+    }
+
+    /// A Generic System Image without `su` (HostAgent): said once, then not asked again.
+    @Test func anAndroidWithoutRootIsUnsupported() async throws {
+        await android.set(hasRoot: false)
+        let center = await runningCenter()
+        #expect(await eventually { await center.current.availability == .unsupported })
+        #expect(await center.status(refresh: true).availability == .unsupported)
+        #expect(await !center.isWatching)
+        await #expect(throws: AvoError.fingerprint(.unsupported)) { try await center.add(named: "Right thumb") }
+        // The next Android has them again.
+        await android.set(hasRoot: true)
+        await center.androidChanged(.stopped)
+        await center.androidChanged(.running)
+        #expect(await center.status(refresh: true).availability == .ready)
     }
 
     @Test func androidLetsGoOfARemovedFingerOnceNothingAsks() async throws {
