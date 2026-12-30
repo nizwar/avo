@@ -41,7 +41,7 @@ export default {
       available: true,
       version: '0.1.0',
       // The disk image itself, as Avo's above. Update with each release.
-      downloadUrl: 'https://github.com/nizwar/avo/releases/download/hub-v0.1.0/AvoHub-0.1.0-b54.dmg',
+      downloadUrl: 'https://github.com/nizwar/avo/releases/download/hub-v0.1.0/AvoHub-0.1.0-b55.dmg',
     },
     // The Avo Hub account: where people sign in, start the free trial and
     // subscribe to Pro. The pricing page's buttons lead there (`?pro=month`
