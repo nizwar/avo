@@ -5,6 +5,7 @@
 use std::fs::File;
 use std::io;
 use std::os::unix::fs::FileExt;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 pub const SECTOR: u64 = 512;
 
@@ -44,6 +45,10 @@ struct Partition {
     start: u64,
     size: u64,
     read_only: bool,
+    /// The file may hold writes the Mac's drive does not have yet. True at
+    /// first: whoever wrote the file before (the start's preparation, an
+    /// avo-vmm that was killed) may not have synced it.
+    unsynced: AtomicBool,
 }
 
 pub struct CompositeDisk {
@@ -74,7 +79,14 @@ impl CompositeDisk {
                 .open(&spec.path)
                 .map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", spec.path.display())))?;
             let size = file.metadata()?.len().next_multiple_of(4096).max(4096);
-            partitions.push(Partition { name: spec.name.clone(), file, start: offset, size, read_only: spec.read_only });
+            partitions.push(Partition {
+                name: spec.name.clone(),
+                file,
+                start: offset,
+                size,
+                read_only: spec.read_only,
+                unsynced: AtomicBool::new(true),
+            });
             offset = (offset + size).next_multiple_of(ALIGN);
         }
         let size = offset + ALIGN;
@@ -134,6 +146,27 @@ impl CompositeDisk {
 
     pub fn layout(&self) -> Vec<(String, u64, u64)> {
         self.partitions.iter().map(|p| (p.name.clone(), p.start, p.size)).collect()
+    }
+
+    /// Syncs, with `sync`, the partitions written since they last were. Each
+    /// sync has the drive empty its cache (F_FULLFSYNC, about 4 ms on an
+    /// Apple SSD, and more for every further file, written or not), and
+    /// Android flushes after every few KiB of a download: syncing all of
+    /// them each time held its writes to about 1 MiB/s.
+    fn sync_written(&self, sync: impl Fn(&Partition) -> io::Result<()>) -> io::Result<()> {
+        for p in self.partitions.iter().filter(|p| !p.read_only) {
+            // Cleared before the sync: a write during it counts for the next.
+            if p.unsynced.swap(false, Ordering::AcqRel)
+                && let Err(error) = sync(p)
+            {
+                // The flush is tried again (a full disk), or the guest's next
+                // one is: this file still has to reach the drive then, and so
+                // do those after it, which keep their mark.
+                p.unsynced.store(true, Ordering::Release);
+                return Err(error);
+            }
+        }
+        Ok(())
     }
 
     /// Calls `f` for each piece of [offset, offset + len): (piece offset in the
@@ -203,7 +236,11 @@ impl Disk for CompositeDisk {
                 if p.read_only {
                     return Err(io::Error::new(io::ErrorKind::PermissionDenied, format!("{} is read-only", p.name)));
                 }
-                p.file.write_all_at(&buf[at..at + len], offset + at as u64 - p.start)
+                let result = p.file.write_all_at(&buf[at..at + len], offset + at as u64 - p.start);
+                // After the write, so a flush meanwhile cannot clear the mark
+                // of bytes it did not sync; a failed write may have left some.
+                p.unsynced.store(true, Ordering::Release);
+                result
             }
             // Partition tables and gaps are not persisted.
             _ => Ok(()),
@@ -211,10 +248,7 @@ impl Disk for CompositeDisk {
     }
 
     fn flush(&self) -> io::Result<()> {
-        for p in self.partitions.iter().filter(|p| !p.read_only) {
-            p.file.sync_data()?;
-        }
-        Ok(())
+        self.sync_written(|p| p.file.sync_data())
     }
 }
 
@@ -289,6 +323,70 @@ mod tests {
         let mut last = vec![0u8; 512];
         disk.read_at(&mut last, disk.size() - 512).unwrap();
         assert_eq!(&last[0..8], b"EFI PART");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// Two writable partitions and a read-only one, all synced already.
+    fn synced_disk(name: &str) -> (CompositeDisk, std::path::PathBuf) {
+        let dir = std::env::temp_dir().join(format!("avo-disk-{name}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let spec = |name: &str, read_only: bool| {
+            let path = dir.join(format!("{name}.img"));
+            std::fs::write(&path, [0; 4096]).unwrap();
+            PartitionSpec { name: name.into(), path, read_only }
+        };
+        let disk = CompositeDisk::new(&[spec("metadata", false), spec("boot", true), spec("userdata", false)], "test").unwrap();
+        // What was there before the disk was opened counts as not synced.
+        assert_eq!(synced(&disk, None), (vec!["metadata".to_string(), "userdata".into()], true));
+        (disk, dir)
+    }
+
+    /// Flushes `disk`: the partitions synced, in order (`fail`'s fails, as on
+    /// a full disk), and whether the flush went through.
+    fn synced(disk: &CompositeDisk, fail: Option<&str>) -> (Vec<String>, bool) {
+        let names = std::cell::RefCell::new(Vec::new());
+        let result = disk.sync_written(|p| {
+            names.borrow_mut().push(p.name.clone());
+            if fail == Some(p.name.as_str()) { Err(io::Error::from_raw_os_error(libc::ENOSPC)) } else { p.file.sync_data() }
+        });
+        (names.into_inner(), result.is_ok())
+    }
+
+    #[test]
+    fn a_flush_syncs_only_the_partitions_written_since_the_last() {
+        let (disk, dir) = synced_disk("written");
+        let layout = disk.layout();
+        let (metadata, userdata) = (layout[0].1, layout[2].1);
+        assert_eq!(synced(&disk, None), (vec![], true), "nothing was written");
+
+        disk.write_at(&[1], userdata).unwrap();
+        disk.write_at(&[2], userdata + 100).unwrap();
+        assert_eq!(synced(&disk, None), (vec!["userdata".into()], true));
+        assert_eq!(synced(&disk, None), (vec![], true), "the last flush took the writes");
+
+        // Neither a read, nor the partition table, nor a refused write.
+        disk.read_at(&mut [0; 16], metadata).unwrap();
+        disk.write_at(&[0; 512], 512).unwrap();
+        assert!(disk.write_at(&[1], layout[1].1).is_err());
+        assert_eq!(synced(&disk, None), (vec![], true));
+
+        disk.write_at(&[3], metadata).unwrap();
+        disk.write_at(&[4], userdata).unwrap();
+        disk.flush().unwrap();
+        assert_eq!(synced(&disk, None), (vec![], true), "the guest's flush is the same");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_partition_whose_sync_failed_is_synced_by_the_next_flush() {
+        let (disk, dir) = synced_disk("failed");
+        let layout = disk.layout();
+        disk.write_at(&[1], layout[0].1).unwrap();
+        disk.write_at(&[1], layout[2].1).unwrap();
+        assert_eq!(synced(&disk, Some("metadata")), (vec!["metadata".into()], false), "the flush ends there");
+        assert_eq!(synced(&disk, Some("userdata")), (vec!["metadata".into(), "userdata".into()], false));
+        assert_eq!(synced(&disk, None), (vec!["userdata".into()], true), "metadata was synced by the one before");
+        assert_eq!(synced(&disk, None), (vec![], true));
         std::fs::remove_dir_all(dir).unwrap();
     }
 }
