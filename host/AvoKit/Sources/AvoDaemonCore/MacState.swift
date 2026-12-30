@@ -268,4 +268,12 @@ extension MacState {
     static func focusDisplayCommand(_ androidID: Int) -> String {
         "CLASSPATH=\(helperJar) app_process / com.avodroid.macstate.Main focus-display \(androidID)"
     }
+
+    /// The helper ties the input device plugged in at `port` (EngineMouse)
+    /// to the display on the engine's scanout `scanout`, its physical port in
+    /// Android; it prints "input port … on display port …" when it did. As
+    /// Android's system user, which may (ASSOCIATE_INPUT_DEVICE_TO_DISPLAY).
+    static func inputDisplayCommand(port: String, scanout: Int) -> String {
+        "su 1000 sh -c 'CLASSPATH=\(helperJar) app_process / com.avodroid.macstate.Main input-display \(port) \(scanout)'"
+    }
 }

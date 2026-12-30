@@ -44,10 +44,10 @@ public enum AvoIdentity {
     public enum Input: String, Sendable, Equatable, CaseIterable {
         /// A hardware keyboard: Android gets key events from Avo's virtual keyboard.
         case keyboard
-        /// The Mac's mouse or trackpad. Android has no mouse device: clicks,
-        /// drags and the wheel arrive as touches, and in Game Mode with FPS
-        /// controls Avo captures the pointer and turns its motion into
-        /// camera drags.
+        /// The Mac's mouse or trackpad. Clicks, drags and the wheel arrive as
+        /// touches, and in Game Mode with FPS controls Avo captures the
+        /// pointer and turns its motion into camera drags. Android has a
+        /// mouse only for a window with the native keyboard and mouse.
         case mouse
         /// Touches Avo synthesizes, from the mouse and from key mappings.
         case touch

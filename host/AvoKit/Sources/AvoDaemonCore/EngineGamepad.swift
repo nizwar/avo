@@ -27,9 +27,12 @@ enum EngineGamepad {
 
     /// Plugs the gamepad into Android: binds its virtio driver again, and
     /// Android opens it like a controller plugged in (the stock Xbox key
-    /// layout maps it). Its driver is the only one Avo leaves unbound.
+    /// layout maps it). Of the two input devices Avo leaves without a
+    /// driver it is function 0 of their PCI device; the mouse (EngineMouse)
+    /// is function 1.
     static let attachScript = """
         for v in /sys/bus/virtio/devices/virtio*; do \
+          case "$(readlink -f $v)" in *.0/virtio*) ;; *) continue ;; esac; \
           if [ "$(cat $v/device)" = 0x0012 ] && [ ! -e $v/driver ]; then \
             basename $v > /sys/bus/virtio/drivers/virtio_input/bind; \
           fi; \
