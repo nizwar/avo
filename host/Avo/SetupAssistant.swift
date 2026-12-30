@@ -153,10 +153,12 @@ struct SetupAssistantView: View {
         .onChange(of: model.status.state) { _, _ in images.refresh() }
         .confirmationDialog(confirming?.title ?? "", isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
                             titleVisibility: .visible, presenting: confirming) { change in
-            Button(change.confirmLabel) {
-                images.apply(change, model: model)
-                // A download shows its progress here first (Continue goes on meanwhile).
-                if change.row.image != nil { assistant.next() }
+            if !change.isImpossible {
+                Button(change.confirmLabel) {
+                    images.apply(change, model: model)
+                    // A download shows its progress here first (Continue goes on meanwhile).
+                    if change.row.image != nil { assistant.next() }
+                }
             }
         } message: { change in
             Text(change.message)
@@ -846,13 +848,17 @@ private struct GoogleAppsStep: View {
             StepHeader(kicker: StepHeader.kicker(.googleApps, Text("Optional")), title: Text("Google Play, only if you want it"),
                        subtitle: Text("Avo doesn’t include Google apps. Most apps work without them, and F-Droid or Aurora Store can install apps."))
             VStack(spacing: 0) {
-                InfoRow(symbol: "arrow.down.to.line", tint: 0xD8E8A7, tintAlpha: 0.14,
-                        text: Text("If you need Google Play, install a MindTheGapps package you download yourself, in Settings › Google Apps, once Android runs."))
-                Rectangle().fill(Haze.text.opacity(0.06)).frame(height: 1)
-                InfoRow(symbol: "exclamationmark.triangle", tint: 0xEAA970, tintAlpha: 0.16, text: Text(matchText))
-                Rectangle().fill(Haze.text.opacity(0.06)).frame(height: 1)
-                InfoRow(symbol: "person.badge.shield.checkmark", tint: 0xA9CFEE, tintAlpha: 0.14,
-                        text: Text("Google treats Avo as an uncertified device: you register it once before you sign in. Settings shows how."))
+                if isSystemImage {
+                    InfoRow(symbol: "exclamationmark.triangle", tint: 0xEAA970, tintAlpha: 0.16, text: Text(GoogleAppsSection.noneOnSystemImage))
+                } else {
+                    InfoRow(symbol: "arrow.down.to.line", tint: 0xD8E8A7, tintAlpha: 0.14,
+                            text: Text("If you need Google Play, install a MindTheGapps package you download yourself, in Settings › Google Apps, once Android runs."))
+                    Rectangle().fill(Haze.text.opacity(0.06)).frame(height: 1)
+                    InfoRow(symbol: "exclamationmark.triangle", tint: 0xEAA970, tintAlpha: 0.16, text: Text(matchText))
+                    Rectangle().fill(Haze.text.opacity(0.06)).frame(height: 1)
+                    InfoRow(symbol: "person.badge.shield.checkmark", tint: 0xA9CFEE, tintAlpha: 0.14,
+                            text: Text("Google treats Avo as an uncertified device: you register it once before you sign in. Settings shows how."))
+                }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 6)
@@ -865,13 +871,23 @@ private struct GoogleAppsStep: View {
                 }
             }
             .padding(.top, 22)
-            Toggle(isOn: $assistant.openGoogleAppsSettings) {
-                Text("Open Google apps settings when setup is done").font(.mona(14))
+            if !isSystemImage {
+                Toggle(isOn: $assistant.openGoogleAppsSettings) {
+                    Text("Open Google apps settings when setup is done").font(.mona(14))
+                }
+                .toggleStyle(HazeCheckboxStyle(boxLeading: true))
+                .frame(minHeight: 30)
+                .padding(.top, 18)
             }
-            .toggleStyle(HazeCheckboxStyle(boxLeading: true))
-            .frame(minHeight: 30)
-            .padding(.top, 18)
         }
+    }
+
+    /// The chosen Android is a system image, which Avo adds no Google apps to
+    /// (or one still waits for its download).
+    private var isSystemImage: Bool {
+        if images.systemToAdd != nil { return true }
+        guard let row = images.allRows.first(where: { $0.id == assistant.selection }) else { return images.current?.system != nil }
+        return row.system != nil
     }
 
     /// Which package fits the chosen Android.
@@ -945,7 +961,8 @@ private struct ReadyStep: View {
                     .padding(.top, Self.ringTop)
             }
         }
-        .task(id: Readiness(path: images.current?.path, downloading: images.job?.isRunning == true || images.job?.canResume == true,
+        .task(id: Readiness(path: images.current?.path,
+                            downloading: images.job?.isRunning == true || images.job?.canResume == true || images.switchingTo != nil,
                             state: model.status.state, connected: model.daemonState == .connected)) {
             if waitingForImage, let job = images.job { assistant.startsAndroidAfterDownload = job.id }
             startIfReady()
@@ -959,7 +976,8 @@ private struct ReadyStep: View {
         var connected: Bool
     }
 
-    private var waitingForImage: Bool { images.job.map { !$0.isDone } ?? false }
+    /// It is on its way, or Android changes to it and its data now.
+    private var waitingForImage: Bool { images.switchingTo != nil || images.job.map { !$0.isDone } ?? false }
     private var needsRestart: Bool { images.needsRestart(running: model.status.state == .running) }
 
     private var headline: LocalizedStringKey {
@@ -968,7 +986,10 @@ private struct ReadyStep: View {
     }
 
     private var subtitle: LocalizedStringKey {
-        if waitingForImage { return "Android starts as soon as it is downloaded. You can close this window: the download goes on." }
+        if waitingForImage {
+            return images.job?.offer == nil ? "Android starts as soon as the image is ready. You can close this window: Avo goes on."
+                : "Android starts as soon as it is downloaded. You can close this window: the download goes on."
+        }
         switch model.status.state {
         case .running where !images.needsRestart(running: true):
             return "Install apps by double-clicking .apk files or dropping them on Avo’s window. Each app gets its own window and Dock icon."

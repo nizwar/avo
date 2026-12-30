@@ -129,6 +129,38 @@
         }
       }
     },
+    "%@ gets apps and data of its own and starts empty, like a new phone." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ punya aplikasi dan data sendiri, dan mulai dari kosong seperti ponsel baru."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 使用自己独立的应用和数据，像新手机一样从空白开始。"
+          }
+        }
+      }
+    },
+    "%@ has apps and data of its own. They are as you left them." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ punya aplikasi dan data sendiri. Semuanya masih seperti saat terakhir Anda tinggalkan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 有自己独立的应用和数据，仍保持你上次离开时的样子。"
+          }
+        }
+      }
+    },
     "%@ bundle with %lld APKs." : {
       "localizations" : {
         "en" : {
@@ -214,6 +246,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 无法使用另一台 Mac 上的 Android 数据。请选择 %@ 或更高版本。"
+          }
+        }
+      }
+    },
+    "%@ can’t use your apps and data, which were last used by %@. Download or add %@ first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ can’t use your apps and data, which were last used by %2$@. Download or add %3$@ first."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ tidak bisa memakai aplikasi dan data Anda, yang terakhir dipakai %2$@. Unduh atau tambahkan %3$@ terlebih dahulu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 无法使用你的应用和数据，它们上次由 %2$@ 使用。请先下载或添加 %3$@。"
           }
         }
       }
@@ -312,6 +366,38 @@
         }
       }
     },
+    "%@ is a system image (GSI) you added. Some Avo features may not work on it." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ adalah image sistem (GSI) yang Anda tambahkan. Sebagian fitur Avo mungkin tidak jalan di sini."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 是你添加的系统镜像（GSI）。部分 Avo 功能可能无法使用。"
+          }
+        }
+      }
+    },
+    "%@ is a system image (GSI), which starts without Magisk." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ adalah image sistem (GSI), yang dijalankan tanpa Magisk."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 是系统镜像（GSI），启动时不带 Magisk。"
+          }
+        }
+      }
+    },
     "%@ is asking for a fingerprint." : {
       "localizations" : {
         "id" : {
@@ -340,6 +426,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 已下载"
+          }
+        }
+      }
+    },
+    "%@ is needed first" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dibutuhkan terlebih dahulu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要先有 %@"
           }
         }
       }
@@ -394,6 +496,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 位于此 Mac 上，可以使用这份数据。"
+          }
+        }
+      }
+    },
+    "%@ is only the system part of Android. The rest, such as the kernel and drivers, comes from Google’s %@ for virtual devices, which isn’t on this Mac and which Avo can’t find to download right now. Check your internet connection, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is only the system part of Android. The rest, such as the kernel and drivers, comes from Google’s %2$@ for virtual devices, which isn’t on this Mac and which Avo can’t find to download right now. Check your internet connection, then try again."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ hanya berisi bagian sistem Android. Sisanya, seperti kernel dan driver, diambil dari %2$@ buatan Google untuk perangkat virtual, yang belum ada di Mac ini dan saat ini tidak ditemukan Avo untuk diunduh. Periksa koneksi internet, lalu coba lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 只包含 Android 的系统部分。内核和驱动程序等其余部分来自 Google 面向虚拟设备的 %2$@，但此 Mac 上没有它，Avo 目前也找不到可下载的版本。请检查网络连接，然后重试。"
+          }
+        }
+      }
+    },
+    "%@ is only the system part of Android. The rest, such as the kernel and drivers, comes from Google’s %@ for virtual devices, which isn’t on this Mac yet. Avo downloads it and then adds your image." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is only the system part of Android. The rest, such as the kernel and drivers, comes from Google’s %2$@ for virtual devices, which isn’t on this Mac yet. Avo downloads it and then adds your image."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ hanya berisi bagian sistem Android. Sisanya, seperti kernel dan driver, diambil dari %2$@ buatan Google untuk perangkat virtual, yang belum ada di Mac ini. Avo akan mengunduhnya, lalu menambahkan image Anda."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 只包含 Android 的系统部分。内核和驱动程序等其余部分来自 Google 面向虚拟设备的 %2$@，此 Mac 上还没有它。Avo 会先下载它，然后添加你的镜像。"
           }
         }
       }
@@ -1473,6 +1619,22 @@
         }
       }
     },
+    "A Cuttlefish image (aosp_cf_arm64_only_phone-img-….zip, or the folder with its .img files), or a Generic System Image (GSI) for arm64, such as LineageOS: .img, .zip, .gz or .xz." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image Cuttlefish (aosp_cf_arm64_only_phone-img-….zip, atau folder berisi file .img-nya), atau Generic System Image (GSI) untuk arm64, misalnya LineageOS: .img, .zip, .gz, atau .xz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuttlefish 镜像（aosp_cf_arm64_only_phone-img-….zip，或包含其 .img 文件的文件夹），或适用于 arm64 的通用系统镜像（GSI），例如 LineageOS：.img、.zip、.gz 或 .xz。"
+          }
+        }
+      }
+    },
     "A folder with Android data from %@ or an older Android, for example from another Mac." : {
       "localizations" : {
         "id" : {
@@ -2015,22 +2177,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允许…"
-          }
-        }
-      }
-    },
-    "An image zip (aosp_cf_arm64_only_phone-img-….zip), the folder with its .img files, or the folder scripts/fetch-cuttlefish.sh made." : {
-      "localizations" : {
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zip image (aosp_cf_arm64_only_phone-img-….zip), folder berisi file .img-nya, atau folder buatan scripts/fetch-cuttlefish.sh."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Android 镜像 zip（aosp_cf_arm64_only_phone-img-….zip）、包含 .img 文件的文件夹，或 scripts/fetch-cuttlefish.sh 创建的文件夹。"
           }
         }
       }
@@ -3374,6 +3520,22 @@
         }
       }
     },
+    "Android starts as soon as the image is ready. You can close this window: Avo goes on." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android dijalankan begitu image-nya siap. Anda bisa menutup jendela ini: Avo tetap melanjutkan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "镜像准备好后 Android 会立即启动。你可以关闭此窗口，Avo 会继续。"
+          }
+        }
+      }
+    },
     "Android starts empty there, like a new phone. Choose an empty folder." : {
       "localizations" : {
         "id" : {
@@ -4536,6 +4698,22 @@
         }
       }
     },
+    "Avo can’t add Google apps to a system image (GSI). To use Google Play, choose a system image that comes with it." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo tidak bisa menambahkan aplikasi Google ke image sistem (GSI). Untuk memakai Google Play, pilih image sistem yang sudah menyertakannya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 无法向系统镜像（GSI）添加 Google 应用。要使用 Google Play，请选择自带它的系统镜像。"
+          }
+        }
+      }
+    },
     "Avo could not change this: its file in Library › LaunchAgents cannot be written." : {
       "localizations" : {
         "id" : {
@@ -4853,6 +5031,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avo 是为 Android 16 及更高版本制作的。旧版本可能无法启动，或者可能反复重启；Google 仅使用 32 位部件为虚拟设备构建 Android 13 和 14，而 Apple 芯片无法运行这些虚拟设备。"
+          }
+        }
+      }
+    },
+    "Avo is made for Google’s Android for virtual devices. On a system image (GSI) some features may not work, such as root, installing Google apps, fingerprints, and the graphics of another phone." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo dibuat untuk Android buatan Google untuk perangkat virtual. Di image sistem (GSI), sebagian fitur mungkin tidak jalan, misalnya root, pemasangan aplikasi Google, sidik jari, dan grafis ponsel lain."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 是为 Google 面向虚拟设备的 Android 打造的。在系统镜像（GSI）上，部分功能可能无法使用，例如 root、安装 Google 应用、指纹以及模拟其他手机的图形。"
           }
         }
       }
@@ -5877,6 +6071,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更改设备配置会立即在打开的窗口中更改它；有些应用会暂时重新加载屏幕。"
+          }
+        }
+      }
+    },
+    "Changing to %@…" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beralih ke %@…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在切换到 %@…"
           }
         }
       }
@@ -7387,6 +7597,28 @@
         }
       }
     },
+    "Download %@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Download %1$@ (%2$@)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unduh %1$@ (%2$@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载 %1$@（%2$@）"
+          }
+        }
+      }
+    },
     "Download and Install" : {
       "localizations" : {
         "id" : {
@@ -8887,6 +9119,22 @@
         }
       }
     },
+    "Go back to %@ first?" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kembali ke %@ dulu?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先切换回 %@？"
+          }
+        }
+      }
+    },
     "Going back to an older Android isn’t possible with the same data: Avo erases Android’s apps and data first." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -9313,6 +9561,22 @@
         }
       }
     },
+    "GSI" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GSI"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GSI"
+          }
+        }
+      }
+    },
     "H+ · 7.2 Mbit/s" : {
       "localizations" : {
         "id" : {
@@ -9533,6 +9797,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "识别为"
+          }
+        }
+      }
+    },
+    "If Android is running, it stops for the change." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalau Android sedang berjalan, Android dihentikan dulu untuk beralih."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果 Android 正在运行，切换时会停止它。"
           }
         }
       }
@@ -10175,6 +10455,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可释放 %@。Android 会保留数据；再次使用此版本时，需要重新下载或导入。"
+          }
+        }
+      }
+    },
+    "It frees %@. To use it again, add its file again." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruang %@ dikosongkan. Untuk memakainya lagi, tambahkan lagi file-nya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可释放 %@。要再次使用，请重新添加其文件。"
           }
         }
       }
@@ -13744,6 +14040,38 @@
         }
       }
     },
+    "Remove with Its Apps and Data" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus Beserta Aplikasi dan Datanya"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连同其应用和数据一起移除"
+          }
+        }
+      }
+    },
+    "Remove, Keep Its Apps and Data" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus, Simpan Aplikasi dan Datanya"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除，但保留其应用和数据"
+          }
+        }
+      }
+    },
     "Remove “%@”?" : {
       "localizations" : {
         "id" : {
@@ -15372,6 +15700,22 @@
         }
       }
     },
+    "Some Avo features may not work." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebagian fitur Avo mungkin tidak jalan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分 Avo 功能可能无法使用。"
+          }
+        }
+      }
+    },
     "Some changes apply after Android restarts. Your apps and data are kept." : {
       "localizations" : {
         "id" : {
@@ -16343,6 +16687,38 @@
         }
       }
     },
+    "The apps and data of %@ stay as they are, for when you switch back." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikasi dan data %@ tidak berubah, dan bisa dipakai lagi saat Anda kembali."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的应用和数据保持不变，切换回来时可继续使用。"
+          }
+        }
+      }
+    },
+    "The apps and data of %@ stay, for when you use it again." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikasi dan data %@ tetap disimpan, untuk saat Anda memakainya lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的应用和数据会保留，供你再次使用时使用。"
+          }
+        }
+      }
+    },
     "The data disk can be enlarged but never shrunk. Enlarging it takes effect after Android restarts." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -16484,6 +16860,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "镜像已添加"
+          }
+        }
+      }
+    },
+    "The image takes %@, its apps and data %@. Only this image can use them: they come back when you add the same file again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The image takes %1$@, its apps and data %2$@. Only this image can use them: they come back when you add the same file again."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image ini memakai %1$@, aplikasi dan datanya %2$@. Hanya image ini yang bisa memakainya: semuanya kembali saat Anda menambahkan file yang sama lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "镜像占用 %1$@，其应用和数据占用 %2$@。只有此镜像能使用它们：再次添加同一文件时它们会恢复。"
           }
         }
       }
@@ -16802,6 +17200,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "窗口显示的像素少于 Android 渲染的像素。降低分辨率观感相同，但运行更快。"
+          }
+        }
+      }
+    },
+    "Then Avo adds %@." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setelah itu Avo menambahkan %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之后 Avo 会添加 %@。"
           }
         }
       }
@@ -17734,6 +18148,22 @@
         }
       }
     },
+    "Unpacking it and adding the rest of Android." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengekstraknya dan menambahkan bagian Android lainnya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在解压并添加 Android 的其余部分。"
+          }
+        }
+      }
+    },
     "Unzipping the images and noting their SHA-256 checksums." : {
       "localizations" : {
         "id" : {
@@ -18610,6 +19040,22 @@
         }
       }
     },
+    "You can also add a Generic System Image (GSI) for arm64 that you downloaded yourself, such as LineageOS. It always has apps and data of its own. Root, installing Google apps, fingerprints and the graphics of another phone may not work on it." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda juga bisa menambahkan Generic System Image (GSI) untuk arm64 yang Anda unduh sendiri, misalnya LineageOS. GSI selalu punya aplikasi dan data sendiri. Root, pemasangan aplikasi Google, sidik jari, dan grafis ponsel lain mungkin tidak jalan di sana."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你也可以添加自行下载的 arm64 通用系统镜像（GSI），例如 LineageOS。它始终使用自己独立的应用和数据。root、安装 Google 应用、指纹以及模拟其他手机的图形可能无法在其上使用。"
+          }
+        }
+      }
+    },
     "You can change the version later in Settings › System." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -18675,6 +19121,22 @@
         }
       }
     },
+    "Your apps and data come back as you left them." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikasi dan data Anda kembali seperti saat terakhir Anda tinggalkan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的应用和数据会恢复到你离开时的样子。"
+          }
+        }
+      }
+    },
     "Your Mac’s GPU" : {
       "localizations" : {
         "id" : {
@@ -18703,6 +19165,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "来自 %@ 的应用和数据上次由 %@ 使用。请选择 %@ 或更高版本：旧版 Android 无法使用它们。Avo 已选择可用版本。"
+          }
+        }
+      }
+    },
+    "Your apps and data from before %@ were last used by %@. Go back to it first; after that you can change to %@ and choose its data." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your apps and data from before %1$@ were last used by %2$@. Go back to it first; after that you can change to %3$@ and choose its data."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikasi dan data Anda sebelum %1$@ terakhir dipakai %2$@. Kembali dulu ke versi itu; setelahnya Anda bisa beralih ke %3$@ dan memilih datanya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在 %1$@ 之前的应用和数据上次由 %2$@ 使用。请先切换回它；之后你可以切换到 %3$@ 并选择其数据。"
+          }
+        }
+      }
+    },
+    "Your apps and data go along to %@. %@ can’t use them afterwards." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your apps and data go along to %1$@. %2$@ can’t use them afterwards."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikasi dan data Anda ikut pindah ke %1$@. Setelah itu %2$@ tidak bisa memakainya lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的应用和数据会一起转到 %1$@。之后 %2$@ 将无法再使用它们。"
           }
         }
       }

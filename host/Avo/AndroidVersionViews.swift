@@ -55,7 +55,10 @@ struct AndroidVersionRow: Identifiable, Hashable {
         return nil
     }
 
-    var name: String { release?.name ?? "Android" }
+    /// A Generic System Image the user added.
+    var system: GenericSystem? { image?.system }
+
+    var name: String { system?.name ?? release?.name ?? "Android" }
 }
 
 extension AndroidImageManager {
@@ -99,9 +102,10 @@ extension AndroidImageManager {
     /// The version to use Android's data from `data` with: the same Android
     /// version (an installed one first, else the newest build), else the
     /// oldest newer one; nil when none can use it. The same version keeps the
-    /// data usable on the Mac it came from.
+    /// data usable on the Mac it came from. Never a system image: it uses
+    /// only data of its own.
     func rowFitting(_ data: AndroidRelease) -> AndroidVersionRow? {
-        let fitting = rows.filter { $0.release.map { !$0.isOlder(than: data) } ?? false }
+        let fitting = rows.filter { $0.system == nil && $0.release.map { !$0.isOlder(than: data) } ?? false }
         let same = fitting.filter { $0.release?.version == data.version }
         return same.first { $0.image != nil } ?? same.first ?? fitting.last
     }
@@ -123,6 +127,8 @@ struct AndroidVersionList: View {
     /// An image to remove, once confirmed: it may be the one Switch Back
     /// needs, and downloading it again takes a while.
     @State private var removing: AndroidImageSummary?
+    /// A system image that needs an Android to run on, which is not on this Mac yet.
+    @State private var needsBase: GenericSystemCandidate?
     /// The cards' own height: the list is never taller.
     @State private var cardsHeight: CGFloat?
 
@@ -150,8 +156,8 @@ struct AndroidVersionList: View {
                 }
                 .buttonStyle(HazeButtonStyle(kind: .secondary, height: 44, fontSize: 13.5, horizontalPadding: 16))
                 .environment(\.hazeSecondaryFill, Haze.field)
-                .disabled(images.job?.isRunning == true)
-                .help("An image zip (aosp_cf_arm64_only_phone-img-….zip), the folder with its .img files, or the folder scripts/fetch-cuttlefish.sh made.")
+                .disabled(images.job?.isRunning == true || images.switchingTo != nil)
+                .help("A Cuttlefish image (aosp_cf_arm64_only_phone-img-….zip, or the folder with its .img files), or a Generic System Image (GSI) for arm64, such as LineageOS: .img, .zip, .gz or .xz.")
                 Spacer()
                 if case .loaded = images.catalog {
                     Button {
@@ -165,16 +171,43 @@ struct AndroidVersionList: View {
                 }
             }
         }
-        .fileImporter(isPresented: $chooseImage, allowedContentTypes: [.zip, .folder]) { result in
+        // An image just added is the one the user wants.
+        .onChange(of: images.job?.phase) { _, phase in
+            guard case .finished(let path)? = phase, images.job?.offer == nil else { return }
+            if let row = images.allRows.first(where: { $0.image?.path == path }) { selection = row.id }
+        }
+        // Every kind of file: Avo says what is wrong with the ones it can't use.
+        .fileImporter(isPresented: $chooseImage, allowedContentTypes: [.item, .folder]) { result in
             guard case .success(let url) = result else { return }
             let accessing = url.startAccessingSecurityScopedResource()
             defer { if accessing { url.stopAccessingSecurityScopedResource() } }
-            guard let candidate = images.inspect(url) else { return }
-            if let installed = candidate.installed {
-                selection = images.allRows.first { $0.image?.path == installed.path }?.id
-                return
+            switch images.inspect(url) {
+            case .image(let candidate)?:
+                if let installed = candidate.installed {
+                    selection = images.allRows.first { $0.image?.path == installed.path }?.id
+                } else {
+                    images.importImage(candidate, then: .nothing)
+                }
+            case .system(let candidate)?:
+                if candidate.base == nil { needsBase = candidate } else { images.importSystem(candidate, then: .nothing) }
+            case nil:
+                break
             }
-            images.importImage(candidate, then: .nothing)
+        }
+        .confirmationDialog(Text("\(needsBase?.neededRelease ?? "Android") is needed first"),
+                            isPresented: Binding(get: { needsBase != nil }, set: { if !$0 { needsBase = nil } }),
+                            titleVisibility: .visible, presenting: needsBase) { candidate in
+            if let offer = images.baseOffer(for: candidate) {
+                Button("Download \(offer.release.name) (\(formatBytes(offer.downloadSize)))") {
+                    images.download(offer, then: .addSystem(candidate.source, use: false))
+                }
+            }
+        } message: { candidate in
+            if images.baseOffer(for: candidate) != nil {
+                Text("\(candidate.name) is only the system part of Android. The rest, such as the kernel and drivers, comes from Google’s \(candidate.neededRelease) for virtual devices, which isn’t on this Mac yet. Avo downloads it and then adds your image.")
+            } else {
+                Text("\(candidate.name) is only the system part of Android. The rest, such as the kernel and drivers, comes from Google’s \(candidate.neededRelease) for virtual devices, which isn’t on this Mac and which Avo can’t find to download right now. Check your internet connection, then try again.")
+            }
         }
         .onChange(of: images.job?.phase) { _, phase in
             // An import or download that finished: its row, selected.
@@ -186,9 +219,20 @@ struct AndroidVersionList: View {
         .confirmationDialog(Text("Remove \(removing?.title ?? "") from this Mac?"),
                             isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
                             titleVisibility: .visible, presenting: removing) { image in
-            Button("Remove", role: .destructive) { images.remove(image) }
+            if image.system != nil, images.store.ownDataSize(of: image) != nil {
+                Button("Remove with Its Apps and Data", role: .destructive) { images.remove(image, withData: true) }
+                Button("Remove, Keep Its Apps and Data") { images.remove(image) }
+            } else {
+                Button("Remove", role: .destructive) { images.remove(image) }
+            }
         } message: { image in
-            Text("It frees \(formatBytes(image.size)). Android keeps its data; using this version again means downloading or importing it again.")
+            if image.system == nil {
+                Text("It frees \(formatBytes(image.size)). Android keeps its data; using this version again means downloading or importing it again.")
+            } else if let data = images.store.ownDataSize(of: image) {
+                Text("The image takes \(formatBytes(image.size)), its apps and data \(formatBytes(data)). Only this image can use them: they come back when you add the same file again.")
+            } else {
+                Text("It frees \(formatBytes(image.size)). To use it again, add its file again.")
+            }
         }
     }
 
@@ -256,7 +300,7 @@ struct AndroidVersionList: View {
 
     /// Not the image Android starts with, nor the one it runs now.
     private func canRemove(_ image: AndroidImageSummary) -> Bool {
-        image.path != images.current?.path && images.job?.isRunning != true
+        image.path != images.current?.path && images.job?.isRunning != true && images.switchingTo == nil
             && (model.status.state == .stopped || images.booted?.path != image.path)
     }
 
@@ -315,6 +359,7 @@ struct AndroidVersionRowView: View {
                         Text(verbatim: row.name).font(.hubot(17, 700))
                         if row.recommended { Tag(text: row.tested ? "Recommended" : "Newest", tint: Haze.accent) }
                         if row.older { Tag(text: "May Not Work", tint: Haze.warning) }
+                        if row.system != nil { Tag(text: "GSI", tint: Haze.warning) }
                         if inUse {
                             Tag(text: "In Use", tint: Haze.running)
                         } else if row.image != nil {
@@ -371,11 +416,14 @@ struct AndroidVersionRowView: View {
         case .image(let image):
             switch image.origin {
             case .androidBuild: break
+            // A system image has a name of its own; its file's is long.
+            case .imported where image.system != nil: break
             case .imported(let name): parts.append(String(localized: "From \(name)"))
             case .external: parts.append(String(localized: "Used where it is"))
             }
         }
         if let month = row.release?.patchMonth { parts.append(String(localized: "Security update \(month)")) }
+        if row.system != nil { return String(localized: "Some Avo features may not work.") + "\n" + parts.joined(separator: " · ") }
         return parts.joined(separator: " · ")
     }
 
@@ -514,6 +562,10 @@ struct AndroidImageJobView: View {
             .font(.mona(12.5))
             .foregroundStyle(Haze.textSecondary)
             .padding(.top, 12)
+            if let name = images.systemToAdd {
+                Text("Then Avo adds \(name).").font(.mona(12.5)).foregroundStyle(Haze.textSecondary)
+                    .lineLimit(2).padding(.top, 8)
+            }
         }
         .padding(.horizontal, 22)
         .padding(.top, 20)
@@ -569,6 +621,7 @@ struct AndroidImageJobView: View {
         case .verifying: return String(localized: "Comparing it with the checksum Google’s build servers list.")
         case .unpacking:
             return job.offer != nil ? String(localized: "Unzipping the images and noting their SHA-256 checksums.")
+                : images.addsSystem ? String(localized: "Unpacking it and adding the rest of Android.")
                 : String(localized: "Copying the images (on the same disk this takes no extra space) and noting their checksums.")
         case .preparing where job.offer != nil:
             return String(localized: "Asking for the download link and checking free disk space.")
@@ -723,6 +776,7 @@ struct AndroidImageJobView: View {
             return String(localized: "Comparing it with the checksum Google’s build servers list.")
         case .unpacking:
             return job.offer != nil ? String(localized: "Unzipping the images and noting their SHA-256 checksums.")
+                : images.addsSystem ? String(localized: "Unpacking it and adding the rest of Android.")
                 : String(localized: "Copying the images (on the same disk this takes no extra space) and noting their checksums.")
         case .failed(let message, _):
             return message
@@ -766,31 +820,60 @@ struct GlowBar: View {
 
 /// What choosing a row means for Android's apps and data, and what to ask first.
 struct AndroidVersionChange: Identifiable {
+    /// The version to use. From a system image to an Android that can't take
+    /// the data waiting for it as it is: the one that can (`wanted` was chosen).
     let row: AndroidVersionRow
+    let wanted: AndroidVersionRow
     let change: AndroidImageChange
     /// Google apps are installed for another Android version.
     let googleAppsMismatch: Bool
     let currentName: String?
+    /// The system image Android changes from.
+    private let leaving: GenericSystem?
+    /// The Android whose apps and data wait for the way back from it.
+    private let waiting: AndroidRelease?
+    /// The apps and data the system image had before (Android goes to it, or leaves it).
+    private let hasOwnData: Bool
+    private let hasDataNow: Bool
 
-    var id: String { row.id }
+    var id: String { wanted.id }
 
     @MainActor
-    init(row: AndroidVersionRow, images: AndroidImageManager, googleAppsInstalled: Bool) {
+    init(row wanted: AndroidVersionRow, images: AndroidImageManager, googleAppsInstalled: Bool) {
+        self.wanted = wanted
+        let leaving = wanted.system == nil ? images.current?.system : nil
+        let waiting = leaving == nil ? nil : images.store.waitingData()
+        var row = wanted, change = images.change(to: wanted.release, path: wanted.image?.path)
+        // Its data first, then another version: one step at a time, so that
+        // the data sheet asks about the data Android has.
+        if let waiting, change == .upgrade || change == .downgrade, let fitting = images.rowFitting(waiting) {
+            row = fitting
+            change = images.change(to: fitting.release, path: fitting.image?.path)
+        }
         self.row = row
-        change = images.change(to: row.release, path: row.image?.path)
-        googleAppsMismatch = images.googleAppsMismatch(row.release, googleAppsInstalled: googleAppsInstalled)
-        currentName = (images.dataRelease ?? images.current?.release)?.name
+        self.change = change
+        self.leaving = leaving
+        self.waiting = waiting
+        googleAppsMismatch = change != .ownData && leaving == nil && images.googleAppsMismatch(row.release, googleAppsInstalled: googleAppsInstalled)
+        currentName = images.current?.system?.name ?? (images.dataRelease ?? images.current?.release)?.name
+        hasOwnData = (leaving == nil ? wanted.image : images.current).map { images.store.ownDataSize(of: $0) != nil } ?? false
+        hasDataNow = images.dataRelease != nil
     }
 
     /// Another Android version: it uses its own data (AndroidDataSheet).
     /// Nothing is ever erased by a change of version.
-    var needsData: Bool { change == .upgrade || change == .downgrade }
-    /// Another build of the same Android, with Google apps for another version: say so first.
-    var needsConfirmation: Bool { !needsData && googleAppsMismatch }
+    var needsData: Bool { leaving == nil && (change == .upgrade || change == .downgrade) }
+    /// Another build of the same Android, with Google apps for another
+    /// version, or to and from a system image: say so first.
+    var needsConfirmation: Bool { !needsData && (googleAppsMismatch || change == .ownData || leaving != nil) }
 
-    var title: String { String(localized: "Use \(row.name)?") }
+    var title: String {
+        row.id == wanted.id ? String(localized: "Use \(row.name)?") : String(localized: "Go back to \(row.name) first?")
+    }
 
     var message: String {
+        if change == .ownData { return systemMessage }
+        if let leaving { return leavingMessage(leaving) }
         var parts = [String(localized: "Your apps and data stay.")]
         if googleAppsMismatch {
             parts.append(String(localized: "Google apps must match the Android version: the ones installed now stop working. To use Google Play on \(row.name), reset Android and install Google apps for \(row.name)."))
@@ -800,6 +883,44 @@ struct AndroidVersionChange: Identifiable {
         }
         return parts.joined(separator: "\n\n")
     }
+
+    /// To a system image: whose apps and data, and what to expect of it.
+    private var systemMessage: String {
+        var parts = [hasOwnData ? String(localized: "\(row.name) has apps and data of its own. They are as you left them.")
+            : String(localized: "\(row.name) gets apps and data of its own and starts empty, like a new phone.")]
+        if hasDataNow, let currentName {
+            parts.append(String(localized: "The apps and data of \(currentName) stay as they are, for when you switch back."))
+        }
+        parts.append(String(localized: "Avo is made for Google’s Android for virtual devices. On a system image (GSI) some features may not work, such as root, installing Google apps, fingerprints, and the graphics of another phone."))
+        parts.append(String(localized: "If Android is running, it stops for the change."))
+        return parts.joined(separator: "\n\n")
+    }
+
+    /// Back from one to Android's own images, whose data waited.
+    private func leavingMessage(_ system: GenericSystem) -> String {
+        var parts: [String] = []
+        if row.id != wanted.id, let waiting {
+            parts.append(String(localized: "Your apps and data from before \(system.name) were last used by \(waiting.name). Go back to it first; after that you can change to \(wanted.name) and choose its data."))
+        }
+        if change == .upgrade, let waiting {
+            parts.append(String(localized: "Your apps and data go along to \(row.name). \(waiting.name) can’t use them afterwards."))
+        } else if change == .downgrade, let waiting {
+            parts.append(String(localized: "\(row.name) can’t use your apps and data, which were last used by \(waiting.name). Download or add \(waiting.name) first."))
+        } else if waiting != nil {
+            parts.append(String(localized: "Your apps and data come back as you left them."))
+        } else {
+            parts.append(String(localized: "\(row.name) gets apps and data of its own and starts empty, like a new phone."))
+        }
+        if hasOwnData { parts.append(String(localized: "The apps and data of \(system.name) stay, for when you use it again.")) }
+        if row.image == nil, let offer = row.offer {
+            parts.append(String(localized: "Avo downloads it first (\(formatBytes(offer.downloadSize))); Android keeps using the current version until then."))
+        }
+        parts.append(String(localized: "If Android is running, it stops for the change."))
+        return parts.joined(separator: "\n\n")
+    }
+
+    /// Nothing on this Mac or to download can use the data that waits.
+    var isImpossible: Bool { leaving != nil && change == .downgrade }
 
     var confirmLabel: String { String(localized: "Use \(row.name)") }
 }
@@ -892,6 +1013,13 @@ struct AndroidVersionSection: View {
                         .disabled(model.googleAppsChangingAndroid)
                 }
             }
+            if let system = images.current?.system {
+                HazeNote(symbol: "puzzlepiece.extension", tint: Haze.warning,
+                         text: Text("\(system.name) is a system image (GSI) you added. Some Avo features may not work on it."))
+            }
+            if let name = images.switchingTo {
+                AndroidSwitchProgress(name: name)
+            }
             if let previous = images.previous {
                 LabeledContent("Previous version") {
                     Text(verbatim: previous.title)
@@ -921,12 +1049,13 @@ struct AndroidVersionSection: View {
                     }
                 }
             }
-            .disabled(images.overridden || model.isInstallingGoogleApps)
+            .disabled(images.overridden || model.isInstallingGoogleApps || images.switchingTo != nil)
         } header: {
             HelpTitle("Android version") {
                 Text("Avo runs AOSP, Android’s open-source build for virtual devices (Cuttlefish), which it downloads from Google’s public build servers or takes from an image on this Mac.")
                 Text("Each Android version keeps its own data. When you change versions, you choose its data: the data that version used before, Android data in another folder, or new data in an empty folder. The data you leave stays where it is, for when you switch back.")
                 Text("Google apps must match the Android version. Avo keeps the previous version, so you can switch back.")
+                Text("You can also add a Generic System Image (GSI) for arm64 that you downloaded yourself, such as LineageOS. It always has apps and data of its own. Root, installing Google apps, fingerprints and the graphics of another phone may not work on it.")
             }
         }
         .sheet(isPresented: $changing) {
@@ -934,7 +1063,7 @@ struct AndroidVersionSection: View {
         }
         .confirmationDialog(switchBack?.title ?? "", isPresented: Binding(get: { switchBack != nil }, set: { if !$0 { switchBack = nil } }),
                             titleVisibility: .visible, presenting: switchBack) { change in
-            Button(change.confirmLabel) { images.apply(change, model: model) }
+            if !change.isImpossible { Button(change.confirmLabel) { images.apply(change, model: model) } }
         } message: { change in
             Text(change.message)
         }
@@ -974,6 +1103,9 @@ struct AndroidVersionSheet: View {
                         .padding(.top, 18)
                     if let job = images.job {
                         AndroidImageJobView(job: job).padding(.top, 14)
+                    }
+                    if let name = images.switchingTo {
+                        AndroidSwitchProgress(name: name).padding(.top, 14)
                     }
                     if let problem = images.problem {
                         Label(problem, systemImage: "exclamationmark.triangle.fill")
@@ -1020,7 +1152,7 @@ struct AndroidVersionSheet: View {
         }
         .confirmationDialog(confirming?.title ?? "", isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
                             titleVisibility: .visible, presenting: confirming) { change in
-            Button(change.confirmLabel) { images.apply(change, model: model) }
+            if !change.isImpossible { Button(change.confirmLabel) { images.apply(change, model: model) } }
         } message: { change in
             Text(change.message)
         }
@@ -1032,7 +1164,7 @@ struct AndroidVersionSheet: View {
     private var selected: AndroidVersionRow? { images.allRows.first { $0.id == selection } }
 
     private var canChoose: Bool {
-        guard let selected, images.job?.isRunning != true else { return false }
+        guard let selected, images.job?.isRunning != true, images.switchingTo == nil else { return false }
         return selected.image?.path != images.current?.path || selected.image == nil
     }
 
@@ -1052,6 +1184,19 @@ struct AndroidVersionSheet: View {
         } else {
             images.apply(change, model: model)
         }
+    }
+}
+
+/// Android changes to another image and the data that belongs to it.
+struct AndroidSwitchProgress: View {
+    let name: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ProgressView().controlSize(.small)
+            Text("Changing to \(name)…").font(.mona(13)).foregroundStyle(Haze.textSecondary)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
