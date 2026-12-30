@@ -146,7 +146,14 @@ translates.
 | 12 | 4 | `keycode` (Android `KEYCODE_*`) |
 | 16 | 4 | `meta_state` (Android `META_*` bits) |
 | 20 | 4 | `repeat` |
-| 24 | 4 | `scancode` (0 when unknown) |
+| 24 | 4 | `scancode`: Linux `KEY_*` code of a physical key, 0 for a typed one |
+
+A record with a `scancode` is a key as it is on the keyboard, from a window
+with the native keyboard and mouse: the daemon holds that key of Android's
+keyboard down until its UP, modifiers like any other key, and reads neither
+`keycode` nor `meta_state`. Everything a window held goes up when it closes
+or its channel ends. Without a `scancode`, the daemon types `keycode` with
+`meta_state`'s modifiers around it.
 
 **`0x03` SCROLL** — mouse wheel / two-finger scroll at a position.
 
@@ -165,18 +172,28 @@ translates.
 | 8 | 2 | `byte_length` |
 | 10 | n | UTF-8 text |
 
-**`0x05` MOUSE** — pointer events with `SOURCE_MOUSE` for apps that handle a
-real mouse (hover, right click). By default the host sends mouse clicks as
-touches; this type is used when an app's keymap profile opts in.
+**`0x05` MOUSE** — a real mouse, for apps that handle one (hover, right
+click, pointer capture). By default the host sends mouse clicks as touches;
+this type comes from a window with the native keyboard and mouse, while it
+has the Mac's mouse captured.
 
 | Offset | Size | Field |
 | --- | --- | --- |
 | 8 | 1 | `action`: `MotionEvent` action (7 HOVER_MOVE, 11 BUTTON_PRESS, …) |
 | 9 | 3 | reserved |
-| 12 | 4 | `x` |
-| 16 | 4 | `y` |
-| 20 | 4 | `buttons` (`BUTTON_PRIMARY` = 1, `SECONDARY` = 2, `TERTIARY` = 4, …) |
+| 12 | 4 | `x`, the mouse's own running position in counts |
+| 16 | 4 | `y`, positive down |
+| 20 | 4 | `buttons` held now (`BUTTON_PRIMARY` = 1, `SECONDARY` = 2, `TERTIARY` = 4, …) |
 | 24 | 4 | `action_button` |
+
+The position is not on the display: it starts at 0 with `HOVER_ENTER` (9)
+when the window captures the mouse and has no edges, so turning a camera
+never stops at one. The daemon moves Android's mouse by the differences,
+and Android places its own pointer. A `HOVER_ENTER` in between starts at 0
+again without moving; the App Shim sends one before a 32-bit float would
+lose counts. `HOVER_EXIT` (10) ends the capture with every button up. While
+Android has the mouse on that display, SCROLL turns its wheel. A TOUCH from
+the same window (the mode is off again) unplugs it.
 
 **`0x06` GAMEPAD** — full controller state for games with native controller
 support (forwarded to a virtual gamepad in the guest).

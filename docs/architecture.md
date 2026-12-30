@@ -764,6 +764,31 @@ and a template never changes the hero point. Controls of a kind this version
 does not know are skipped when a profile loads (the editor says so, and
 saving leaves them out), so a profile from a newer Avo still works.
 
+### Native keyboard and mouse
+
+The key mapping makes touches out of keys and the mouse, for games made for
+fingers. For a game or app with keyboard and mouse support of its own, Game
+Controls ▸ Native Keyboard and Mouse passes them on as they are
+(`NativeInputController` in the Window Host, `NativeInput` in AvoProtocol;
+remembered per app, `AvoNativeInput` in the shim's defaults). It and Game
+Mode take the same keys, so turning one on turns the other off.
+
+- **Keys** go down when they go down and up when they come up, by their place
+  on the keyboard (Linux codes, protocol.md's KEY with a `scancode`), Shift,
+  Control, Tab and Esc like any other. ⌘ shortcuts stay the Mac's; pressing ⌘
+  lets go of what is held, since macOS keeps the key-ups that follow. Mac
+  input methods do not take part: text is typed as on a hardware keyboard.
+- **The mouse** is captured by a click in the app, which itself does nothing
+  more, and freed with ⌥ or when the window loses focus. Captured, its
+  pointer is hidden and stays put, and raw movement (`GCMouse`, else the
+  window's events) goes to Android's own mouse, whose pointer Android draws
+  and a game may capture for its camera. A trackpad's scrolling adds up to
+  wheel notches.
+- Android gets the mouse with the first capture and keeps it, still, until
+  the mode is off and a click is a touch again, or the window closes
+  (engine.md, `EngineMouse`): many games switch their controls when a mouse
+  appears.
+
 ### Game controllers
 
 `GamepadHub` (`AvoKeymapUI`) is the one reader of the Mac's controllers in a

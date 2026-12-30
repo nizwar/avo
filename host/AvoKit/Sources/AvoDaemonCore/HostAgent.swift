@@ -540,9 +540,10 @@ actor HostAgent: DisplayResizing {
         // leaving an unreaped ot-rcp behind. Stopped for this boot (Thread is
         // off anyway, `turnOffMissingRadios`); ot-daemon then waits quietly.
         _ = try? await root(Self.stopThreadHALCommand)
-        // The kernel binds the engine's gamepad at boot; it waits unplugged
-        // for a Mac controller (`drive(gamepad:)`).
-        _ = try? await root(EngineGamepad.detachScript)
+        // The kernel binds the engine's gamepad and mouse at boot; they wait
+        // unplugged for a Mac controller (`drive(gamepad:)`) and for a window
+        // with the native mouse (`drive(mouse:)`).
+        _ = try? await root(EngineGamepad.detachScript + "; " + EngineMouse.detachScript)
         // Before any app plays: no audio stream the HAL only pretends to play ("Audio").
         await dropStubAudioPorts()
         // Before any app asks for audio focus: apps in other windows keep theirs.
@@ -2243,6 +2244,9 @@ actor HostAgent: DisplayResizing {
         // The window that drove the gamepad is gone (it closed, or its shim
         // quit or crashed): so is the controller.
         if gamepadDisplay == id || displays.isEmpty { await drive(gamepad: GamepadState(pad: 0, connected: false)) }
+        // So is its mouse, and no key it held stays down.
+        if mouseWanted == id { takeMouse() }
+        await letGoOfKeys(from: id)
     }
 
     /// The Android display behind `scanout` (its HWC port), once it appears.
@@ -2847,8 +2851,10 @@ actor HostAgent: DisplayResizing {
         }
         touches.removeAll()
         await holdModifiers(0)
-        // The daemon's one channel carries every shim's records: none drives it now.
+        await letGoOfKeys()
+        // The daemon's one channel carries every shim's records: none drives them now.
         await drive(gamepad: GamepadState(pad: 0, connected: false))
+        takeMouse()
     }
 
     private func inject(_ record: InputRecord) async {
@@ -2867,19 +2873,14 @@ actor HostAgent: DisplayResizing {
                 for pointer in event.pointers { down[pointer.id] = (pointer.x, pointer.y) }
             }
             touches[event.displayID] = down
+            // The window is back to clicks as touches.
+            if mouseWanted == event.displayID { takeMouse() }
             await sendTouches(down, to: display)
         case .mouse(let event):
-            guard let display = displays[event.displayID] else { return }
-            var down = touches[event.displayID] ?? [:]
-            switch event.action {
-            case .down, .move: down = [0: (event.x, event.y)]
-            case .up: down.removeAll()
-            default: return
-            }
-            touches[event.displayID] = down
-            await sendTouches(down, to: display)
+            await drive(mouse: event)
         case .key(let event):
-            await press(event)
+            // With a scan code: held as it is, by a window with the native keyboard.
+            if event.scanCode != 0 { await hold(event) } else { await press(event) }
         case .text(let displayID, let text):
             guard !text.isEmpty else { return }
             if AndroidKeys.canTypeAsKeys(text) {
@@ -2890,6 +2891,11 @@ actor HostAgent: DisplayResizing {
         case .gamepad(let state):
             await drive(gamepad: state)
         case .scroll(let event):
+            if mousePlugged == event.displayID {
+                try? await engine.send(EngineMouse.command(wheel: EngineMouse.distance(from: 0, to: event.vertical),
+                                                           hwheel: EngineMouse.distance(from: 0, to: event.horizontal), buttons: mouseButtons))
+                return
+            }
             // The mouse wheel as Android's own mouse scroll on the window's display.
             guard let androidID = displays[event.displayID]?.androidID else { return }
             queueScroll(event, androidID: androidID)
@@ -3090,6 +3096,128 @@ actor HostAgent: DisplayResizing {
             _ = try? await root(EngineGamepad.attachScript)
         }
         try? await engine.send(EngineGamepad.command(for: state))
+    }
+
+    // MARK: Native keyboard and mouse (EngineMouse)
+
+    /// The display whose window has the mouse, and the one Android has it on.
+    /// They differ while it is on its way (`followMouse`).
+    private var mouseWanted: UInt32?
+    private var mousePlugged: UInt32?
+    private var mouseWork: Task<Void, Never>?
+    /// The display Android did not give the mouse to: tried again only when
+    /// its window captures the mouse anew, not on every movement.
+    private var mouseRefused: UInt32?
+    /// Where the mouse was in its last record, in its own counts.
+    private var mouseAt: (display: UInt32, x: Float, y: Float)?
+    private var mouseButtons: UInt32 = 0
+    /// The keys windows hold down as they are (evdev codes), and whose they are.
+    private var heldKeys: [UInt16: UInt32] = [:]
+
+    /// MOUSE records come from a window that captured the Mac's mouse. Their
+    /// position runs on without the display's edges, and Android's own
+    /// pointer moves by the differences.
+    private func drive(mouse event: MouseEvent) async {
+        guard displays[event.displayID] != nil else { return }
+        let captured = event.action == .hoverEnter
+        if captured { mouseRefused = nil }
+        guard mouseRefused != event.displayID else { return }
+        let last = mouseAt
+        mouseAt = (event.displayID, event.x, event.y)
+        mouseButtons = event.buttons
+        // Android gives a clicked display its input focus.
+        if event.action == .buttonPress, mousePlugged == event.displayID { focusedDisplay = event.displayID }
+        if mouseWanted != event.displayID, event.action != .hoverExit {
+            mouseWanted = event.displayID
+            followMouse()
+        }
+        guard mousePlugged == event.displayID else { return }
+        let moved = !captured && last?.display == event.displayID ? last : nil
+        try? await engine.send(EngineMouse.command(dx: moved.map { EngineMouse.distance(from: $0.x, to: event.x) } ?? 0,
+                                                   dy: moved.map { EngineMouse.distance(from: $0.y, to: event.y) } ?? 0,
+                                                   buttons: event.buttons))
+    }
+
+    /// No window has the mouse any more: Android loses it, and with it
+    /// whatever it held (the kernel lets go of every button).
+    private func takeMouse() {
+        mouseWanted = nil
+        mouseAt = nil
+        mouseButtons = 0
+        followMouse()
+    }
+
+    /// Brings Android's mouse to where it is wanted, one change at a time and
+    /// the latest last: it takes a moment, which no other window's input waits for.
+    private func followMouse() {
+        guard mouseWork == nil, mouseWanted != mousePlugged else { return }
+        mouseWork = Task { [weak self] in await self?.runMouseWork() }
+    }
+
+    private func runMouseWork() async {
+        defer { mouseWork = nil }
+        while mouseWanted != mousePlugged {
+            guard let wanted = mouseWanted, let scanout = displays[wanted]?.scanout else {
+                mouseWanted = nil
+                mousePlugged = nil
+                _ = try? await root(EngineMouse.detachScript)
+                continue
+            }
+            if await plugMouse(into: scanout) {
+                mousePlugged = wanted
+            } else {
+                mouseRefused = wanted
+                if mouseWanted == wanted { mouseWanted = nil }
+            }
+        }
+    }
+
+    /// Ties the mouse to the display on `scanout`, then plugs it in unless
+    /// it is: in this order, so its pointer never shows on another display.
+    private func plugMouse(into scanout: Int) async -> Bool {
+        guard await pushMacHelper() else { return false }
+        let device = ((try? await root(EngineMouse.findScript))?.output ?? "").trimmed
+        guard device.hasPrefix("virtio"), device.dropFirst(6).allSatisfy(\.isNumber) else {
+            logger.error("the engine's mouse is not there")
+            return false
+        }
+        let tied = try? await adbShell(MacState.inputDisplayCommand(port: EngineMouse.port(of: device), scanout: scanout))
+        guard tied?.output.contains("on display port \(scanout)") == true else {
+            logger.error("Android did not tie the mouse to display port \(scanout): \(((tied?.output ?? "") + (tied?.errorOutput ?? "")).trimmed, privacy: .public)")
+            return false
+        }
+        return (try? await root(EngineMouse.attachScript(device)))?.succeeded == true
+    }
+
+    /// A key as it is on the keyboard: down until it comes up, modifiers like
+    /// any other key. Android repeats it by itself.
+    private func hold(_ event: KeyEvent) async {
+        // The codes the engine's keyboard has (Description::keyboard).
+        guard let code = UInt16(exactly: event.scanCode), (1...248).contains(code) else { return }
+        guard event.action == .down else {
+            guard heldKeys[code] == event.displayID else { return }
+            heldKeys[code] = nil
+            try? await engine.send("key \(code) 0")
+            return
+        }
+        guard displays[event.displayID] != nil, heldKeys[code] == nil else { return }
+        // Android has one keyboard, and it types into the focused display:
+        // another app must not get this one's keys.
+        guard unfocusedTarget(event.displayID) == nil else {
+            let id = event.displayID
+            Task { [weak self] in await self?.focusDisplay(id) }
+            return
+        }
+        heldKeys[code] = event.displayID
+        try? await engine.send("key \(code) 1")
+    }
+
+    /// Every key held by the window of display `id`, or by any window, goes up.
+    private func letGoOfKeys(from id: UInt32? = nil) async {
+        for (code, owner) in heldKeys.sorted(by: { $0.key < $1.key }) where id == nil || owner == id {
+            heldKeys[code] = nil
+            try? await engine.send("key \(code) 0")
+        }
     }
 
     // MARK: Mac state (the Mac's appearance, time zone, clock, languages and battery; MacState.swift)

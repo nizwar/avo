@@ -32,6 +32,10 @@ private final class AndroidDisplays: Sendable {
     let scanouts = Mutex<[Int: Scanout]>([:])
     let engineLog = Mutex<[String]>([])
     let violations = Mutex<[String]>([])
+    /// avo-vmm's `mouse`, `key` and `touch` lines, in order.
+    let inputLog = Mutex<[String]>([])
+    /// Whether Android ties an input device to a display.
+    let tiesInput = Mutex(true)
     /// Every shell command, in order.
     let commands = Mutex<[String]>([])
 
@@ -44,6 +48,7 @@ private final class AndroidDisplays: Sendable {
     /// avo-vmm's `display <i> off` and `display <i> <w> <h> <hz>` (the rest is not displays).
     func engine(_ line: String) {
         let words = line.split(separator: " ")
+        if let first = words.first, ["mouse", "key", "touch"].contains(first) { inputLog.withLock { $0.append(line) } }
         guard words.count >= 3, words[0] == "display", let index = Int(words[1]) else { return }
         engineLog.withLock { $0.append(line) }
         scanouts.withLock { scanouts in
@@ -133,6 +138,11 @@ private final class AndroidDisplays: Sendable {
             return "package:/data/app/~~a/dev.example-1/base.apk=dev.example versionCode:1\n"
         }
         if command.hasPrefix("cmd package resolve-activity") { return "dev.example/dev.example.Main\n" }
+        if command.contains("virtio_input/bind") || command.contains("virtio_input/unbind") { return "" }
+        if command.contains("[ \"$(cat $v/device)\" = 0x0012 ]") { return "virtio23\n" }
+        if let tie = command.range(of: "Main input-display virtio23/input0 ") {
+            return tiesInput.withLock { $0 } ? "input port virtio23/input0 on display port \(command[tie.upperBound...].prefix { $0.isNumber })\n" : ""
+        }
         if command.hasPrefix("am start") { return "Starting: Intent { cmp=dev.example/.Main }\n" }
         // Android's media index takes a file in (MediaProvider's scan_file).
         if command.hasPrefix("content call --uri content://media/ --method scan_file") {
@@ -342,6 +352,104 @@ private final class ModelEngineSocket: @unchecked Sendable {
         // A display Android does not have shares nothing.
         share.displayID = 9
         #expect(try await session.request(.shareFiles(share), id: 3)?.status == .failed)
+        await session.agent.shutdown()
+    }
+
+    /// An input channel as a window's shim has one.
+    private func input(_ session: Session) async throws -> FileDescriptorStream {
+        let (hostFD, guestFD) = try UnixSocket.pair()
+        let host = FileDescriptorStream(fileDescriptor: hostFD, label: "test-input")
+        Task { await session.agent.serveInput(FileDescriptorStream(fileDescriptor: guestFD, label: "agent-input")) }
+        try await host.write(Data(InputWire.preamble()))
+        return host
+    }
+
+    private func write(_ records: [InputRecord], to stream: FileDescriptorStream) async throws {
+        for record in records { try await stream.write(Data(InputWire.encode(record))) }
+    }
+
+    private static func isPlugging(_ command: String) -> Bool { command.contains("echo virtio23 > ") }
+    private static func isTying(_ command: String) -> Bool { command.contains("input-display") }
+
+    /// A captured mouse: tied to its window's display first, then plugged
+    /// in, then every movement and button; closing the window takes it out.
+    @Test func aCapturedMouseIsAndroidsOnItsWindowsDisplay() async throws {
+        let android = AndroidDisplays()
+        let session = try await start(android)
+        #expect(try await session.request(Self.launch(1, 1280, 720), id: 1)?.status == .ok)
+        #expect(!android.commands.withLock { $0.contains(where: Self.isPlugging) }, "no mouse before a window has one")
+        let stream = try await input(session)
+        var native = NativeInput(displayID: 1)
+        try await write(native.capture(), to: stream)
+        #expect(await eventually(timeout: .seconds(10)) { android.commands.withLock { $0.contains(where: Self.isPlugging) } })
+        let commands = android.commands.withLock { $0 }
+        let tied = try #require(commands.firstIndex(where: Self.isTying)), plugged = try #require(commands.firstIndex(where: Self.isPlugging))
+        #expect(tied < plugged)
+        #expect(commands[tied].contains("input-display virtio23/input0 1"))
+        // Until it is plugged in movement goes nowhere.
+        let moving = ContinuousClock.now
+        while !android.inputLog.withLock({ $0.contains("mouse 1 0 0 0 0") }), ContinuousClock.now - moving < .seconds(10) {
+            try await write(native.move(dx: 1, dy: 0), to: stream)
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        android.inputLog.withLock { $0 = [] }
+        try await write(native.move(dx: 12, dy: -7) + native.button(0, down: true) + native.move(dx: -2, dy: 0) + native.button(0, down: false)
+                        + native.scroll(dx: 0, dy: -1, precise: false) + native.button(4, down: true) + native.release(), to: stream)
+        let expected = ["mouse 12 -7 0 0 0", "mouse 0 0 0 0 1", "mouse -2 0 0 0 1", "mouse 0 0 0 0 0", "mouse 0 0 -1 0 0", "mouse 0 0 0 0 16", "mouse 0 0 0 0 0"]
+        #expect(await eventually { android.inputLog.withLock { $0.count } >= expected.count })
+        #expect(android.inputLog.withLock { $0 } == expected)
+
+        // Captured again: plugged in already, and the way there is no movement.
+        try await write(native.capture() + native.move(dx: 3, dy: 0), to: stream)
+        #expect(await eventually { android.inputLog.withLock { $0.last } == "mouse 3 0 0 0 0" })
+        #expect(android.commands.withLock { $0.filter(Self.isPlugging).count } == 1)
+
+        let before = android.commands.withLock { $0.count }
+        #expect(try await session.request(Self.close(1), id: 2)?.status == .ok)
+        #expect(await eventually { android.commands.withLock { $0.dropFirst(before).contains { $0.contains("Avo Mouse") && $0.contains("virtio_input/unbind") } } })
+        await session.agent.shutdown()
+    }
+
+    /// Android does not tie the mouse to the display: it stays out (its
+    /// pointer would be on the hidden one), and only a new capture tries again.
+    @Test func aMouseAndroidDoesNotTieStaysOut() async throws {
+        let android = AndroidDisplays()
+        android.tiesInput.withLock { $0 = false }
+        let session = try await start(android)
+        #expect(try await session.request(Self.launch(1, 1280, 720), id: 1)?.status == .ok)
+        let stream = try await input(session)
+        var native = NativeInput(displayID: 1)
+        try await write(native.capture(), to: stream)
+        #expect(await eventually(timeout: .seconds(10)) { android.commands.withLock { $0.contains(where: Self.isTying) } })
+        for _ in 0..<20 {
+            try await write(native.move(dx: 5, dy: 0), to: stream)
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(android.commands.withLock { $0.filter(Self.isTying).count } == 1)
+        #expect(!android.commands.withLock { $0.contains(where: Self.isPlugging) })
+        #expect(android.inputLog.withLock { $0 } == [])
+        android.tiesInput.withLock { $0 = true }
+        try await write(native.release() + native.capture(), to: stream)
+        #expect(await eventually(timeout: .seconds(10)) { android.commands.withLock { $0.contains(where: Self.isPlugging) } })
+        await session.agent.shutdown()
+    }
+
+    /// Keys with a scan code are held as they are on the keyboard, and none
+    /// stays down when the window's channel goes away.
+    @Test func nativeKeysAreHeldAndLetGo() async throws {
+        let android = AndroidDisplays()
+        let session = try await start(android)
+        #expect(try await session.request(Self.launch(1, 1280, 720), id: 1)?.status == .ok)
+        let stream = try await input(session)
+        var native = NativeInput(displayID: 1)
+        // Shift, W down; Shift up; a key of a display that is not there.
+        try await write(native.key(0x38, down: true) + native.key(0x0D, down: true) + native.key(0x38, down: false)
+                        + [.key(KeyEvent(displayID: 9, action: .down, keyCode: 0, scanCode: 30))], to: stream)
+        #expect(await eventually { android.inputLog.withLock { $0.count } >= 3 })
+        #expect(android.inputLog.withLock { $0 } == ["key 42 1", "key 17 1", "key 42 0"])
+        stream.close()
+        #expect(await eventually { android.inputLog.withLock { $0.contains("key 17 0") } })
+        #expect(!android.inputLog.withLock { $0 }.contains("key 30 1"))
         await session.agent.shutdown()
     }
 

@@ -544,6 +544,8 @@ final class ShimAppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidati
         editor.keyEquivalentModifierMask = [.command, .shift]
         gameMenu.addItem(withTitle: String(localized: "Game Mode", bundle: .windowHost), action: #selector(AndroidWindowController.toggleGameMode),
                          keyEquivalent: "g")
+        gameMenu.addItem(withTitle: String(localized: "Native Keyboard and Mouse", bundle: .windowHost),
+                         action: #selector(AndroidWindowController.toggleNativeInput), keyEquivalent: "")
         gameMenu.addItem(withTitle: String(localized: "Show Keys on Game", bundle: .windowHost), action: #selector(toggleKeymapHints(_:)),
                          keyEquivalent: "").target = self
         gameMenu.addItem(KeymapHintsMenu.shared.makeItem())

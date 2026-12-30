@@ -2061,6 +2061,38 @@
         }
       }
     },
+    "For apps with keyboard and mouse support of their own" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untuk app yang mendukung keyboard dan mouse sendiri"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于自身支持键盘和鼠标的 App"
+          }
+        }
+      }
+    },
+    "For games and apps with keyboard and mouse support of their own. Click the app to use the mouse in it; ⌥ frees it. Turns Game Mode off." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untuk game dan app yang mendukung keyboard dan mouse sendiri. Klik app untuk memakai mouse di dalamnya; ⌥ melepasnya. Mode Game dimatikan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于自身支持键盘和鼠标的游戏和 App。点击 App 即可在其中使用鼠标，按 ⌥ 可释放鼠标。会关闭游戏模式。"
+          }
+        }
+      }
+    },
     "FPS Only" : {
       "localizations" : {
         "id" : {
@@ -2846,6 +2878,22 @@
         }
       }
     },
+    "Mouse free. Click the app to use it there again." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mouse bebas. Klik app untuk memakainya lagi di sana."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鼠标已释放。点击 App 可再次在其中使用。"
+          }
+        }
+      }
+    },
     "Mouse Wheel" : {
       "localizations" : {
         "id" : {
@@ -2922,6 +2970,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "原生（%lld%%）"
+          }
+        }
+      }
+    },
+    "Native Keyboard and Mouse" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyboard dan Mouse Asli"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生键盘和鼠标"
+          }
+        }
+      }
+    },
+    "Native keyboard and mouse" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyboard dan mouse asli"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生键盘和鼠标"
+          }
+        }
+      }
+    },
+    "Native keyboard and mouse is off: typing and clicks work as usual." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyboard dan mouse asli mati: mengetik dan klik bekerja seperti biasa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生键盘和鼠标已关闭：打字和点击恢复正常。"
+          }
+        }
+      }
+    },
+    "Native keyboard and mouse is on. Click the app to use the mouse in it; ⌥ frees it." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyboard dan mouse asli menyala. Klik app untuk memakai mouse di dalamnya; ⌥ melepasnya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生键盘和鼠标已开启。点击 App 即可在其中使用鼠标，按 ⌥ 可释放鼠标。"
           }
         }
       }
@@ -4936,6 +5048,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "锁屏要求输入指纹"
+          }
+        }
+      }
+    },
+    "The mouse is in the app. Press ⌥ to free it." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mouse sedang dipakai app. Tekan ⌥ untuk melepasnya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鼠标正在 App 中使用。按 ⌥ 可释放鼠标。"
           }
         }
       }

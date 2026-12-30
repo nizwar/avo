@@ -24,8 +24,9 @@ rng, vsock (hybrid `CONNECT <port>` socket; the guest may have 256
 connections to the Mac's services open at once, and more are refused), a
 virtio-gpu (2D, or gfxstream
 3D, see "GPU" below) with 16 hot-pluggable scanouts, one touchscreen per scanout, a keyboard, three NICs,
-a sound card and a gamepad (an Xbox One S pad, 045e:02ea, which
-Android maps with its stock key layout); with `--shared-dir`, a virtio-fs
+a sound card, a gamepad (an Xbox One S pad, 045e:02ea, which
+Android maps with its stock key layout) and a five-button wheel mouse on the
+gamepad's second PCI function; with `--shared-dir`, a virtio-fs
 device comes last (see "Shared folder" below). Frames go to shared memory
 (`frames/scanout-<i>-<generation>.frames`, triple buffered).
 
@@ -535,6 +536,7 @@ The control socket (`control.sock`, one text command per line):
 | `display <i> <w> <h> [<hz>]` / `display <i> off` | plug (at *hz*, 60 unless given), resize or unplug scanout *i* |
 | `touch <i> [id:x:y …]` / `key <code> <0\|1>` | input |
 | `gamepad <buttons> <lx> <ly> <rx> <ry> <lt> <rt> <hatx> <haty>` | the gamepad's whole state in evdev units; only changes reach the guest |
+| `mouse <dx> <dy> <wheel> <hwheel> <buttons>` | moves the mouse by counts (y down), turns its wheels by notches (up and right positive) and sets the buttons held (bits: left, right, middle, back, forward); dropped while Android has no mouse |
 | `location <lat> <lng> [alt] [accuracy] [speed] [bearing]` / `location off` | the GPS fix Android's GNSS HAL reads from /dev/gnss1 (about once a second, timestamped when read, and carried on along its bearing at its speed for up to a second since it was set); a playing route sends it four times a second (architecture.md, "Android's location") |
 | `network <down kbps> <up kbps> <latency ms>` / `network off` | limits Android's network link to a mobile network type's speed and delay (Settings › Devices › Network speed; 0 is no limit, the latency is the round trip's); each direction queues at most 1 MiB, beyond which frames drop (link.rs). The daemon sends it after every start and when the setting changes |
 | `cellular <gprs\|edge\|umts\|hspa\|lte\|nr> <bars 0-4>` / `cellular off` | the modem's test SIM, registered at home on that network type with that signal, or no SIM (the default; `--cellular TYPE:BARS` sets it from the start). Live: Android hears of another type or signal at once, and of a SIM going in or out once it has turned the radio back on (modem.rs) |
@@ -758,6 +760,16 @@ daemon plays it over ADB (vsock 6520, root through `su` on userdebug):
 - the key window's game controller goes to the engine's gamepad, unless its
   key mapping uses the gamepad in Game Mode; the gamepad's virtio driver
   stays unbound (no gamepad in Android) while no controller drives it;
+- so does the mouse's, until a window with the native keyboard and mouse
+  captures the Mac's mouse (`EngineMouse`). Android would move its pointer
+  on the default display, which no window shows, so the Mac state helper
+  first ties the mouse to the window's display (`input-display`, run as
+  Android's system user: `IInputManager.addPortAssociation` from the
+  device's EVIOCGPHYS, `virtio<n>/input0`, to the scanout, which is the
+  display's physical port). Without that tie the mouse stays unplugged.
+  While both are unbound they have no name: the gamepad is function 0 of
+  their PCI device, the mouse function 1. The same window's keys are held
+  on the engine's keyboard by their Linux codes, modifiers included;
 - `am stack list` closes windows whose app ended (TaskClosed) and opens
   windows for apps started by adb or other apps on Android's own screen
   (TaskStarted);

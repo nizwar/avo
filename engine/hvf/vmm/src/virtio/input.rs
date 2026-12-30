@@ -1,6 +1,6 @@
 //! virtio-input (virtio 1.2 §5.8): evdev devices the guest kernel exposes
-//! as /dev/input/eventN — a multi-touch screen per display, a keyboard and
-//! a gamepad.
+//! as /dev/input/eventN — a multi-touch screen per display, a keyboard, a
+//! gamepad and a mouse.
 
 use super::queue::Queue;
 use super::{Active, Interrupt, VirtioDevice};
@@ -19,6 +19,7 @@ const CFG_ABS_INFO: u8 = 0x12;
 
 pub const EV_SYN: u16 = 0x00;
 pub const EV_KEY: u16 = 0x01;
+pub const EV_REL: u16 = 0x02;
 pub const EV_ABS: u16 = 0x03;
 pub const SYN_REPORT: u16 = 0;
 pub const BTN_TOUCH: u16 = 0x14a;
@@ -28,6 +29,7 @@ pub const ABS_MT_SLOT: u16 = 0x2f;
 pub const ABS_MT_POSITION_X: u16 = 0x35;
 pub const ABS_MT_POSITION_Y: u16 = 0x36;
 pub const ABS_MT_TRACKING_ID: u16 = 0x39;
+const INPUT_PROP_POINTER: u16 = 0x00;
 const INPUT_PROP_DIRECT: u16 = 0x01;
 pub const MAX_TOUCHES: i32 = 10;
 const BUS_USB: u16 = 0x03;
@@ -55,6 +57,17 @@ pub const ABS_RY: u16 = 0x04;
 pub const ABS_RZ: u16 = 0x05;
 pub const ABS_HAT0X: u16 = 0x10;
 pub const ABS_HAT0Y: u16 = 0x11;
+
+// Mouse axes and buttons.
+pub const REL_X: u16 = 0x00;
+pub const REL_Y: u16 = 0x01;
+pub const REL_HWHEEL: u16 = 0x06;
+pub const REL_WHEEL: u16 = 0x08;
+pub const BTN_LEFT: u16 = 0x110;
+pub const BTN_RIGHT: u16 = 0x111;
+pub const BTN_MIDDLE: u16 = 0x112;
+pub const BTN_SIDE: u16 = 0x113;
+pub const BTN_EXTRA: u16 = 0x114;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Event {
@@ -157,6 +170,63 @@ impl Description {
             axes: GAMEPAD_AXES.to_vec(),
         }
     }
+
+    /// A five-button wheel mouse that reports its movement, as one on USB
+    /// does: Android moves its pointer by it, or hands the movement to the
+    /// app that captured the pointer.
+    pub fn mouse(name: &str) -> Description {
+        Description {
+            name: name.into(),
+            serial: name.replace(' ', "_").to_lowercase(),
+            bus: BUS_USB,
+            vendor: VENDOR_VIRTIO,
+            product: 0x0002,
+            properties: vec![INPUT_PROP_POINTER],
+            events: vec![
+                (EV_KEY, MOUSE_BUTTONS.to_vec()),
+                (EV_REL, vec![REL_X, REL_Y, REL_HWHEEL, REL_WHEEL]),
+            ],
+            axes: vec![],
+        }
+    }
+}
+
+/// The keys behind the bits of a mouse report's button mask, in the order of
+/// Android's MotionEvent.BUTTON_*: primary, secondary, tertiary, back, forward.
+pub const MOUSE_BUTTONS: [u16; 5] = [BTN_LEFT, BTN_RIGHT, BTN_MIDDLE, BTN_SIDE, BTN_EXTRA];
+
+/// What the mouse did since its last report: movement in counts (y down),
+/// wheel notches (up and right positive), and the buttons held now.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct MouseReport {
+    pub dx: i32,
+    pub dy: i32,
+    pub wheel: i32,
+    pub hwheel: i32,
+    pub buttons: u32,
+}
+
+impl MouseReport {
+    /// Its events, given the buttons held before, ending in SYN_REPORT; none
+    /// when nothing moved or changed.
+    pub fn events(&self, held: u32) -> Vec<Event> {
+        let mut events = Vec::new();
+        for (code, value) in [(REL_X, self.dx), (REL_Y, self.dy), (REL_WHEEL, self.wheel), (REL_HWHEEL, self.hwheel)] {
+            if value != 0 {
+                events.push(Event { kind: EV_REL, code, value });
+            }
+        }
+        for (bit, &code) in MOUSE_BUTTONS.iter().enumerate() {
+            let down = self.buttons >> bit & 1;
+            if held >> bit & 1 != down {
+                events.push(Event { kind: EV_KEY, code, value: down as i32 });
+            }
+        }
+        if !events.is_empty() {
+            events.push(Event { kind: EV_SYN, code: SYN_REPORT, value: 0 });
+        }
+        events
+    }
 }
 
 /// Bits of a gamepad report's button mask (the order of AvoKit's
@@ -253,6 +323,11 @@ impl InputSender {
     /// a sender assumed is gone then.
     pub fn starts(&self) -> u64 {
         self.0.lock().unwrap().starts
+    }
+
+    /// Whether the guest runs the device now (its driver is bound).
+    pub fn is_running(&self) -> bool {
+        self.0.lock().unwrap().active.is_some()
     }
 
     /// Queues events; the caller ends each report with SYN_REPORT.
@@ -463,6 +538,30 @@ mod tests {
         assert_eq!(read(&mut screen, CFG_ID_DEVIDS, 0), [0x06, 0, 0xf4, 0x1a, 0x01, 0x01, 0x01, 0x00]);
         let info = read(&mut screen, CFG_ABS_INFO, ABS_MT_POSITION_X as u8);
         assert_eq!(&info[4..8], &32767i32.to_le_bytes());
+    }
+
+    #[test]
+    fn mouse_reports_movement_and_five_buttons() {
+        let mut mouse = Input::new(Description::mouse("Avo Mouse"));
+        assert_eq!(read(&mut mouse, CFG_ID_DEVIDS, 0), [0x03, 0, 0xf4, 0x1a, 0x02, 0x00, 0x01, 0x00]);
+        assert_eq!(read(&mut mouse, CFG_PROP_BITS, 0), [1 << INPUT_PROP_POINTER]);
+        assert_eq!(read(&mut mouse, CFG_EV_BITS, EV_REL as u8), [0b0100_0011, 0b1]);
+        let keys = read(&mut mouse, CFG_EV_BITS, EV_KEY as u8);
+        assert_eq!((keys.len(), keys[0x110 / 8]), (0x110 / 8 + 1, 0b1_1111));
+        assert!(read(&mut mouse, CFG_EV_BITS, EV_ABS as u8).is_empty(), "no axis with a position: Android would take it for a touch device");
+    }
+
+    #[test]
+    fn a_mouse_report_moves_before_it_clicks() {
+        let click = MouseReport { dx: 3, dy: -4, buttons: 0b01, ..Default::default() };
+        assert_eq!(summary(&click.events(0)),
+                   [(EV_REL, REL_X, 3), (EV_REL, REL_Y, -4), (EV_KEY, BTN_LEFT, 1), (EV_SYN, SYN_REPORT, 0)]);
+        // Held on: only what is new.
+        assert!(MouseReport { buttons: 0b01, ..Default::default() }.events(0b01).is_empty());
+        let other = MouseReport { wheel: 1, hwheel: -2, buttons: 0b1_0010, ..Default::default() };
+        assert_eq!(summary(&other.events(0b01)),
+                   [(EV_REL, REL_WHEEL, 1), (EV_REL, REL_HWHEEL, -2), (EV_KEY, BTN_LEFT, 0), (EV_KEY, BTN_RIGHT, 1),
+                    (EV_KEY, BTN_EXTRA, 1), (EV_SYN, SYN_REPORT, 0)]);
     }
 
     #[test]

@@ -6,10 +6,11 @@ import AvoProtocol
 
 /// Shows one Android display and turns Mac input into Input channel records.
 ///
-/// Order of precedence: the keymap (when the app has a profile), then the
-/// default translation (click = touch, trackpad scroll = drag, the mouse
-/// wheel by the scroll mode, pinch = two fingers, Esc and two-finger swipe
-/// left = Back, typing = committed text).
+/// Order of precedence: the native keyboard and mouse (when the app uses
+/// them), the keymap (when the app has a profile), then the default
+/// translation (click = touch, trackpad scroll = drag, the mouse wheel by
+/// the scroll mode, pinch = two fingers, Esc and two-finger swipe left =
+/// Back, typing = committed text).
 @MainActor
 final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClient {
     let renderer: MetalRenderer
@@ -20,6 +21,8 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     private(set) var displaySize = CGSize(width: 1080, height: 2340)
     var send: ((InputRecord) -> Void)?
     var keymap: KeymapController?
+    /// Keys and the mouse go to Android as they are (NativeInputController).
+    var native: NativeInputController?
     /// Files dragged from Finder onto the window (copied to /sdcard/Download and shared).
     var onDropFiles: (([URL]) -> Void)?
     /// The mouse wheel, by the scroll mode (WheelScrolling.swift).
@@ -141,6 +144,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
         keysDown.removeAll()
         sendTouches(pointer.cancel())
         wheel.interrupt()
+        native?.releaseAll()
     }
 
     // MARK: Mouse
@@ -149,6 +153,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
         window?.makeFirstResponder(self)
         // The wheel's finger lets go before a click's touch.
         wheel.interrupt()
+        if native?.isCaptured == true, native?.button(0, down: true) == true { return }
         if keymap?.mouse(.left, down: true) == true { return }
         // The bars beside a frame that does not fill the window move it
         // (DisplaySizing.movesWindow); only the picture is Android's.
@@ -157,6 +162,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
             window?.performDrag(with: event)
             return
         }
+        if native?.button(0, down: true) == true { return }
         let p = displayPoint(event.locationInWindow)
         sendTouches(pointer.mouseDown(x: p.x, y: p.y))
     }
@@ -167,16 +173,19 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
             return
         }
         if movingWindow { return }
+        if native?.moved(event) == true { return }
         let p = displayPoint(event.locationInWindow)
         sendTouches(pointer.mouseDragged(x: p.x, y: p.y))
     }
 
     // Aiming with a button held: the locked mouse's motion (KeymapController).
     override func rightMouseDragged(with event: NSEvent) {
+        if native?.moved(event) == true { return }
         if keymap?.isPointerLocked == true { keymap?.lockedMotion(dx: event.deltaX, dy: event.deltaY) } else { super.rightMouseDragged(with: event) }
     }
 
     override func otherMouseDragged(with event: NSEvent) {
+        if native?.moved(event) == true { return }
         if keymap?.isPointerLocked == true { keymap?.lockedMotion(dx: event.deltaX, dy: event.deltaY) } else { super.otherMouseDragged(with: event) }
     }
 
@@ -186,18 +195,26 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
             movingWindow = false
             return
         }
+        if native?.button(0, down: false) == true { return }
         let p = displayPoint(event.locationInWindow)
         sendTouches(pointer.mouseUp(x: p.x, y: p.y))
     }
 
-    override func rightMouseDown(with event: NSEvent) { _ = keymap?.mouse(.right, down: true) }
-    override func rightMouseUp(with event: NSEvent) { _ = keymap?.mouse(.right, down: false) }
+    override func rightMouseDown(with event: NSEvent) {
+        if native?.button(1, down: true) != true { _ = keymap?.mouse(.right, down: true) }
+    }
+
+    override func rightMouseUp(with event: NSEvent) {
+        if native?.button(1, down: false) != true { _ = keymap?.mouse(.right, down: false) }
+    }
 
     override func otherMouseDown(with event: NSEvent) {
+        if native?.button(event.buttonNumber, down: true) == true { return }
         if let button = MouseButton(buttonNumber: event.buttonNumber) { _ = keymap?.mouse(button, down: true) }
     }
 
     override func otherMouseUp(with event: NSEvent) {
+        if native?.button(event.buttonNumber, down: false) == true { return }
         if let button = MouseButton(buttonNumber: event.buttonNumber) { _ = keymap?.mouse(button, down: false) }
     }
 
@@ -208,6 +225,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     }
 
     override func mouseMoved(with event: NSEvent) {
+        if native?.moved(event) == true { return }
         // Hover is not a touch. A held anchor tap follows it (KeymapController);
         // pointer-locked aiming uses raw GCMouse deltas instead, and these
         // only for a mouse GameController does not see.
@@ -224,6 +242,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     // MARK: Trackpad and wheel
 
     override func scrollWheel(with event: NSEvent) {
+        if native?.scroll(event) == true { return }
         // Scrolling over a window in the background (macOS sends it to the
         // window under the pointer) is the app's, not its key mapping's.
         if window?.isKeyWindow == true, keymap?.scroll(event) == true { return }
@@ -249,6 +268,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     }
 
     override func magnify(with event: NSEvent) {
+        if native?.takesGestures == true { return }
         let p = displayPoint(event.locationInWindow)
         if event.phase.contains(.began) {
             pinchTotal = 0
@@ -300,6 +320,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     }
 
     override func keyDown(with event: NSEvent) {
+        if native?.keyDown(event) == true { return }
         guard let key = KeyboardMapping.key(forMacKeyCode: event.keyCode) else {
             interpretKeyEvents([event])
             return
@@ -327,6 +348,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     }
 
     override func keyUp(with event: NSEvent) {
+        if native?.keyUp(event) == true { return }
         guard let key = KeyboardMapping.key(forMacKeyCode: event.keyCode) else { return }
         if keymap?.key(key, down: false, isRepeat: false) == true { return }
         if keysDown.remove(event.keyCode) != nil, let code = KeyboardMapping.androidKeyCode(for: key) {
@@ -335,6 +357,7 @@ final class DisplayView: NSView, KeymapDisplay, @preconcurrency NSTextInputClien
     }
 
     override func flagsChanged(with event: NSEvent) {
+        if native?.flagsChanged(event) == true { return }
         // Modifiers can be keymap triggers (Shift to sprint, Option to toggle the cursor).
         guard let key = KeyboardMapping.key(forMacKeyCode: event.keyCode) else { return }
         // Read from the event: counting the changes went backwards once another window took one
