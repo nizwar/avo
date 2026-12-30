@@ -16,7 +16,7 @@
     "hubFeatureList": "Layar ponsel di jendela Mac, dikendalikan dengan mouse, trackpad, dan keyboard; Notifikasi di Pusat Notifikasi, lengkap dengan Balas; SMS, dibaca dan dikirim dari Mac; Panggilan: lihat siapa yang menelepon, angkat, tolak, atau tekan nomor; Foto, galeri, dan file ponsel; Kamera ponsel jadi webcam di aplikasi Mac apa pun; Ponsel atau tablet jadi layar tambahan; Cari ponsel, dengan baterai dan sinyal di bilah menu; Pemeriksaan kesiapan untuk setiap merek ponsel; Avo Hub Web di browser apa pun",
     "breadcrumbHome": "Avo",
     "hubPricingTitle": "Harga Avo Hub: Gratis dan Pro · Android di ekosistemmu",
-    "hubPricingDescription": "Avo Hub gratis lewat kabel dan Wi‑Fi yang sama. Harga Pro dihitung per perangkat, untuk internet tanpa kuota bulanan, webcam, dan tambahan lainnya.",
+    "hubPricingDescription": "Avo Hub gratis lewat kabel dan Wi‑Fi yang sama. Harga Pro dihitung per perangkat, untuk internet, browser apa pun, dan tambahan lainnya.",
     "hubTermsTitle": "Ketentuan Layanan Avo Hub · Android di ekosistemmu",
     "hubTermsDescription": "Ketentuan memakai Avo Hub: akun Anda, paket Gratis dan Pro, membayar Pro lewat PayPal, berhenti berlangganan, pemakaian wajar, dan apa yang bisa Anda harapkan.",
     "hubPrivacyTitle": "Kebijakan Privasi Avo Hub · Android di ekosistemmu",
@@ -215,7 +215,7 @@
   },
   "hubTeaser": {
     "title": "Punya ponsel Android juga?",
-    "text": "Avo tidak butuh ponsel. Avo Hub untuk ponsel di saku kamu: tampilkan layarnya di Mac dan kendalikan dari sana, lengkap dengan notifikasi, pesan, panggilan, dan file-nya, lewat kabel, Wi‑Fi, atau internet. Aplikasinya terpisah, dan masih dikembangkan.",
+    "text": "Avo tidak butuh ponsel. Avo Hub untuk ponsel di saku kamu: tampilkan layarnya di Mac dan kendalikan dari sana, lengkap dengan notifikasi, pesan, panggilan, dan file-nya, lewat kabel, Wi‑Fi, atau internet. Aplikasinya terpisah, dan sekarang berupa pratinjau.",
     "link": "Mirror ponselmu dengan Avo Hub",
     "alt": "Jendela Avo Hub di Mac: Pixel 9 tersambung lewat USB dengan baterai 82%, tombol Open Screen, pengingat soal optimasi baterai, serta notifikasi dan pesan terbaru."
   },
@@ -313,7 +313,7 @@
   "hubPricing": {
     "eyebrow": "Harga Avo Hub",
     "headline": "Gratis lewat kabel dan Wi‑Fi. Pro mulai {firstMonth} per bulan.",
-    "lead": "Avo Hub gratis lewat kabel dan Wi‑Fi yang sama, dengan atau tanpa akun. Pro untuk memakainya lewat internet tanpa batas, dan untuk tambahan di bawah ini.",
+    "lead": "Avo Hub gratis lewat kabel dan Wi‑Fi yang sama, dengan atau tanpa akun. Pro untuk memakainya lewat internet dan di browser apa pun, dan untuk tambahan di bawah ini.",
     "plans": "Paket",
     "freeName": "Gratis",
     "freePrice": "$0",
@@ -322,8 +322,8 @@
     "freeCta": "Mulai",
     "optional": "Akun bersifat opsional: tanpa akun, Avo Hub tetap berfungsi lewat kabel atau Wi‑Fi yang sama.",
     "free1": "Layar, notifikasi, pesan, kontak, galeri, file, dan webcam ponsel lewat kabel dan Wi‑Fi yang sama, untuk ponsel sebanyak apa pun",
-    "free2": "Maksimal {freeDevices} perangkat di akun untuk pemakaian internet dan sinkron",
-    "free3": "Kuota internet {freeInternet} per perangkat per bulan; notifikasi dan pesan tidak dihitung",
+    "free2": "Maksimal {freeDevices} perangkat di akun, selalu sinkron",
+    "free3": "Perangkat di akunmu tersambung tanpa perlu dipasangkan",
     "free5": "Ponsel atau tablet sebagai layar tambahan Mac, lewat kabel atau Wi‑Fi yang sama",
     "proName": "Pro",
     "proPer": "per bulan untuk perangkat pertama",
@@ -336,7 +336,7 @@
     "proYearCta": "Ambil Pro tahunan",
     "orTrial": "Atau <a href=\"{account}\">coba Pro gratis {trialDays} hari</a>, tanpa kartu: sekali per akun, untuk maksimal {trialDevices} perangkat.",
     "pro1": "Semua yang ada di Gratis",
-    "pro2": "Tanpa kuota internet bulanan, dalam batas pemakaian wajar",
+    "pro2": "Lewat internet tanpa kuota bulanan, dalam batas pemakaian wajar",
     "pro3": "Kualitas penuh lewat internet dan di web",
     "pro4": "Kamera ponsel sebagai webcam lewat internet",
     "pro5": "Beberapa layar tambahan sekaligus, hingga 120 Hz dengan resolusi Retina penuh, juga lewat internet",
@@ -413,7 +413,7 @@
       "alsoRemote": "Remote Screen: layar Mac di ponsel, jarimu jadi trackpad. Mati sampai kamu menyalakannya.",
       "alsoWeb": "Avo Hub Web dan Avo Remote: ponsel dan Mac kamu dari browser mana pun, dengan akun.",
       "alsoClip": "Selama layar ponsel terbuka, salin di satu sisi lalu tempel di sisi lain.",
-      "status": "Avo Hub masih dikembangkan. Fitur-fitur ini sudah dibuat dan sedang diuji, dan bisa berubah sebelum rilis pertama."
+      "status": "Avo Hub masih pratinjau: fitur-fitur ini sudah bisa dipakai, dan masih bisa berubah."
     },
     "how": {
       "title": "Cara ponselmu tersambung ke Mac",
@@ -449,16 +449,16 @@
     },
     "pricing": {
       "title": "Gratis lewat kabel dan Wi‑Fi.",
-      "lede": "Bayar hanya kalau mau memakainya lewat internet tanpa batas, dan untuk beberapa tambahan.",
+      "lede": "Bayar hanya kalau mau memakainya lewat internet dan di browser apa pun, dan untuk beberapa tambahan.",
       "freeName": "Free",
       "freePrice": "Dengan atau tanpa akun",
-      "freeText": "Layar ponsel, notifikasi, pesan, kontak, galeri, file, dan webcam lewat kabel dan Wi‑Fi yang sama, untuk ponsel sebanyak apa pun. Akun gratis menambah kuota internet 1 GB per perangkat setiap bulan; notifikasi dan pesan tidak dihitung.",
+      "freeText": "Layar ponsel, notifikasi, pesan, kontak, galeri, file, dan webcam lewat kabel dan Wi‑Fi yang sama, untuk ponsel sebanyak apa pun. Dengan akun gratis, perangkatmu tersambung tanpa perlu dipasangkan.",
       "proName": "Pro",
       "launch": "Harga peluncuran sampai {launchEnds}",
       "proPrice": "{launchFirstMonth}",
       "proPer": "per bulan untuk perangkat pertama",
       "proExtra": "{launchExtraMonth} per bulan untuk setiap perangkat berikutnya, atau {launchFirstYear} dan {launchExtraYear} per tahun.",
-      "pro1": "Tanpa kuota internet bulanan, dalam batas wajar",
+      "pro1": "Lewat internet tanpa kuota bulanan, dalam batas wajar",
       "pro2": "Kualitas penuh lewat internet dan di web",
       "pro3": "Kamera ponsel jadi webcam lewat internet",
       "pro4": "Beberapa layar tambahan sekaligus, sampai 120 Hz",
@@ -479,7 +479,7 @@
       "cableTitle": "Kabel USB yang bisa kirim data",
       "cableText": "Untuk penyiapan pertama dan kontrol penuh, bukan sekadar mengisi daya.",
       "toolsTitle": "Android platform-tools",
-      "toolsText": "Di Mac kamu, untuk yang lewat kabel: <code>brew install <span class=\"nowrap\">android-platform-tools</span></code>",
+      "toolsText": "Untuk yang lewat kabel. Kalau belum ada di Mac kamu, Avo Hub mengambilnya dari Google saat disiapkan.",
       "note": "Aplikasi yang melindungi layarnya, seperti sebagian aplikasi bank dan streaming, tampil hitam di jendela."
     },
     "avo": {
@@ -491,7 +491,7 @@
     "faq": {
       "title": "Yang sering ditanyakan",
       "q1": "Apakah Avo Hub gratis?",
-      "a1": "Ya, lewat kabel dan Wi‑Fi yang sama, dengan atau tanpa akun. Pro menambahkan pemakaian internet tanpa kuota bulanan dan beberapa tambahan; dengan harga peluncuran, mulai {launchFirstMonth} per bulan. Lihat <a href=\"{hubPricing}\">harganya</a>.",
+      "a1": "Ya, lewat kabel dan Wi‑Fi yang sama, dengan atau tanpa akun. Pro menambahkan internet, browser apa pun, dan beberapa tambahan; dengan harga peluncuran, mulai {launchFirstMonth} per bulan. Lihat <a href=\"{hubPricing}\">harganya</a>.",
       "q2": "Bisakah layar HP Android di-mirror dan dikendalikan dari Mac?",
       "a2": "Bisa. Avo Hub membuka layar ponsel di jendela Mac, dan kamu mengetuk, menggulir, dan mengetik dengan mouse, trackpad, dan keyboard. Kontrol penuh butuh helper Avo Hub di ponsel, yang dinyalakan Mac lewat kabel USB, atau dinyalakan ponsel sendiri dengan Wireless Debugging.",
       "q3": "Adakah Phone Link untuk Mac?",
@@ -512,8 +512,8 @@
       "a10": "Tidak. Avo Hub dibuat untuk ponsel dan tablet Android.",
       "q11": "Kenapa ada aplikasi yang tampil hitam?",
       "a11": "Aplikasi yang melindungi layarnya, seperti sebagian aplikasi bank dan streaming, tampil hitam di jendela. Itu cara Android menjaga privasinya.",
-      "q12": "Kapan bisa diunduh?",
-      "a12": "Avo Hub masih dikembangkan. Pratinjau pertamanya berupa disk image untuk Mac; setelah itu Avo Hub memasang aplikasinya di ponsel lewat USB."
+      "q12": "Sudah bisa diunduh?",
+      "a12": "Sudah, pratinjau pertamanya tersedia: disk image untuk Mac. Setelah itu Avo Hub memasang aplikasinya di ponsel lewat USB."
     },
     "get": {
       "titleUnreleased": "Segera hadir.",

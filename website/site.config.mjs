@@ -27,10 +27,10 @@ export default {
   },
 
   // Avo Hub, Avo's sibling app that connects the phone in your pocket, has a
-  // page of its own (/hub) and its own repository. Its release works like
-  // `release` above: while `available` is false the page says it isn't out
-  // yet and points to GitHub; set `available`, `version` and `downloadUrl`
-  // when a preview is published.
+  // page of its own (/hub) and its own repository. Its releases are published
+  // in Avo's repository, tagged hub-v<version> and never as its latest one
+  // (Avo's update feed and download links follow that). `release` works like
+  // Avo's above: while `available` is false the page says it isn't out yet.
   hub: {
     githubUrl: 'https://github.com/nizwar/avo_hub',
     // Whether its repository is public. While false the page shows no GitHub
@@ -38,9 +38,10 @@ export default {
     // visitors); set it to true once github.com/nizwar/avo_hub is public.
     openSource: false,
     release: {
-      available: false,
-      version: null,
-      downloadUrl: null,
+      available: true,
+      version: '0.1.0',
+      // The disk image itself, as Avo's above. Update with each release.
+      downloadUrl: 'https://github.com/nizwar/avo/releases/download/hub-v0.1.0/AvoHub-0.1.0-b54.dmg',
     },
     // The Avo Hub account: where people sign in, start the free trial and
     // subscribe to Pro. The pricing page's buttons lead there (`?pro=month`
@@ -61,7 +62,7 @@ export default {
       // Billing, privacy and refund questions.
       email: 'support@avodroid.com',
       // When the policies last changed (shown on each page).
-      updated: '2026-11-01',
+      updated: '2026-12-30',
       plan: {
         trialDays: 14,
         trialDevices: 5,
@@ -73,7 +74,6 @@ export default {
         purgeDays: 30,
         usageMonths: 13,
         logDays: 14,
-        freeInternet: '1 GB',
         fairUse: '200 GB',
       },
     },

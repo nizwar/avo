@@ -16,7 +16,7 @@
     "hubFeatureList": "The phone's screen in a Mac window, with mouse, trackpad and keyboard control; Notifications in Notification Center, with Reply; Text messages, read and sent from the Mac; Calls: see who's calling, answer, decline or dial; The phone's photos, gallery and files; The phone's camera as a webcam in any Mac app; A phone or tablet as an extra display; Find your phone, with battery and signal in the menu bar; A readiness check for every phone brand; Avo Hub Web in any browser",
     "breadcrumbHome": "Avo",
     "hubPricingTitle": "Avo Hub Pricing: Free and Pro · Android in your ecosystem",
-    "hubPricingDescription": "Avo Hub is free over a cable and the same Wi‑Fi. Pro is priced per device and adds internet use without a monthly allowance, the webcam and more.",
+    "hubPricingDescription": "Avo Hub is free over a cable and the same Wi‑Fi. Pro is priced per device and adds use over the internet, in any browser, and more.",
     "hubTermsTitle": "Avo Hub Terms of Service · Android in your ecosystem",
     "hubTermsDescription": "The terms for using Avo Hub: your account, the Free and Pro plans, paying for Pro through PayPal, cancelling, fair use and what you can expect from us.",
     "hubPrivacyTitle": "Avo Hub Privacy Policy · Android in your ecosystem",
@@ -215,7 +215,7 @@
   },
   "hubTeaser": {
     "title": "Have an Android phone too?",
-    "text": "Avo needs no phone. Avo Hub is for the one in your pocket: mirror its screen to your Mac and control it, with its notifications, messages, calls and files, over a cable, Wi‑Fi or the internet. It's a separate app, in development.",
+    "text": "Avo needs no phone. Avo Hub is for the one in your pocket: mirror its screen to your Mac and control it, with its notifications, messages, calls and files, over a cable, Wi‑Fi or the internet. It's a separate app, in preview.",
     "link": "Mirror your phone with Avo Hub",
     "alt": "Avo Hub's window on a Mac: a Pixel 9 connected over USB at 82% battery with an Open Screen button, a reminder about battery optimisation, and recent notifications and messages."
   },
@@ -313,7 +313,7 @@
   "hubPricing": {
     "eyebrow": "Avo Hub pricing",
     "headline": "Free over a cable and Wi‑Fi. Pro from {firstMonth} a month.",
-    "lead": "Avo Hub is free over a cable and the same Wi‑Fi, with or without an account. Pro is for using it over the internet without limits, and for the extras below.",
+    "lead": "Avo Hub is free over a cable and the same Wi‑Fi, with or without an account. Pro is for using it over the internet and in any browser, and for the extras below.",
     "plans": "Plans",
     "freeName": "Free",
     "freePrice": "$0",
@@ -322,8 +322,8 @@
     "freeCta": "Get Started",
     "optional": "An account is optional: Avo Hub keeps working without one over a cable and the same Wi‑Fi.",
     "free1": "Your phone’s screen, notifications, messages, contacts, gallery, files and webcam over a cable and the same Wi‑Fi, for as many phones as you like",
-    "free2": "Up to {freeDevices} devices on your account for internet use and sync",
-    "free3": "{freeInternet} of internet use per device each month; notifications and messages don’t count",
+    "free2": "Up to {freeDevices} devices on your account, kept in sync",
+    "free3": "Devices on your account connect without pairing",
     "free5": "A phone or tablet as an extra Mac display, over a cable or the same Wi‑Fi",
     "proName": "Pro",
     "proPer": "a month for the first device",
@@ -336,7 +336,7 @@
     "proYearCta": "Get Pro yearly",
     "orTrial": "Or <a href=\"{account}\">try Pro free for {trialDays} days</a>, no card needed: once per account, for up to {trialDevices} devices.",
     "pro1": "Everything in Free",
-    "pro2": "No monthly internet allowance, within fair use",
+    "pro2": "Use over the internet with no monthly allowance, within fair use",
     "pro3": "Full quality over the internet and on the web",
     "pro4": "Your phone’s camera as a webcam over the internet",
     "pro5": "Several extra displays at once, up to 120 Hz at full Retina resolution, also over the internet",
@@ -413,7 +413,7 @@
       "alsoRemote": "Remote Screen: your Mac's screen on the phone, your finger as the trackpad. Off until you turn it on.",
       "alsoWeb": "Avo Hub Web and Avo Remote: your phones and your Mac from any browser, with an account.",
       "alsoClip": "While the phone's screen is open, copy on one and paste on the other.",
-      "status": "Avo Hub is still in development. These features are built and being tested, and may change before the first release."
+      "status": "Avo Hub is in preview: these features are there to use, and may still change."
     },
     "how": {
       "title": "How to connect your phone to your Mac",
@@ -449,16 +449,16 @@
     },
     "pricing": {
       "title": "Free over a cable and Wi‑Fi.",
-      "lede": "Pay only to use it over the internet without limits, and for a few extras.",
+      "lede": "Pay only to use it over the internet and in any browser, and for a few extras.",
       "freeName": "Free",
       "freePrice": "With or without an account",
-      "freeText": "The phone's screen, notifications, messages, contacts, gallery, files and webcam over a cable and the same Wi‑Fi, for as many phones as you like. A free account adds 1 GB of internet use per device each month; notifications and messages don't count.",
+      "freeText": "The phone's screen, notifications, messages, contacts, gallery, files and webcam over a cable and the same Wi‑Fi, for as many phones as you like. With a free account your devices connect without pairing.",
       "proName": "Pro",
       "launch": "Launch price until {launchEnds}",
       "proPrice": "{launchFirstMonth}",
       "proPer": "a month for the first device",
       "proExtra": "{launchExtraMonth} a month for each one after, or {launchFirstYear} and {launchExtraYear} a year.",
-      "pro1": "No monthly internet allowance, within fair use",
+      "pro1": "Use over the internet with no monthly allowance, within fair use",
       "pro2": "Full quality over the internet and on the web",
       "pro3": "Your phone's camera as a webcam over the internet",
       "pro4": "Several extra displays at once, up to 120 Hz",
@@ -479,7 +479,7 @@
       "cableTitle": "A USB cable that carries data",
       "cableText": "For the first setup and for full control, not just charging.",
       "toolsTitle": "Android platform-tools",
-      "toolsText": "On your Mac, for what goes over the cable: <code>brew install <span class=\"nowrap\">android-platform-tools</span></code>",
+      "toolsText": "For what goes over the cable. If your Mac doesn't have them, Avo Hub gets them from Google when you set it up.",
       "note": "Apps that protect their screen, such as some banking and streaming apps, show black in the window."
     },
     "avo": {
@@ -491,7 +491,7 @@
     "faq": {
       "title": "Common questions",
       "q1": "Is Avo Hub free?",
-      "a1": "Yes, over a cable and the same Wi‑Fi, with or without an account. Pro adds internet use without a monthly allowance and a few extras; at the launch price it starts at {launchFirstMonth} a month. See <a href=\"{hubPricing}\">pricing</a>.",
+      "a1": "Yes, over a cable and the same Wi‑Fi, with or without an account. Pro adds the internet, any browser and a few extras; at the launch price it starts at {launchFirstMonth} a month. See <a href=\"{hubPricing}\">pricing</a>.",
       "q2": "Can I mirror and control my Android phone from my Mac?",
       "a2": "Yes. Avo Hub opens the phone's screen in a Mac window, and you tap, scroll and type with your mouse, trackpad and keyboard. Full control needs Avo Hub's helper on the phone, which your Mac starts over the USB cable, or the phone starts itself with Wireless Debugging.",
       "q3": "Is there a Phone Link for Mac?",
@@ -512,8 +512,8 @@
       "a10": "No. Avo Hub is for Android phones and tablets.",
       "q11": "Why do some apps show black?",
       "a11": "Apps that protect their screen, such as some banking and streaming apps, show black in the window. That's Android keeping them private.",
-      "q12": "When can I download it?",
-      "a12": "Avo Hub is in development. The first preview will be a disk image for your Mac; Avo Hub then puts its app on your phone over USB."
+      "q12": "Can I download it now?",
+      "a12": "Yes, the first preview is out: a disk image for your Mac. Avo Hub then puts its app on your phone over USB."
     },
     "get": {
       "titleUnreleased": "Coming soon.",

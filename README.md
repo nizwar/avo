@@ -8,7 +8,7 @@
 Free and open source, for Macs with Apple silicon.</p>
 
 <p align="center">
-  <a href="https://github.com/nizwar/avo/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/nizwar/avo?include_prereleases&label=release&color=7FA85C"></a>
+  <a href="https://github.com/nizwar/avo/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/nizwar/avo?include_prereleases&filter=v*&label=release&color=7FA85C"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/nizwar/avo?color=7FA85C"></a>
   <img alt="macOS 15+ on Apple silicon" src="https://img.shields.io/badge/macOS-15%2B%20%C2%B7%20Apple%20silicon-7FA85C">
   <a href="https://github.com/sponsors/nizwar"><img alt="Sponsor" src="https://img.shields.io/github/sponsors/nizwar?label=sponsor&color=EAA970"></a>
@@ -89,6 +89,20 @@ your Mac's GPU through gfxstream and Metal.
 - Optional Google Play (installed from MindTheGapps on request), ADB support
   for `adb` and Android Studio, and `avoctl` for the command line.
 - Report a Problem collects a redacted diagnostics archive.
+
+## Avo Hub: the phone in your pocket
+
+Avo needs no phone. [Avo Hub](https://avodroid.com/hub/) is its sibling for
+the Android phone you own: the phone's screen in a Mac window, controlled with
+your mouse and keyboard; its notifications, messages, calls, contacts, photos
+and files on the Mac; its camera as a webcam; and a phone or tablet as an
+extra display. It is free over a cable or the same Wi‑Fi, with or without an
+account.
+
+Avo Hub is a separate app, in preview, and its releases are published in this
+repository too: look for **Avo Hub** in
+[Releases](https://github.com/nizwar/avo/releases). Avo's updates and Avo
+Hub's don't touch each other.
 
 ## Requirements
 

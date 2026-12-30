@@ -247,11 +247,14 @@ test('Avo Hub has its page in both languages, in the menu, honest about its rele
   for (const html of [en, id]) assert.doesNotMatch(html, /<(s|del|strike)\b|line-through/);
   assert.doesNotMatch(read('assets/css/site.css'), /line-through/);
 
-  // Not released, its repository private: no download, and no link to a
-  // repository visitors would find empty, nor an open-source claim.
-  assert.match(en, /In development\. The first preview is on its way\./);
+  // Released from Avo's repository, its own still private: the disk image
+  // itself, and no link to a repository visitors would find empty, nor an
+  // open-source claim.
+  assert.match(en, /Avo Hub \d+\.\d+\.\d+ is out\./);
+  assert.match(en, /href="https:\/\/github\.com\/nizwar\/avo\/releases\/download\/hub-v[\d.]+\/AvoHub-[\d.]+-b\d+\.dmg"/);
+  assert.doesNotMatch(en, /The first preview is on its way|Coming soon|nothing to install yet/);
   assert.doesNotMatch(en, /github\.com\/nizwar\/avo_hub/);
-  assert.doesNotMatch(en, /Download for Mac|Follow on GitHub|Build it yourself|<li>Open source<\/li>|Open source like Avo/);
+  assert.doesNotMatch(en, /Follow on GitHub|Build it yourself|<li>Open source<\/li>|Open source like Avo/);
   assert.doesNotMatch(id, /github\.com\/nizwar\/avo_hub|<li>Open source<\/li>|Open source seperti Avo/);
   assert.doesNotMatch(en, /<p class="cta-row">\s*<\/p>/);
 
@@ -264,6 +267,12 @@ test('Avo Hub has its page in both languages, in the menu, honest about its rele
     assert.match(open, /<li>Open source<\/li>/);
     assert.match(open, /Open source like Avo/);
     assert.equal(jsonLd(open)['@graph'].find((n) => n.name === 'Avo Hub').license, 'https://www.apache.org/licenses/LICENSE-2.0');
+
+    // Not released: said plainly, with no download.
+    await build({ outDir: dir, quiet: true, overrides: { hub: { openSource: false, release: { available: false, version: null, downloadUrl: null } } } });
+    const unreleased = readFileSync(path.join(dir, 'hub/index.html'), 'utf8');
+    assert.match(unreleased, /In development\. The first preview is on its way\./);
+    assert.doesNotMatch(unreleased, /Download for Mac/);
 
     const downloadUrl = 'https://github.com/nizwar/avo_hub/releases/download/v0.1.0/AvoHub-0.1.0-b2.dmg';
     await build({ outDir: dir, quiet: true, overrides: { hub: { openSource: true, release: { available: true, version: '0.1.0 Preview 1', downloadUrl } } } });
@@ -677,7 +686,7 @@ test('the policies say all of their text, in both languages, with their links wo
   assert.match(read('hub/refunds/index.html'), /Full refund within 14 days/);
   assert.match(read('hub/privacy/index.html'), /up to 30 days after you close it/);
   // Their structured data: when they last changed.
-  assert.equal(ofType(jsonLd(terms), 'WebPage')[0].dateModified, '2026-11-01');
+  assert.equal(ofType(jsonLd(terms), 'WebPage')[0].dateModified, '2026-12-30');
   assert.equal(ofType(jsonLd(terms), 'SoftwareApplication').length, 0);
   // One name for the web app that reaches the Mac, as Avo Hub's own pages say it.
   assert.doesNotMatch(terms, /Avo Remote Web/);

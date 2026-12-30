@@ -29,7 +29,7 @@
             "Account: your email address, a name if you give one, and how you sign in (a passkey’s public key, or the Google or Apple account you chose).",
             "Devices: for each device on your account, its device key (a public key), its type and model, the name you gave it, its app version and the day it was last seen.",
             "Subscription: your PayPal subscription ID, your plan, its status and number of devices, the period paid for, and the ID, amount and date of each payment. Your PayPal sign-in and your card or bank details stay with PayPal and never reach us.",
-            "Usage: how much internet data each device used each month, to count the Free plan’s allowance. Only the amount, never what it was.",
+            "Usage: how much internet data each device used each month, to see that Pro stays within fair use. Only the amount, never what it was.",
             "Access logs: the IP address, time and path of each request to our servers, without the rest of the address."
           ]
         ]
@@ -142,7 +142,7 @@
             "Akun: alamat email, nama bila Anda memberikannya, dan cara Anda masuk (kunci publik passkey, atau akun Google atau Apple yang Anda pilih).",
             "Perangkat: untuk setiap perangkat di akun Anda, kunci perangkatnya (kunci publik), jenis dan modelnya, nama yang Anda berikan, versi app, dan hari terakhir terlihat.",
             "Langganan: ID langganan PayPal, paket, status dan jumlah perangkatnya, periode yang sudah dibayar, serta ID, jumlah, dan tanggal setiap pembayaran. Data masuk PayPal serta data kartu atau bank Anda tetap di PayPal dan tidak pernah sampai ke kami.",
-            "Pemakaian: jumlah data internet yang dipakai tiap perangkat per bulan, untuk menghitung kuota paket Gratis. Hanya jumlahnya, tidak pernah isinya.",
+            "Pemakaian: jumlah data internet yang dipakai tiap perangkat per bulan, untuk melihat apakah Pro masih dalam pemakaian wajar. Hanya jumlahnya, tidak pernah isinya.",
             "Log akses: alamat IP, waktu, dan path setiap permintaan ke server kami, tanpa sisa alamatnya."
           ]
         ]
