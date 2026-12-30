@@ -3394,7 +3394,8 @@ actor HostAgent: DisplayResizing {
     }
 
     /// As root, so it does not matter which of these Android lets the shell
-    /// user do (it hardens some, like the media volume).
+    /// user do (it hardens some, like the media volume). Without su, what the
+    /// shell user may not do has a command of its own (`asRoot`).
     @discardableResult
     private func macStep(_ what: String, _ command: String) async -> Bool {
         do {
@@ -3423,7 +3424,7 @@ actor HostAgent: DisplayResizing {
         if (try? await root(MacState.autoTimeZoneQuery))?.output.trimmed == "true" {
             await macStep("time zone", MacState.autoTimeZoneOffCommand)
         }
-        await macStep("time zone", MacState.timeZoneCommand(id))
+        await macStep("time zone", MacState.timeZoneCommand(id, asRoot: hasRoot))
         // The detector says "injected" whether or not it took the zone.
         if (try? await shell("getprop persist.sys.timezone"))?.trimmed == id {
             logger.notice("Android's time zone is \(id, privacy: .public) like the Mac's")
@@ -3434,7 +3435,7 @@ actor HostAgent: DisplayResizing {
 
     private func applyClock(uses24HourClock: Bool) async {
         guard (try? await shell(MacState.clockQuery))?.trimmed != (uses24HourClock ? "24" : "12") else { return }
-        if await macStep("clock", MacState.clockCommand(uses24HourClock: uses24HourClock)) {
+        if await macStep("clock", MacState.clockCommand(uses24HourClock: uses24HourClock, asRoot: hasRoot)) {
             logger.notice("Android's clock is \(uses24HourClock ? 24 : 12)-hour like the Mac's")
         }
     }

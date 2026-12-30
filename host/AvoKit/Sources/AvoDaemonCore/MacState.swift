@@ -108,8 +108,10 @@ extension MacState {
     /// Android's time zone detector takes the zone as the user's manual
     /// choice, the way Settings › Date & time sets it; it ignores manual
     /// choices while automatic detection is on (`autoTimeZoneOffCommand`).
-    static func timeZoneCommand(_ id: String) -> String {
-        "cmd time_zone_detector suggest_manual_time_zone --zone_id " + id
+    /// The shell user may not make that choice (an Android without su), but
+    /// it may set the zone itself.
+    static func timeZoneCommand(_ id: String, asRoot: Bool = true) -> String {
+        (asRoot ? "cmd time_zone_detector suggest_manual_time_zone --zone_id " : "cmd alarm set-timezone ") + id
     }
 
     static let autoTimeZoneQuery = "cmd time_zone_detector is_auto_detection_enabled"
@@ -121,9 +123,12 @@ extension MacState {
     /// sends so running apps (the status bar clock among them) redraw:
     /// ACTION_TIME_CHANGED with EXTRA_TIME_PREF_24_HOUR_FORMAT and
     /// FLAG_RECEIVER_INCLUDE_BACKGROUND, a protected broadcast only system
-    /// and root may send.
-    static func clockCommand(uses24HourClock: Bool) -> String {
-        "settings put system time_12_24 \(uses24HourClock ? 24 : 12) && am broadcast -a android.intent.action.TIME_SET"
+    /// and root may send. Without root there is only the setting: clocks on
+    /// screen follow at the next minute.
+    static func clockCommand(uses24HourClock: Bool, asRoot: Bool = true) -> String {
+        let setting = "settings put system time_12_24 \(uses24HourClock ? 24 : 12)"
+        guard asRoot else { return setting }
+        return setting + " && am broadcast -a android.intent.action.TIME_SET"
             + " -f 0x01000000 --ei android.intent.extra.TIME_PREF_24_HOUR_FORMAT \(uses24HourClock ? 1 : 0)"
     }
 

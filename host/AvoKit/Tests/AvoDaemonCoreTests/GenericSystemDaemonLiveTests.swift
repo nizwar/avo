@@ -126,6 +126,33 @@ import Testing
         }
     }
 
+    /// Time zone, clock and appearance, and the time after a pause, also where Android has no su.
+    func followsTheMac(_ rig: Rig) async throws {
+        let mac = TimeZone.current.identifier
+        for (zone, hours, dark) in [("Asia/Tokyo", 24, true), ("America/New_York", 12, false), (mac, 24, true)] {
+            await rig.engine.setMacState(MacState(dark: dark, timeZone: zone, uses24HourClock: hours == 24, languages: ["en-US"], battery: nil))
+            let wanted = "\(zone) \(hours) \(dark ? "yes" : "no")"
+            var android = ""
+            for _ in 0..<20 where android != wanted {
+                try await Task.sleep(for: .milliseconds(500))
+                android = try await rig.shell("echo $(getprop persist.sys.timezone) $(settings get system time_12_24) $(cmd uimode night | sed 's/.*: //')")
+            }
+            print("LIVE follows the Mac: \(android)")
+            #expect(android == wanted)
+        }
+        try await rig.engine.pause()
+        try await Task.sleep(for: .seconds(6))
+        try await rig.engine.resume(pausedFor: .seconds(6))
+        var behind = Double.infinity
+        for _ in 0..<10 where abs(behind) > 1 {
+            try await Task.sleep(for: .milliseconds(500))
+            let android = try #require(Double(try await rig.shell("date +%s%3N"))) / 1000
+            behind = Date().timeIntervalSince1970 - android
+        }
+        print("LIVE clock after a pause of 6 seconds: \(behind) seconds behind")
+        #expect(abs(behind) <= 1)
+    }
+
     @Test(.enabled(if: home != nil && environment["AVO_DAEMON_BASE"] == nil), .timeLimit(.minutes(60)))
     func startsAndShowsApps() async throws {
         let rig = try await Rig()
@@ -140,6 +167,7 @@ import Testing
 
         try await rig.choose(image)
         try await rig.start()
+        try await followsTheMac(rig)
         // An app of the tester's, and the seconds it gets to show something.
         var apps = [("com.android.settings", 900, 1600), ("com.android.deskclock", 1200, 900)]
         if let app = Self.environment["AVO_DAEMON_APP"]?.split(separator: "=").map(String.init), app.count == 2 {
