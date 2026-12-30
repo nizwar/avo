@@ -221,6 +221,64 @@ import Testing
         #expect((await mac.locations.inspect(carried.path)).problem == .otherSystem(data: "Android 17 GSI", starting: "Android’s own image"))
     }
 
+    /// As the Control Panel changes images: the data follows by itself, and
+    /// a change that fails leaves everything as it was.
+    @MainActor @Test func choosingAnImageBringsItsData() async throws {
+        let mac = try Mac()
+        defer { mac.scratch.cleanUp() }
+        let own = try mac.install("android-17-16644040", build: "16644040")
+        let newer = try mac.install("android-17-17000000", build: "17000000")
+        let gsi = try mac.install("gsi-17-1-aaaaaaaa", build: "1", system: Self.aosp)
+        let other = try mac.install("gsi-17-2-bbbbbbbb", build: "2", system: Self.lineage)
+        try Storage.makeData(in: mac.paths.vm, diskBytes: 400 << 20)
+        try mac.store.select(own)
+        _ = try await mac.start()
+        let before = try Self.contents(mac.paths.vm)
+        var asked: [StorageChangeAction] = []
+        func use(_ image: AndroidImageSummary, data: StorageChangeRequest? = nil, failing: Int = 0) async throws {
+            asked = []
+            try await mac.store.use(image, data: data, before: mac.store.imageForBoot(override: nil), gb: 64) { request in
+                asked.append(request.action)
+                #expect(request.stopAndroid)
+                if asked.count == failing { throw AvoError.storage(.changing) }
+                _ = try await mac.locations.perform(request) { _ in }
+            }
+        }
+        #expect(mac.store.waitingData() == nil)
+
+        // Another build of the same Android: its data stays where it is.
+        try await use(newer)
+        #expect(asked.isEmpty)
+        try await use(own)
+
+        // To a system image, to another one, and back.
+        try await use(gsi)
+        #expect(asked == [.followImage(gb: 64)])
+        #expect(mac.paths.dataSystem == gsi.systemID)
+        #expect(mac.store.waitingData()?.version == "17")
+        try await use(other)
+        #expect(mac.paths.dataSystem == other.systemID)
+
+        // It fails: the image before, with its data.
+        await #expect(throws: AvoError.storage(.changing)) { try await use(own, failing: 1) }
+        #expect(mac.store.imageForBoot(override: nil)?.path == other.path)
+        #expect(mac.paths.dataSystem == other.systemID)
+        #expect(try await mac.start().system == Self.lineage)
+
+        try await use(own)
+        #expect(mac.paths.isDataInternal)
+        #expect(try Self.contents(mac.paths.vm).filter { !$0.key.contains("image.json") } == before.filter { !$0.key.contains("image.json") })
+
+        // Data of the user's choice comes after; when that fails, both go back.
+        let elsewhere = StorageChangeRequest(destination: mac.scratch.root.appending(path: "none").path, action: .useExisting, stopAndroid: true)
+        try await use(gsi)
+        await #expect(throws: (any Error).self) { try await use(own, data: elsewhere) }
+        #expect(asked == [.followImage(gb: 64), .useExisting, .followImage(gb: 64)])
+        #expect(mac.store.imageForBoot(override: nil)?.path == gsi.path)
+        #expect(mac.paths.dataSystem == gsi.systemID)
+        #expect(try await mac.start().system == Self.aosp)
+    }
+
     /// An Avo from before Generic System Images neither lists such an image
     /// nor uses its data.
     @Test func anOlderAvoLeavesThemAlone() async throws {

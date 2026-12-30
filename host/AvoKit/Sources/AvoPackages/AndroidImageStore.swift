@@ -581,10 +581,7 @@ public struct AndroidImageStore: Sendable {
         if let path, path == current?.path { return .same }
         if let path, summary(of: URL(filePath: path, directoryHint: .isDirectory))?.system != nil { return .ownData }
         guard paths.dataSystem == nil else {
-            let place = AndroidDataPlaces.load(paths)[nil].map { URL(filePath: $0.path, directoryHint: .isDirectory) } ?? paths.vm
-            let waiting = AndroidDataFolder(place)
-            guard let release, let data = waiting.newestAndroid(manifest: try? AndroidDataManifest.load(from: place))?.release,
-                  FileManager.default.fileExists(atPath: waiting.dataDisk.path) else { return .sameVersion }
+            guard let release, let data = waitingData() else { return .sameVersion }
             return Self.change(from: data, to: release)
         }
         guard FileManager.default.fileExists(atPath: paths.dataDisk.path) else { return .fresh }

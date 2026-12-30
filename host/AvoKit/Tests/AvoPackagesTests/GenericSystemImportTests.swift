@@ -276,6 +276,25 @@ import Testing
         #expect(try start(again) == .none)
     }
 
+    /// No Cuttlefish image yet: which one to download for it.
+    @Test func namesTheAndroidItNeeds() throws {
+        let mac = try Mac(base: false)
+        func offer(_ build: String, _ version: String, _ sdk: Int) -> AndroidImageOffer {
+            AndroidImageOffer(build: build, branch: "b", target: "t", release: AndroidRelease(version: version, sdk: sdk), date: nil,
+                              artifact: "a.zip", downloadSize: 1, md5: "")
+        }
+        let offers = [offer("18000001", "18", 38), offer("17087704", "17", 37), offer("16644040", "17", 37), offer("13000000", "16", 36)]
+        let plain = try mac.candidate(try mac.write(SyntheticSystem().ext4(), "system.img"))
+        #expect(plain.base == nil)
+        #expect(plain.baseOffer(among: offers, tested: ["16644040"])?.build == "16644040")
+        #expect(plain.baseOffer(among: offers, tested: [])?.build == "17087704")
+        #expect(plain.baseOffer(among: [offers[0], offers[3]], tested: []) == nil)
+        // An archive that does not say its version yet: the oldest Avo starts one of.
+        let packed = try mac.candidate(try mac.write(Self.gzip(SyntheticSystem().ext4()), "system.img.gz"))
+        #expect(packed.identity == nil)
+        #expect(packed.baseOffer(among: offers, tested: ["16644040"])?.build == "16644040")
+    }
+
     @Test func aStoppedImportLeavesNothing() async throws {
         let mac = try Mac()
         let candidate = try mac.candidate(try mac.write(SyntheticSystem(filler: SyntheticSuper.pattern(5, 3 << 20)).ext4(), "system.img"))
