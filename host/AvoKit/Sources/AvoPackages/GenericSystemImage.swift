@@ -8,19 +8,23 @@ import Foundation
 /// nothing about it: the Cuttlefish image's files, a super.img with the
 /// other system partition, and, for `Verity.off`, a vbmeta.img that says so.
 /// The Cuttlefish image itself is never changed.
+///
+/// It must never start on the data of another image: one try with a newer
+/// security patch, and the image that made the data cannot read it any more
+/// (docs/gsi.md, "Data").
 enum GenericSystemImage {
     /// How first-stage init is told to accept the system partition.
     enum Verity: Equatable, Sendable {
         /// `AVB_VBMETA_IMAGE_FLAGS_HASHTREE_DISABLED` in the folder's
         /// vbmeta.img, what `avbctl disable-verity` sets: init mounts every
-        /// partition without dm-verity. Any system partition starts, and
-        /// `remount` overlays (Avo's parts, Google apps) work.
+        /// partition without dm-verity, so a system partition with or without
+        /// an AVB footer is taken. `remount` needs it too, in a GSI that has it.
         case off
         /// vbmeta.img stays as it is. The fstab's `avb_keys` has init look
         /// for a vbmeta of the partition's own first, and an unlocked device
         /// (which Avo's Android is) takes one signed with any key. Without
         /// one, init checks the partition against the Cuttlefish build's
-        /// hashes, and Android does not start.
+        /// hashes, and Android restarts at once ("dm-verity device corrupted").
         case ownSignature
     }
 
