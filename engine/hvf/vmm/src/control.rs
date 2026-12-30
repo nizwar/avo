@@ -16,6 +16,12 @@
 //!                                    buttons in GAMEPAD_BUTTONS' bits,
 //!                                    sticks -32768..=32767 with y down,
 //!                                    triggers 0..=1023, hat -1..=1 (y down)
+//! mouse <dx> <dy> <wheel> <hwheel> <buttons>
+//!                                    what the mouse did since the last one
+//!                                    (virtio/input.rs MouseReport): counts
+//!                                    with y down, notches, the buttons held
+//!                                    now in MOUSE_BUTTONS' bits; dropped
+//!                                    while Android has no mouse
 //! snapshot <index> <path>            next frame of a scanout as a BMP
 //!                                     (path must be inside the instance dir)
 //! location <lat> <lng> [alt] [accuracy] [speed] [bearing]   GPS fix for Android (gnss.rs)
@@ -67,7 +73,7 @@ use crate::gnss::{Fix, Gnss};
 use crate::sensors::Sensors;
 use crate::frames::FrameHandle;
 use crate::virtio::gpu::{DisplayControl, edid};
-use crate::virtio::input::{self, Event, GamepadReport, InputSender};
+use crate::virtio::input::{self, Event, GamepadReport, InputSender, MouseReport};
 use std::collections::{HashMap, VecDeque};
 use std::io::{BufRead, BufReader, Write};
 use std::net::Shutdown;
@@ -158,6 +164,21 @@ fn parse_gamepad(words: &[&str]) -> Result<GamepadReport, String> {
         *axis = int(word)?.clamp(i32::MIN as i64, i32::MAX as i64) as i32;
     }
     Ok(GamepadReport::new(buttons, axes))
+}
+
+/// `mouse <dx> <dy> <wheel> <hwheel> <buttons>` after the word itself.
+fn parse_mouse(words: &[&str]) -> Result<MouseReport, String> {
+    let mut values = [0i64; 5];
+    if words.len() != values.len() {
+        return Err("mouse needs dx, dy, wheel, hwheel and a button mask".into());
+    }
+    for (value, word) in values.iter_mut().zip(words) {
+        *value = word.parse().map_err(|_| format!("bad mouse value {word}"))?;
+    }
+    // Further than any screen in one report.
+    let [dx, dy, wheel, hwheel] = [values[0], values[1], values[2], values[3]].map(|v| v.clamp(-32768, 32767) as i32);
+    let buttons = values[4].clamp(0, u32::MAX as i64) as u32 & ((1 << input::MOUSE_BUTTONS.len()) - 1);
+    Ok(MouseReport { dx, dy, wheel, hwheel, buttons })
 }
 
 /// Lines a subscriber may leave waiting before it counts as gone (`frame`
@@ -280,10 +301,30 @@ impl Drop for Subscriber {
     }
 }
 
+/// The mouse's buttons as the guest has them, and in which start of the
+/// device: one started again has every button up.
+#[derive(Default)]
+struct PointerState {
+    starts: u64,
+    held: u32,
+}
+
+impl PointerState {
+    fn update(&mut self, starts: u64, report: MouseReport) -> Vec<Event> {
+        if starts != self.starts {
+            *self = PointerState { starts, held: 0 };
+        }
+        let events = report.events(self.held);
+        self.held = report.buttons;
+        events
+    }
+}
+
 pub struct Controls {
     pub touchscreens: Vec<InputSender>,
     pub keyboard: InputSender,
     pub gamepad: InputSender,
+    pub mouse: InputSender,
     pub displays: DisplayControl,
     pub frames: FrameHandle,
     /// Size of scanout 0, for the pixel-based debugging commands.
@@ -294,12 +335,13 @@ pub struct Controls {
     snapshot_dir: PathBuf,
     touch: Mutex<Vec<TouchState>>,
     pad: Mutex<PadState>,
+    pointer: Mutex<PointerState>,
     subscribers: Arc<Mutex<Vec<Subscriber>>>,
 }
 
 impl Controls {
-    pub fn new(touchscreens: Vec<InputSender>, keyboard: InputSender, gamepad: InputSender, displays: DisplayControl,
-               frames: FrameHandle, primary: (u32, u32), gnss: Arc<Gnss>, sensors: Arc<Sensors>, snapshot_dir: PathBuf) -> Arc<Controls> {
+    pub fn new(touchscreens: Vec<InputSender>, keyboard: InputSender, gamepad: InputSender, mouse: InputSender,
+               displays: DisplayControl, frames: FrameHandle, primary: (u32, u32), gnss: Arc<Gnss>, sensors: Arc<Sensors>, snapshot_dir: PathBuf) -> Arc<Controls> {
         let snapshot_dir = snapshot_dir.canonicalize().unwrap_or(snapshot_dir);
         let touch = Mutex::new((0..touchscreens.len()).map(|_| TouchState::default()).collect());
         // The process's streams: a subscription goes on across guest reboots.
@@ -310,8 +352,9 @@ impl Controls {
         frames.set_events(Arc::new(move |event: String| {
             fanout.lock().unwrap().retain(|s| s.send(event.clone()));
         }));
-        let pad = Mutex::new(PadState::default());
-        Arc::new(Controls { touchscreens, keyboard, gamepad, displays, frames, primary, gnss, sensors, snapshot_dir, touch, pad, subscribers })
+        let (pad, pointer) = (Mutex::default(), Mutex::default());
+        Arc::new(Controls { touchscreens, keyboard, gamepad, mouse, displays, frames, primary, gnss, sensors, snapshot_dir,
+                            touch, pad, pointer, subscribers })
     }
 
     /// A `snapshot` destination, kept inside the instance directory so the
@@ -331,6 +374,19 @@ impl Controls {
         let events = pad.update(self.gamepad.starts(), report);
         if !events.is_empty() {
             self.gamepad.send(&events);
+        }
+    }
+
+    /// Without a driver on the mouse the report is dropped: movement kept
+    /// for later would throw the pointer across the screen once it is there.
+    fn mouse(&self, report: MouseReport) {
+        let mut pointer = self.pointer.lock().unwrap();
+        if !self.mouse.is_running() {
+            return;
+        }
+        let events = pointer.update(self.mouse.starts(), report);
+        if !events.is_empty() {
+            self.mouse.send(&events);
         }
     }
 
@@ -391,6 +447,7 @@ impl Controls {
                 ]);
             }
             Some("gamepad") => self.gamepad(parse_gamepad(&words[1..])?),
+            Some("mouse") => self.mouse(parse_mouse(&words[1..])?),
             Some("network") => crate::link::LINK.set(crate::link::Conditions::parse(&words[1..])?),
             Some("cellular") => crate::modem::CELLULAR.set(crate::modem::Service::parse(&words[1..])?),
             Some("microphone") => crate::virtio::sound::MICROPHONE.set(match words.get(1).copied() {
@@ -579,6 +636,34 @@ mod tests {
     }
 
     #[test]
+    fn mouse_command_parses_and_clamps() {
+        let report = parse_mouse(&["12", "-7", "1", "0", "255"]).unwrap();
+        assert_eq!(report, MouseReport { dx: 12, dy: -7, wheel: 1, hwheel: 0, buttons: 0b1_1111 });
+        assert_eq!(parse_mouse(&["9999999999", "0", "0", "0", "0"]).unwrap().dx, 32767);
+        assert!(parse_mouse(&["1", "2", "0", "0"]).is_err(), "the buttons are needed");
+        assert!(parse_mouse(&["1", "2", "0", "0", "left"]).is_err());
+    }
+
+    #[test]
+    fn mouse_buttons_are_up_again_after_a_restart() {
+        let mut pointer = PointerState::default();
+        let press = MouseReport { buttons: 1, ..Default::default() };
+        assert_eq!(summary(&pointer.update(1, press)), [(input::BTN_LEFT, 1), (input::SYN_REPORT, 0)]);
+        assert!(pointer.update(1, press).is_empty());
+        // Unplugged and plugged in while the button is held: pressed again.
+        assert_eq!(summary(&pointer.update(2, press)), [(input::BTN_LEFT, 1), (input::SYN_REPORT, 0)]);
+        assert_eq!(summary(&pointer.update(2, MouseReport::default())), [(input::BTN_LEFT, 0), (input::SYN_REPORT, 0)]);
+    }
+
+    #[test]
+    fn a_mouse_android_does_not_have_keeps_no_movement() {
+        let (controls, dir) = machine("mouse");
+        controls.run("mouse 40 0 0 0 1").unwrap();
+        assert_eq!(controls.pointer.lock().unwrap().held, 0);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
     fn a_slow_subscriber_gets_every_other_line_and_the_newest_frame_of_each_scanout() {
         let mut outbox = Outbox::default();
         for line in ["frame 0 1", "frame 1 1", "frames 0 2 64 64 256 0 /tmp/a b", "frame 0 2", "gpu context", "frame 0 3"] {
@@ -679,7 +764,7 @@ mod tests {
         let handle = frames.handle();
         let displays = crate::virtio::gpu::Gpu::new(&[(64, 64)], Box::new(frames)).control();
         let sender = || input::Input::new(input::Description::keyboard("Test Keyboard")).sender();
-        (Controls::new(vec![sender()], sender(), sender(), displays, handle, (64, 64), Gnss::new(), Sensors::new(), dir.clone()), dir)
+        (Controls::new(vec![sender()], sender(), sender(), sender(), displays, handle, (64, 64), Gnss::new(), Sensors::new(), dir.clone()), dir)
     }
 
     #[test]

@@ -905,7 +905,8 @@ fn boot(options: &Options, renderer: Option<&RenderHost>, bluetooth: Option<&Arc
     // Named like an Xbox controller on Android: games such as Call of Duty:
     // Mobile accept only controllers whose name they know.
     let gamepad = Input::new(Description::gamepad("Xbox Wireless Controller"));
-    let controls = Controls::new(touchscreens, keyboard.sender(), gamepad.sender(), displays, frame_handle,
+    let mouse = Input::new(Description::mouse("Avo Mouse"));
+    let controls = Controls::new(touchscreens, keyboard.sender(), gamepad.sender(), mouse.sender(), displays, frame_handle,
                                  options.display, gnss, sensors.clone(), options.instance.clone());
     machine.add_virtio(Box::new(keyboard));
     control::serve(&options.runtime.join("control.sock"), controls)?;
@@ -940,8 +941,11 @@ fn boot(options: &Options, renderer: Option<&RenderHost>, bluetooth: Option<&Arc
     machine.add_virtio(Box::new(sound));
     // The Mac's game controller as an Xbox pad (virtio/input.rs). The daemon
     // keeps its driver unbound while no controller drives it, so Android
-    // only sees a gamepad when there is one.
-    machine.add_virtio(Box::new(gamepad));
+    // only sees a gamepad when there is one. The mouse waits the same way
+    // for a window that hands it to its app. The two are functions 0 and 1
+    // of one PCI device: by that the daemon tells them apart while neither
+    // has a driver, and so a name (EngineGamepad, EngineMouse).
+    machine.add_virtio_functions(vec![Box::new(gamepad), Box::new(mouse)]);
     // The shared folder (virtio/fs.rs), after everything else so no other
     // device moves. A folder that is not there (an unplugged drive) leaves
     // it out; Android starts without it.
