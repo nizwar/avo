@@ -76,8 +76,10 @@ device comes last (see "Shared folder" below). Frames go to shared memory
   the position read as no progress, the driver sent nothing more and
   Android stayed silent ("Error writing into ALSA: -1") until the stream
   closed. A watchdog replaces a queue that has buffers but plays none for
-  500 ms. `AVO_VMM_SOUND_DEBUG=1` logs the control requests and, every 2 s,
-  the playback counters (received, played, held, restarts, queue depth). What the Mac
+  500 ms, and a run that gets no queue (no output device, or Core Audio
+  could not start it) stays on its clock and asks again every 2 s.
+  `AVO_VMM_SOUND_DEBUG=1` logs the control requests and, every 2 s, the
+  playback counters (received, played, held, restarts, queue depth). What the Mac
   has played (or, without an output device, the clock has used up) also goes
   into a ring in shared memory for screen recordings (`virtio/sound/tap.rs`:
   `<instance>/audio/playback.ring`, a 4 KiB header and 512 seqlocked slots of
@@ -587,6 +589,16 @@ reboot lets go of what waited, as a power cut would. Subscribers hear
 banner (architecture.md, "Where Android's data is"). Other failures still
 reach the guest as S_IOERR, and the log says so (the first, then at most
 one a minute).
+
+**Flushes.** Android's flush (virtio-blk's T_FLUSH) syncs the files behind
+the composite disk's partitions with F_FULLFSYNC, so what Android was told
+is stored survives a power cut of the Mac. Only the partitions written since
+their last sync are synced (`CompositeDisk::sync_written`, disk.rs), each at
+least once per start. Android flushes after every few KiB of a game's
+download, nearly always for userdata alone, and every F_FULLFSYNC has the
+drive empty its cache: after an 8 KiB write, on an Apple SSD, about 6 to 9 ms
+for all seven writable partitions, under 4 ms for one. A partition whose
+sync failed stays marked, so the flush tried again (above) syncs it.
 
 **Quick boot** (not there). Starting from a snapshot of a running Android
 needs everything the guest can see saved and put back: guest RAM (anonymous

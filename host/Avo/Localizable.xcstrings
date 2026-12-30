@@ -4536,6 +4536,22 @@
         }
       }
     },
+    "Avo could not change this: its file in Library › LaunchAgents cannot be written." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo tidak bisa mengubahnya: file-nya di Library › LaunchAgents tidak bisa ditulis."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avo 无法更改此设置：“资源库 › LaunchAgents”中的文件无法写入。"
+          }
+        }
+      }
+    },
     "Avo Settings" : {
       "localizations" : {
         "id" : {
@@ -10733,6 +10749,22 @@
         }
       }
     },
+    "Login" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录"
+          }
+        }
+      }
+    },
     "Look for new Android builds again" : {
       "localizations" : {
         "id" : {
@@ -12110,6 +12142,22 @@
         }
       }
     },
+    "Off, nothing of Avo runs until you open Avo or one of your Android apps. This applies from your next login." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika mati, Avo tidak berjalan sama sekali sampai Anda membuka Avo atau salah satu aplikasi Android. Berlaku mulai login berikutnya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭后，在你打开 Avo 或某个 Android App 之前，Avo 不会运行。从下次登录起生效。"
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "id" : {
@@ -12378,6 +12426,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "位于“%@”（%@）"
+          }
+        }
+      }
+    },
+    "On, Avo’s menu bar item is there as soon as you log in to your Mac. Android itself waits until you open an app." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika nyala, ikon Avo di bar menu langsung ada begitu Anda login ke Mac. Android sendiri menunggu sampai Anda membuka aplikasi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开后，登录 Mac 时 Avo 的菜单栏图标就会出现。Android 本身会等到你打开 App 时才启动。"
           }
         }
       }
@@ -15548,6 +15612,22 @@
         }
       }
     },
+    "Start Avo at login" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai Avo saat login"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录时启动 Avo"
+          }
+        }
+      }
+    },
     "Start Fresh" : {
       "localizations" : {
         "id" : {
@@ -15706,6 +15786,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在启动…"
+          }
+        }
+      }
+    },
+    "Startup" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat login"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动"
           }
         }
       }
