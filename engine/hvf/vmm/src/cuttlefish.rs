@@ -84,6 +84,11 @@ pub struct Options {
     /// A guest reboot ends the process (EXIT_GUEST_REBOOT) instead of
     /// building a new machine: the daemon starts Android again its own way.
     pub exit_on_reboot: bool,
+    /// SELinux enforces its policy, as on a phone (`--selinux-enforcing`),
+    /// instead of only logging. A Generic System Image needs it: its
+    /// `init.vndk-nodef.rc` restarts a device without a VNDK, and only the
+    /// policy keeps init from running that.
+    pub selinux_enforcing: bool,
 }
 
 /// Holds an exclusive lock on the instance directory for the life of the VM:
@@ -227,7 +232,7 @@ fn bootconfig(options: &Options, vendor: &str) -> Result<String, String> {
     set("androidboot.vbmeta.size", &vbmeta_size.to_string());
     set("androidboot.vbmeta.digest", &vbmeta_digest);
     set("androidboot.vbmeta.invalidate_on_error", "yes");
-    set("androidboot.selinux", "permissive");
+    set("androidboot.selinux", if options.selinux_enforcing { "enforcing" } else { "permissive" });
     set("androidboot.console", "hvc1");
     set("androidboot.serialconsole", "1");
     set("androidboot.fstab_suffix", "cf.f2fs.hctr2");

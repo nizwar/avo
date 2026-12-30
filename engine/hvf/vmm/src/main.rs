@@ -123,7 +123,7 @@ use virtio::gpu::{GpuMode, Hwc};
 const USAGE: &str = "usage: avo-vmm cuttlefish <image dir> [--instance DIR] [--runtime DIR] [--userdata FILE] [--disks DIR] [--cpus N] [--mem MiB] \
 [--display WxH] [--density DPI] [--timeout S] [--properties FILE] [--verbose] [--gpu 2d|gfxstream] [--gfxstream-dir DIR] [--bluetooth CONTROLLER] [--init-boot FILE] \
 [--hwc client|host] [--shared-dir DIR] [--refresh-rate HZ] [--cellular TYPE:BARS] [--cameras LIST] [--no-microphone] [--cpu-clusters LIST] \
-[--hardware NAME] [--exit-on-reboot]";
+[--hardware NAME] [--exit-on-reboot] [--selinux-enforcing]";
 
 /// `--gpu`, `--gfxstream-dir` and `--hwc` together.
 fn gpu_mode(gpu: Option<&str>, dir: Option<PathBuf>, hwc: Option<&str>) -> Result<GpuMode, String> {
@@ -164,6 +164,7 @@ fn parse(args: &[String]) -> Result<Options, String> {
     let mut hardware = None;
     let mut microphone = true;
     let mut exit_on_reboot = false;
+    let mut selinux_enforcing = false;
     let mut refresh_rate = virtio::gpu::edid::DEFAULT_RATE;
     let (mut gpu, mut gfxstream_dir, mut hwc) = (None, None, None);
     let mut i = 0;
@@ -219,6 +220,11 @@ fn parse(args: &[String]) -> Result<Options, String> {
                 i += 1;
                 continue;
             }
+            "--selinux-enforcing" => {
+                selinux_enforcing = true;
+                i += 1;
+                continue;
+            }
             "--no-microphone" => {
                 microphone = false;
                 i += 1;
@@ -246,7 +252,8 @@ fn parse(args: &[String]) -> Result<Options, String> {
     std::fs::create_dir_all(&runtime).map_err(|e| format!("{}: {e}", runtime.display()))?;
     Ok(Options {
         images, instance, disks, runtime, userdata, cpus, memory_mib, display, density, timeout, verbose, properties, gpu, shared_dir,
-        bluetooth, init_boot, cellular, cameras, cpu, hardware, microphone, exit_on_reboot, refresh_rate,
+        bluetooth, init_boot, cellular, cameras, cpu, hardware, microphone, exit_on_reboot, selinux_enforcing,
+        refresh_rate,
     })
 }
 
@@ -341,6 +348,9 @@ mod tests {
         // Reboots stay in the process unless the daemon asks otherwise.
         assert!(!options.exit_on_reboot);
         assert!(parse(&args(&["--exit-on-reboot"])).unwrap().exit_on_reboot);
+        // Avo's own images run permissive; a Generic System Image does not.
+        assert!(!options.selinux_enforcing);
+        assert!(parse(&args(&["--selinux-enforcing"])).unwrap().selinux_enforcing);
         // Display 0 at 60 Hz unless the daemon picks another rate.
         assert_eq!(options.refresh_rate, 60);
         assert_eq!(parse(&args(&["--refresh-rate", "120"])).unwrap().refresh_rate, 120);
