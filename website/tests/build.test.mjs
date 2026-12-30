@@ -251,7 +251,7 @@ test('Avo Hub has its page in both languages, in the menu, honest about its rele
   // itself, and no link to a repository visitors would find empty, nor an
   // open-source claim.
   assert.match(en, /Avo Hub \d+\.\d+\.\d+ is out\./);
-  assert.match(en, /href="https:\/\/github\.com\/nizwar\/avo\/releases\/download\/hub-v[\d.]+\/AvoHub-[\d.]+-b\d+\.dmg"/);
+  assert.match(en, /href="https:\/\/github\.com\/nizwar\/avo\/releases\/download\/hub-v[\d.]+(-b\d+)?\/AvoHub-[\d.]+-b\d+\.dmg"/);
   assert.doesNotMatch(en, /The first preview is on its way|Coming soon|nothing to install yet/);
   assert.doesNotMatch(en, /github\.com\/nizwar\/avo_hub/);
   assert.doesNotMatch(en, /Follow on GitHub|Build it yourself|<li>Open source<\/li>|Open source like Avo/);
