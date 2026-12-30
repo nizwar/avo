@@ -8,6 +8,12 @@ named "Preview N".
 
 ## Unreleased
 
+### New
+
+- **Start Avo at login** (Settings › General) can be turned off: nothing of
+  Avo runs after you log in until you open Avo or one of your Android apps
+  (#33).
+
 ### Improved
 
 - Games download their files faster, and apps that save often wait less.

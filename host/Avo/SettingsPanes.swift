@@ -469,6 +469,8 @@ struct SystemPane: View {
 
     var body: some View {
         SettingsForm { config in
+            StartupSection()
+                .shown(sections.contains(.startup))
             AppearanceSection()
                 .shown(sections.contains(.appearance))
             AndroidVersionSection()
@@ -829,22 +831,53 @@ struct SystemSections: OptionSet {
     static let scrolling = SystemSections(rawValue: 1 << 17)
     static let checkpoints = SystemSections(rawValue: 1 << 18)
     static let appearance = SystemSections(rawValue: 1 << 19)
-    static let all = SystemSections(rawValue: (1 << 20) - 1)
+    static let startup = SystemSections(rawValue: 1 << 20)
+    static let all = SystemSections(rawValue: (1 << 21) - 1)
 }
 
 // MARK: General
 
-/// General: how Avo looks, which needs no Android (it shows while the
-/// settings are on their way), then the shortcuts, Translate Screen and
-/// notifications.
+/// General: whether Avo starts at login and how it looks, which need no
+/// Android (they show while the settings are on their way), then the
+/// shortcuts, Translate Screen and notifications.
 struct GeneralPane: View {
     @Environment(ControlPanelModel.self) private var model
 
     var body: some View {
         if model.config == nil {
-            Form { AppearanceSection() }
+            Form {
+                StartupSection()
+                AppearanceSection()
+            }
         } else {
-            SystemPane(sections: [.appearance, .shortcuts, .translation, .notifications])
+            SystemPane(sections: [.startup, .appearance, .shortcuts, .translation, .notifications])
+        }
+    }
+}
+
+/// Whether the daemon, and with it the menu bar item, is there from login on
+/// or from the first use (DaemonLaunchAgent).
+private struct StartupSection: View {
+    @Environment(ControlPanelModel.self) private var model
+    @AppStorage(DaemonLaunchAgent.startsAtLoginKey) private var startsAtLogin = true
+    @State private var failed = false
+
+    var body: some View {
+        Section("Startup") {
+            Toggle(isOn: Binding(get: { startsAtLogin }, set: { on in
+                Task { failed = await !DaemonAgent.setStartsAtLogin(on) }
+            })) {
+                HelpTitle("Start Avo at login") {
+                    Text("On, Avo’s menu bar item is there as soon as you log in to your Mac. Android itself waits until you open an app.")
+                    Text("Off, nothing of Avo runs until you open Avo or one of your Android apps. This applies from your next login.")
+                }
+            }
+            // A development daemon runs from an agent of its own (host/README.md).
+            .disabled(!model.managesDaemonAgent)
+            if failed {
+                Text("Avo could not change this: its file in Library › LaunchAgents cannot be written.")
+                    .foregroundStyle(Haze.danger)
+            }
         }
     }
 }

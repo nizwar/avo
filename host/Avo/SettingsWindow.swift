@@ -76,7 +76,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     /// Words the search also finds the pane by.
     var keywords: [String] {
         switch self {
-        case .general: [String(localized: "Appearance"), String(localized: "Dark mode"), String(localized: "Light mode"),
+        case .general: [String(localized: "Startup"), String(localized: "Login"), String(localized: "Appearance"), String(localized: "Dark mode"), String(localized: "Light mode"),
                         String(localized: "Shortcuts"), String(localized: "Dock"), String(localized: "Desktop alias"),
                         String(localized: "Notifications"), String(localized: "Notification Center"),
                         String(localized: "Translate Screen"), String(localized: "Translation"), String(localized: "Translate into")]
