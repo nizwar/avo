@@ -3118,18 +3118,18 @@
         }
       }
     },
-    "Android renders 2 or 4 times the pixels at the same layout, and Avo shrinks the picture to the window: the smoothest edges, but the GPU draws that many more pixels." : {
+    "Android renders 2 or 4 times the pixels at the same layout, and Avo shrinks the picture to the window: the smoothest edges, but the GPU draws that many more pixels. Games that pick their own resolution, such as PUBG MOBILE and BGMI, look the same with it; Fast works there too." : {
       "localizations" : {
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Android merender 2 atau 4 kali piksel dengan tata letak yang sama, lalu Avo memperkecil gambarnya ke jendela: tepi paling halus, tapi GPU menggambar piksel sebanyak itu."
+            "value" : "Android merender 2 atau 4 kali piksel dengan tata letak yang sama, lalu Avo memperkecil gambarnya ke jendela: tepi paling halus, tapi GPU menggambar piksel sebanyak itu. Game yang memilih resolusinya sendiri, seperti PUBG MOBILE dan BGMI, tetap terlihat sama; Cepat tetap bekerja di situ."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Android 会在相同布局下渲染 2 或 4 倍像素，Avo 再将画面缩小到窗口：边缘最平滑，但 GPU 要多绘制这些像素。"
+            "value" : "Android 会在相同布局下渲染 2 或 4 倍像素，Avo 再将画面缩小到窗口：边缘最平滑，但 GPU 要多绘制这些像素。PUBG MOBILE、BGMI 等自行决定分辨率的游戏画面不会有变化；“快速”在这些游戏中仍然有效。"
           }
         }
       }
