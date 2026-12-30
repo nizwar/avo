@@ -279,8 +279,8 @@ enum SuperImage {
     /// partition gets one stretch of the new image, at the alignment the
     /// table asks for. A system partition larger than the build planned for
     /// makes the image and its partition group larger.
-    @discardableResult
     /// `progress`: the share done; throw from it to stop.
+    @discardableResult
     static func write(_ source: URL, to destination: URL, replacing contents: [String: Content],
                       progress: (Double) throws -> Void = { _ in }) throws -> SuperPartitionTable {
         let original = try AndroidDiskImage(url: source)
@@ -356,6 +356,17 @@ enum SuperImage {
             throw AndroidImageError.io(problem)
         }
         return table
+    }
+
+    /// One partition of a super image ("vendor_a"), to read from; nil when
+    /// there is none, or nothing in it.
+    static func partition(_ name: String, of source: URL) throws -> AndroidDiskImage? {
+        let image = try AndroidDiskImage(url: source)
+        guard let partition = try SuperPartitionTable.read(from: image).partition(name), partition.size > 0 else { return nil }
+        return try image.part(partition.extents.map { extent in
+            let length = extent.sectors * SuperPartitionTable.sector
+            return (extent.start.map { $0 * SuperPartitionTable.sector }.map { $0..<$0 + length }, length)
+        }, name: name)
     }
 
     /// Writes one partition of a super image ("vendor_a") to a file of its own.

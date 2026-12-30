@@ -2,9 +2,9 @@ import Foundation
 
 /// Reads single files out of an Android partition image without mounting it:
 /// what a Generic System Image says about itself is in its `build.prop`.
-/// ext4 and EROFS, the two file systems Android builds partitions with; a
-/// file EROFS keeps compressed is named (`AndroidFileSystemError.compressed`),
-/// not read.
+/// ext4 and EROFS, the two file systems Android builds partitions with. Of
+/// the ways EROFS compresses files, LZ4, which Android uses
+/// (EROFSCompression.swift); `AndroidFileSystemError.compressed` for others.
 struct AndroidFileSystem {
     private let reader: any PartitionReader
 
@@ -47,7 +47,7 @@ struct AndroidFileSystem {
 
 enum AndroidFileSystemError: Error, Equatable {
     case damaged(String)
-    /// The file is there, compressed.
+    /// The file is there, compressed in a way Avo does not read.
     case compressed
 }
 
@@ -71,7 +71,7 @@ struct PartitionNode {
     }
 }
 
-private protocol PartitionReader {
+protocol PartitionReader {
     var root: UInt64 { get }
     func node(_ number: UInt64) throws -> PartitionNode
     func children(of folder: PartitionNode) throws -> [String: UInt64]
@@ -177,12 +177,14 @@ private struct Ext4Reader: PartitionReader {
     }
 }
 
-/// EROFS without compression (kernel.org: Documentation/filesystems/erofs).
-private struct EROFSReader: PartitionReader {
+/// EROFS (kernel.org: Documentation/filesystems/erofs).
+struct EROFSReader: PartitionReader {
     let image: AndroidDiskImage
     let blockSize: UInt64
     let metadata: UInt64
     let root: UInt64
+    /// `feature_incompat`: LZ4 data is at the end of its blocks, after zeros.
+    let padsCompressedData: Bool
 
     init(_ image: AndroidDiskImage, _ superblock: [UInt8]) throws {
         self.image = image
@@ -190,9 +192,10 @@ private struct EROFSReader: PartitionReader {
         blockSize = 1 << UInt64(superblock[12])
         root = UInt64(superblock.u16(14))
         metadata = UInt64(superblock.u32(40)) * blockSize
+        padsCompressedData = superblock.u32(80) & 1 != 0
     }
 
-    private func offset(of number: UInt64) throws -> UInt64 {
+    func offset(of number: UInt64) throws -> UInt64 {
         guard number < image.size / 32, metadata + number * 32 + 64 <= image.size else { throw AndroidFileSystemError.damaged("inode \(number)") }
         return metadata + number * 32
     }
@@ -213,21 +216,26 @@ private struct EROFSReader: PartitionReader {
             return try whole(at: start, count: count)
         case 2:
             // The last, partly filled block follows the inode and its attributes.
-            let attributes = UInt64(node.raw.u16(2))
-            let tail = try offset(of: node.number) + (format & 1 != 0 ? 64 : 32) + (attributes == 0 ? 0 : 12 + (attributes - 1) * 4)
+            let tail = try end(of: node)
             let blocks = node.size / blockSize * blockSize
             let head = min(UInt64(count), blocks)
             var data = head > 0 ? try whole(at: start, count: Int(head)) : []
             if UInt64(count) > head { data += try whole(at: tail, count: count - Int(head)) }
             return data
         case 1, 3:
-            throw AndroidFileSystemError.compressed
+            return try uncompressed(node, count: count, compact: layout == 3)
         default:
             throw AndroidFileSystemError.damaged("layout \(layout)")
         }
     }
 
-    private func whole(at offset: UInt64, count: Int) throws -> [UInt8] {
+    /// Where a node and its attributes end.
+    func end(of node: PartitionNode) throws -> UInt64 {
+        let attributes = UInt64(node.raw.u16(2))
+        return try offset(of: node.number) + (node.raw.u16(0) & 1 != 0 ? 64 : 32) + (attributes == 0 ? 0 : 12 + (attributes - 1) * 4)
+    }
+
+    func whole(at offset: UInt64, count: Int) throws -> [UInt8] {
         guard offset <= image.size, UInt64(count) <= image.size - offset else { throw AndroidFileSystemError.damaged("it ends early") }
         let bytes = try image.read(at: offset, count: count)
         guard bytes.count == count else { throw AndroidFileSystemError.damaged("it ends early") }

@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import AvoDaemonCore
+@testable import AvoPackages
 
 @Suite struct GuestAudioHalTests {
     let build = GuestAudioHal.builds[0]

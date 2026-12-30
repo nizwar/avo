@@ -79,7 +79,8 @@ extension AndroidImageInstaller {
 
     /// Installs a Generic System Image: unpacks it, checks all of it, and
     /// makes an image of it with everything else from its Cuttlefish image,
-    /// which stays as it is. The same file again is the image it made before.
+    /// which stays as it is. The same file again is the image it made before,
+    /// unless Avo adds other parts to it now.
     public func importSystem(_ candidate: GenericSystemCandidate, override: String? = nil, report: @escaping Report) async throws -> AndroidImageSummary {
         report(.preparing)
         guard candidate.base != nil else { throw AndroidImageError.notAnImage(Self.needsBase(candidate.neededRelease)) }
@@ -95,7 +96,7 @@ extension AndroidImageInstaller {
             }
             report(.finishing)
             let destination = store.root.appending(path: id, directoryHint: .isDirectory)
-            if let existing = store.summary(of: destination), (try? store.verify(existing)) != nil {
+            if let existing = store.summary(of: destination), existing.system?.parts == GenericSystemParts.version, (try? store.verify(existing)) != nil {
                 try? FileManager.default.removeItem(at: staging)
                 return existing
             }
@@ -174,7 +175,8 @@ extension AndroidImageInstaller {
         }
         let manifest = CuttlefishImageManifest(id: id, release: identity.release, build: identity.build, fingerprint: identity.fingerprint,
                                                origin: .imported(name: candidate.name), files: files,
-                                               system: GenericSystem(name: identity.name, variant: identity.variant, baseBuild: baseBuild))
+                                               system: GenericSystem(name: identity.name, variant: identity.variant, baseBuild: baseBuild,
+                                                                     parts: GenericSystemParts.version))
         try manifest.write(to: staging)
         stamps.save(staging)
         return (id, manifest)

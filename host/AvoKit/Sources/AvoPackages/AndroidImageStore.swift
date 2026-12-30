@@ -115,11 +115,14 @@ public struct GenericSystem: Codable, Equatable, Hashable, Sendable {
     public var variant: String
     /// The Cuttlefish build that everything but the system partition comes from.
     public var baseBuild: String
+    /// The version of what Avo adds to the image (`GenericSystemParts`).
+    public var parts: Int?
 
-    public init(name: String, variant: String, baseBuild: String) {
+    public init(name: String, variant: String, baseBuild: String, parts: Int? = nil) {
         self.name = name
         self.variant = variant
         self.baseBuild = baseBuild
+        self.parts = parts
     }
 
     /// A `user` build lets nobody be root, Avo included: what Avo adds inside
@@ -206,13 +209,16 @@ public struct AndroidImageBootRecord: Codable, Equatable, Sendable {
     public var date: Date
     /// `AndroidImageSummary.systemID`.
     public var system: String?
+    /// `GenericSystem.parts` of that system.
+    public var parts: Int?
 
-    public init(path: String, build: String?, release: AndroidRelease?, date: Date, system: String? = nil) {
+    public init(path: String, build: String?, release: AndroidRelease?, date: Date, system: String? = nil, parts: Int? = nil) {
         self.path = path
         self.build = build
         self.release = release
         self.date = date
         self.system = system
+        self.parts = parts
     }
 }
 
@@ -511,7 +517,9 @@ public struct AndroidImageStore: Sendable {
         // Mac) is the same image: its copies stay as they are.
         let sameBuild = last?.build != nil && last?.build == image.build && last?.release?.version == image.release?.version
             && last?.system == image.systemID
-        if madeFrom != image.path, !sameBuild, copies.contains(where: { FileManager.default.fileExists(atPath: $0.path) }) {
+        // The same Generic System Image, imported again by an Avo that adds other parts to it.
+        let otherParts = image.system != nil && last?.system == image.systemID && last?.parts != image.system?.parts
+        if (madeFrom != image.path && !sameBuild) || otherParts, copies.contains(where: { FileManager.default.fileExists(atPath: $0.path) }) {
             let vbmeta = instance.appending(path: "vbmeta.img")
             let flags = Self.vbmetaFlags(vbmeta) ?? 0
             let before = last != nil ? last?.release : unrecorded.flatMap { summary(of: $0)?.release }
@@ -528,7 +536,8 @@ public struct AndroidImageStore: Sendable {
             // Elsewhere than Avo's own storage, only inside a data folder that is there.
             try FileManager.default.createDirectory(at: instance, withIntermediateDirectories: paths.isDataInternal)
         }
-        let record = AndroidImageBootRecord(path: image.path, build: image.build, release: image.release, date: Date(), system: image.systemID)
+        let record = AndroidImageBootRecord(path: image.path, build: image.build, release: image.release, date: Date(), system: image.systemID,
+                                           parts: image.system?.parts)
         try JSONEncoder.avoImages.encode(record).write(to: bootRecordFile, options: .atomic)
         if let release = image.release {
             var newest = release

@@ -1,3 +1,4 @@
+import Compression
 import Foundation
 
 private func le<T: FixedWidthInteger>(_ value: T) -> Data { withUnsafeBytes(of: value.littleEndian) { Data($0) } }
@@ -104,11 +105,25 @@ struct SyntheticSystem {
             + descriptors + Data(count: block - descriptors.count) + inodes + data
     }
 
-    /// Folders in blocks of their own, small files beside their inodes;
-    /// `compressed`: files say they are.
-    func erofs(compressed: Bool = false) -> Data {
+    /// How the files of an EROFS image are kept.
+    enum Compression {
+        case none
+        /// LZ4, with one entry of 8 bytes a cluster, or the compact index;
+        /// `padded`: at the end of the blocks, after zeros.
+        case lz4(compact: Bool, padded: Bool)
+        /// Another algorithm (MicroLZMA).
+        case other
+    }
+
+    func erofs(_ compression: Compression = .none) -> Data { Self.erofs(files, compression) }
+
+    /// Folders in blocks of their own, small files beside their inodes.
+    static func erofs(_ files: [String: Data], _ compression: Compression = .none) -> Data {
         let block = 4096, tree = Self.tree(files)
-        // Inode n at the start of metadata block n; data blocks follow.
+        // A folder's or file's inode at the start of its own part of the
+        // metadata; data blocks follow.
+        let part = block * (1 + (files.values.map(\.count).max() ?? 0) / block / 480)
+        let firstData = 1 + tree.count * part / block
         var metadata = Data(), data = Data()
         for (index, item) in tree.enumerated() {
             var contents = item.contents ?? Data()
@@ -116,23 +131,108 @@ struct SyntheticSystem {
                 let entries = ([(".", index), ("..", 0)] + Self.children(of: item.path, in: tree).map { ($0.name, $0.index) }).sorted { $0.0 < $1.0 }
                 var names = Data()
                 for (name, child) in entries {
-                    contents += le(UInt64(child * block / 32)) + le(UInt16(entries.count * 12 + names.count)) + Data([0, 0])
+                    contents += le(UInt64(child * part / 32)) + le(UInt16(entries.count * 12 + names.count)) + Data([0, 0])
                     names += Data(name.utf8)
                 }
                 contents += names
             }
-            let layout: UInt16 = item.contents == nil ? 0 : compressed ? 3 : 2
+            var layout: UInt16 = item.contents == nil ? 0 : 2, index = Data()
+            let next = firstData + data.count / block
+            if item.contents != nil {
+                switch compression {
+                case .none: break
+                case .other: (layout, index) = (3, Data(count: 6) + Data([1, 0]))
+                case .lz4(let compact, let padded):
+                    let packed = Clusters(contents, first: next, padded: padded)
+                    (layout, index) = compact ? (3, packed.compactIndex(at: metadata.count + block + 32)) : (1, packed.fullIndex)
+                    data += packed.data
+                }
+            }
             let whole = layout == 2 ? contents.count / block * block : (contents.count + block - 1) / block * block
             var node = le(layout << 1) + le(UInt16(0)) + le(UInt16(item.contents == nil ? 0x41ED : 0x81A4)) + le(UInt16(1))
-            node += le(UInt32(contents.count)) + le(UInt32(0)) + le(UInt32(1 + tree.count + data.count / block)) + Data(count: 12)
+            node += le(UInt32(contents.count)) + le(UInt32(0)) + le(UInt32(next)) + Data(count: 12)
             if layout == 2 { node += contents.dropFirst(whole) }
-            data += contents.prefix(whole) + Data(count: whole - contents.prefix(whole).count)
-            metadata += node + Data(count: block - node.count)
+            if layout == 0 || layout == 2 { data += contents.prefix(whole) + Data(count: whole - contents.prefix(whole).count) }
+            node += index
+            metadata += node + Data(count: part - node.count)
         }
-        let blocks = 1 + tree.count + data.count / block
-        var superblock = le(UInt32(0xE0F5_E1E2)) + Data(count: 8) + Data([12, 0]) + le(UInt16(0)) + Data(count: 20)
-        superblock += le(UInt32(blocks)) + le(UInt32(1))
+        let blocks = firstData + data.count / block
+        var superblock = le(UInt32(0xE0F5_E1E2)) + Data(count: 8) + Data([12, 0]) + le(UInt16(0)) + le(UInt64(tree.count)) + Data(count: 12)
+        superblock += le(UInt32(blocks)) + le(UInt32(1)) + Data(count: 36)
+        if case .lz4(_, padded: true) = compression { superblock += le(UInt32(1)) }
         return Data(count: 1024) + superblock + Data(count: block - 1024 - superblock.count) + metadata + data
+    }
+
+    /// A file as mkfs.erofs compresses it: extents that begin anywhere in a
+    /// cluster of 4 KiB, a block of LZ4 data each; or, when it does not get
+    /// smaller, its clusters as they are.
+    private struct Clusters {
+        var data = Data()
+        /// Type (0 plain, 1 LZ4, 2 inside an extent), where it begins, its
+        /// block, and the clusters back to its beginning and on to the next.
+        var clusters: [(type: Int, offset: Int, block: Int, back: Int, on: Int)] = []
+
+        init(_ contents: Data, first: Int, padded: Bool) {
+            let block = 4096, contents = Array(contents)
+            var starts = Array(stride(from: 0, to: contents.count, by: 10_000)), blocks: [Data] = []
+            func end(_ index: Int) -> Int { index + 1 < starts.count ? starts[index + 1] : contents.count }
+            for index in starts.indices {
+                let packed = Self.lz4(Array(contents[starts[index]..<end(index)]))
+                guard !packed.isEmpty, packed.count <= block else { break }
+                let zeros = Data(count: block - packed.count)
+                blocks.append(padded ? zeros + packed : packed + zeros)
+            }
+            let isPacked = blocks.count == starts.count
+            if !isPacked {
+                starts = Array(stride(from: 0, to: contents.count, by: block))
+                blocks = starts.indices.map { Data(contents[starts[$0]..<end($0)]) + Data(count: block - (end($0) - starts[$0])) }
+            }
+            data = blocks.reduce(Data(), +)
+            for cluster in 0..<(contents.count + block - 1) / block {
+                if let index = starts.firstIndex(where: { $0 / block == cluster }) {
+                    clusters.append((isPacked ? 1 : 0, starts[index] % block, first + index, 0, 0))
+                } else {
+                    let index = starts.lastIndex { $0 / block < cluster }!
+                    let next = index + 1 < starts.count ? starts[index + 1] / block : (contents.count + block - 1) / block
+                    clusters.append((2, 0, 0, cluster - starts[index] / block, next - cluster))
+                }
+            }
+        }
+
+        private static func lz4(_ bytes: [UInt8]) -> Data {
+            var target = [UInt8](repeating: 0, count: bytes.count + 1024)
+            let count = compression_encode_buffer(&target, target.count, bytes, bytes.count, nil, COMPRESSION_LZ4_RAW)
+            return Data(target.prefix(count))
+        }
+
+        var fullIndex: Data {
+            clusters.reduce(Data(count: 16)) { index, cluster in
+                index + le(UInt16(cluster.type)) + le(UInt16(cluster.offset))
+                    + (cluster.type == 2 ? le(UInt16(cluster.back)) + le(UInt16(cluster.on)) : le(UInt32(cluster.block)))
+            }
+        }
+
+        /// `at`: where in the image the index begins. Two clusters in 8 bytes
+        /// up to a multiple of 32, then sixteen in 32, then two again.
+        func compactIndex(at start: Int) -> Data {
+            var index = Data(count: 4) + le(UInt16(1)) + Data(count: 2), rest = clusters[...]
+            func pack(_ slots: Int, bits: Int) {
+                let taken = rest.prefix(slots)
+                rest = rest.dropFirst(slots)
+                var bytes = [UInt8](repeating: 0, count: slots * bits / 8)
+                for (slot, cluster) in taken.enumerated() {
+                    // The last of a pack counts on, the others back.
+                    let low = cluster.type != 2 ? cluster.offset : slot == slots - 1 ? cluster.on : cluster.back
+                    let value = low | cluster.type << 12
+                    for bit in 0..<14 where value >> bit & 1 != 0 { bytes[(slot * bits + bit) / 8] |= 1 << UInt8((slot * bits + bit) % 8) }
+                }
+                index += Data(bytes) + le(UInt32((taken.first { $0.type != 2 }?.block ?? 1) - 1))
+            }
+            while (start + index.count) % 32 != 0, !rest.isEmpty { pack(2, bits: 16) }
+            while rest.count >= 16 { pack(16, bits: 14) }
+            while !rest.isEmpty { pack(2, bits: 16) }
+            return index
+        }
     }
 
     /// `image` with the footer of a signature that names the build.

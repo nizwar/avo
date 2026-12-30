@@ -63,6 +63,34 @@ final class AndroidDiskImage: @unchecked Sendable {
 
     deinit { close(descriptor) }
 
+    private init(descriptor: Int32, stretches: [Stretch], size: UInt64, name: String) {
+        self.descriptor = descriptor
+        self.stretches = stretches
+        self.size = size
+        self.name = name
+        isSparse = false
+    }
+
+    /// The part of this image at `ranges`, one after the other, as an image
+    /// of its own: a partition of a super image. Nil: zeros.
+    func part(_ ranges: [(range: Range<UInt64>?, length: UInt64)], name: String) throws -> AndroidDiskImage {
+        var pieces: [Stretch] = []
+        var end: UInt64 = 0
+        for (range, length) in ranges {
+            if let range {
+                try forEach(range) { stretch, at in
+                    pieces.append(Stretch(start: end + at, length: stretch.length, backing: stretch.backing))
+                }
+            } else if length > 0 {
+                pieces.append(Stretch(start: end, length: length, backing: .hole))
+            }
+            end += length
+        }
+        let copy = fcntl(descriptor, F_DUPFD_CLOEXEC, 0)
+        guard copy >= 0 else { throw AndroidImageError.io("\(name): \(String(cString: strerror(errno)))") }
+        return AndroidDiskImage(descriptor: copy, stretches: pieces, size: end, name: name)
+    }
+
     /// The chunks of a sparse image (sparse_format.h), checked against the
     /// file: a file cut short is refused here, not found out halfway a copy.
     private static func sparseStretches(_ descriptor: Int32, header: [UInt8], fileSize: UInt64, name: String) throws -> ([Stretch], UInt64) {

@@ -550,8 +550,8 @@ actor HostAgent: DisplayResizing {
         // Extra displays host their own task instead of mirroring display 0
         // (LocalDisplayAdapter: config_localDisplaysMirrorContent). Fabricated
         // overlays do not survive a reboot, so this runs every boot.
-        // Android lets only root fabricate one; without it a display shows
-        // display 0 until its app is there, and its app from then on.
+        // Android lets only root fabricate one: a Generic System Image has it
+        // from its odm partition (GenericSystemParts).
         if hasRoot {
             try await root("cmd overlay fabricate --target android --name avodisplays "
                            + "android:bool/config_localDisplaysMirrorContent 0x12 0x0")
@@ -3673,7 +3673,9 @@ extension HostAgent {
     /// (GuestAudioHal), and audioserver starts again, which restarts the HAL
     /// (audioserver.rc's `onrestart`).
     func dropStubAudioPorts() async {
-        guard hasRoot else { return }
+        // A Generic System Image has them from its odm partition
+        // (GenericSystemParts), and SELinux keeps the HAL from files in /data.
+        guard hasRoot, !isGenericSystem else { return }
         guard let adb = await liveADB(), let listing = try? await shell(GuestAudioPolicy.findCommand) else { return }
         let files = listing.split(separator: "\n").map(\.trimmed).filter { $0.hasPrefix("/") }
         if files.isEmpty {

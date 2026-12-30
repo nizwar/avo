@@ -1,7 +1,7 @@
 import Foundation
 
 /// The audio policy configuration Cuttlefish's audio HAL should have
-/// (HostAgent, "Audio").
+/// (HostAgent, "Audio"; in a Generic System Image, GenericSystemParts).
 ///
 /// The HAL (hardware/interfaces/audio/aidl/default, `ModulePrimary`) plays and
 /// records through ALSA card 0, the engine's virtio-snd
@@ -18,7 +18,7 @@ import Foundation
 /// AAudio's MMAP service), AAudio uses AudioTrack and AudioRecord like
 /// OpenSL ES and Java apps do, nothing is offloaded, and all audio goes
 /// through the mixer.
-enum GuestAudioPolicy {
+public enum GuestAudioPolicy {
     /// Mix port flags whose streams the primary module only simulates
     /// (StreamOutMmapStub, StreamInMmapStub, StreamOutOffloadStub).
     static let stubFlags: Set<String> = [
@@ -34,20 +34,20 @@ enum GuestAudioPolicy {
     /// Lists the configuration files that declare such ports or devices:
     /// where the HAL looks for audio_policy_configuration.xml (and the files
     /// it includes).
-    static let findCommand = "grep -l -s -E 'AUDIO_(OUTPUT|INPUT)_FLAG_MMAP_NOIRQ|AUDIO_OUTPUT_FLAG_COMPRESS_OFFLOAD|AUDIO_DEVICE_OUT_SPEAKER' "
+    public static let findCommand = "grep -l -s -E 'AUDIO_(OUTPUT|INPUT)_FLAG_MMAP_NOIRQ|AUDIO_OUTPUT_FLAG_COMPRESS_OFFLOAD|AUDIO_DEVICE_OUT_SPEAKER' "
         + "/odm/etc/*.xml /odm/etc/audio/*/*.xml /vendor/etc/*.xml /vendor/etc/audio/*/*.xml"
 
     /// Both edits below; nil when neither changes `text`.
-    static func adjusted(_ text: String) -> String? {
+    public static func adjusted(_ text: String) -> String? {
         let withoutStubs = withoutStubPorts(text)
         return withSpeakerProfiles(withoutStubs ?? text) ?? withoutStubs
     }
 
     /// Where the edited files wait; each is bind-mounted over the image's file.
-    static let staging = "/data/local/tmp/avo-audio"
+    public static let staging = "/data/local/tmp/avo-audio"
 
     /// The staged copy of `path`: `/vendor/etc/a.xml` → `…/vendor_etc_a.xml`.
-    static func stagedPath(for path: String) -> String {
+    public static func stagedPath(for path: String) -> String {
         staging + "/" + path.split(separator: "/").joined(separator: "_")
     }
 
@@ -131,12 +131,12 @@ enum GuestAudioPolicy {
 
     /// `dumpsys media.audio_policy` from an audioserver that has its HAL's
     /// modules (not one still starting, or none at all).
-    static func hasModules(dump: String) -> Bool {
+    public static func hasModules(dump: String) -> Bool {
         dump.contains("Hardware modules")
     }
 
     /// Whether that audioserver still offers one of the stub ports.
-    static func offersStubPorts(dump: String) -> Bool {
+    public static func offersStubPorts(dump: String) -> Bool {
         stubFlags.contains { dump.contains($0) }
     }
 }

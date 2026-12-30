@@ -18,10 +18,15 @@ struct SyntheticSuper {
     var system = pattern(0x11, 300 << 10)
     var product = pattern(0x22, 8 << 10)
     var vendor = pattern(0x33, 64 << 10)
+    /// Half a MiB after the vendor partition, when there is one.
+    var odm: Data?
     var size: UInt64 = 4 << 20
     var systemGroupLimit: UInt64 = 1 << 20
     /// Where the vendor partition says it starts, in sectors.
     var vendorStart: UInt64?
+
+    /// An odm partition as Cuttlefish's: a folder with next to nothing in it.
+    static let smallODM = SyntheticSystem.erofs(["etc/build.prop": Data("ro.odm.build.id=1\n".utf8), "etc/group": Data()])
 
     static func pattern(_ seed: UInt8, _ count: Int) -> Data {
         Data((0..<count).map { (index: Int) -> UInt8 in UInt8(truncatingIfNeeded: index * 7 + index / 256) ^ seed })
@@ -32,11 +37,16 @@ struct SyntheticSuper {
         // system in two stretches with product between them.
         let half = UInt64(system.count / 2 / 512)
         let vendorAt = vendorStart ?? 6144
-        let extents: [(UInt64, UInt64)] = [(half, first), (half, 4096), (UInt64(product.count / 512), first + 1024), (UInt64(vendor.count / 512), vendorAt)]
+        var extents: [(UInt64, UInt64)] = [(half, first), (half, 4096), (UInt64(product.count / 512), first + 1024), (UInt64(vendor.count / 512), vendorAt)]
+        var partitions: [(String, Int, Int, Int)] = [("system_a", 0, 2, 1), ("system_b", 2, 0, 2), ("product_a", 2, 1, 1), ("product_b", 3, 0, 2),
+                                                     ("vendor_a", 3, 1, 3), ("vendor_b", 4, 0, 4)]
+        if let odm {
+            extents.append((UInt64(odm.count / 512), 6144 + 1024))
+            partitions += [("odm_a", 4, 1, 3), ("odm_b", 5, 0, 4)]
+        }
         var tables = Data()
         // name, attributes (read-only), first extent, extents, group
-        for (label, at, count, group) in [("system_a", 0, 2, 1), ("system_b", 2, 0, 2), ("product_a", 2, 1, 1), ("product_b", 3, 0, 2),
-                                          ("vendor_a", 3, 1, 3), ("vendor_b", 4, 0, 4)] {
+        for (label, at, count, group) in partitions {
             tables += joined(name(label), le(UInt32(1)), le(UInt32(at)), le(UInt32(count)), le(UInt32(group)))
         }
         let partitionsSize = tables.count
@@ -54,7 +64,7 @@ struct SyntheticSuper {
             var header = joined(le(UInt32(0x414C_5030)), le(UInt16(10)), le(minorVersion), le(UInt32(headerSize)), checksum)
             header += joined(le(UInt32(tables.count)), sha(tables))
             // Where each table starts, its entries and their size.
-            let descriptors = [(0, 6, 52), (partitionsSize, 4, 24), (partitionsSize + extentsSize, 5, 48),
+            let descriptors = [(0, partitions.count, 52), (partitionsSize, extents.count, 24), (partitionsSize + extentsSize, 5, 48),
                                (partitionsSize + extentsSize + groupsSize, 1, 64)]
             for (offset, count, length) in descriptors { header += joined(le(UInt32(offset)), le(UInt32(count)), le(UInt32(length))) }
             if minorVersion >= 2 { header += le(UInt32(1)) }
@@ -80,6 +90,7 @@ struct SyntheticSuper {
         image.replaceSubrange((2 << 20)..<(2 << 20) + half, with: system[half...])
         image.replaceSubrange((1 << 20) + (512 << 10)..<(1 << 20) + (512 << 10) + product.count, with: product)
         image.replaceSubrange((3 << 20)..<(3 << 20) + vendor.count, with: vendor)
+        if let odm { image.replaceSubrange((3 << 20) + (512 << 10)..<(3 << 20) + (512 << 10) + odm.count, with: odm) }
         return image
     }
 
@@ -313,7 +324,7 @@ private func content(_ partition: String, of image: URL) throws -> Data {
 
     @Test func onlyTheNewFolderHasAnotherSystemAndVerityOff() throws {
         let base = try SyntheticImage(build: "16644040").write(to: scratchFolder("base"))
-        try SyntheticSuper().sparse.write(to: base.appending(path: "super.img"))
+        try SyntheticSuper(odm: SyntheticSuper.smallODM).sparse.write(to: base.appending(path: "super.img"))
         let before = try files(in: base)
         let system = ext4(blocks: 32, size: 128 << 10)
         let url = try write(system, "system.img")
@@ -325,17 +336,16 @@ private func content(_ partition: String, of image: URL) throws -> Data {
         #expect(try content("system_a", of: folder.appending(path: "super.img")) == system)
         #expect(try content("product_a", of: folder.appending(path: "super.img")).isEmpty)
         #expect(try content("vendor_a", of: folder.appending(path: "super.img")) == SyntheticSuper().vendor)
+        // Avo's additions beside what the odm partition had.
+        let odm = try AndroidFileSystem(AndroidDiskImage(url: write(content("odm_a", of: folder.appending(path: "super.img")), "odm.img")))
+        #expect(try odm.contents(of: "/etc/build.prop") == Array("ro.odm.build.id=1\n".utf8))
+        #expect(try odm.contents(of: "/overlay/AvoDisplays.apk").map { Array($0.prefix(2)) } == Array("PK".utf8))
         #expect(AndroidImageStore.vbmetaFlags(folder.appending(path: "vbmeta.img")) == 1)
         var after = try files(in: folder)
         #expect(Set(after.keys) == Set(before.keys))
         // Nothing else differs: the flags are the only change in vbmeta.img.
         after["vbmeta.img"]?.replaceSubrange(120..<124, with: Data(count: 4))
         for (name, data) in after where name != "super.img" { #expect(data == before[name], "\(name)") }
-
-        // Its own signature: vbmeta.img as the Cuttlefish build has it.
-        let signed = try scratchFolder("gsi").appending(path: "image", directoryHint: .isDirectory)
-        try GenericSystemImage.makeImage(in: signed, base: base, system: url, verity: .ownSignature)
-        #expect(try Data(contentsOf: signed.appending(path: "vbmeta.img")) == before["vbmeta.img"])
     }
 
     @Test func aFailureLeavesNoFolder() throws {
@@ -344,5 +354,11 @@ private func content(_ partition: String, of image: URL) throws -> Data {
         let url = try write(ext4(blocks: 16, size: 64 << 10), "system.img")
         #expect(throws: AndroidImageError.self) { try GenericSystemImage.makeImage(in: folder, base: base, system: url) }
         #expect(!FileManager.default.fileExists(atPath: folder.path))
+        // One without an odm partition, and one whose odm is no EROFS.
+        for image in [SyntheticSuper(), SyntheticSuper(odm: SyntheticSuper.pattern(0x12, 8 << 10))] {
+            try image.sparse.write(to: base.appending(path: "super.img"))
+            #expect(throws: (any Error).self) { try GenericSystemImage.makeImage(in: folder, base: base, system: url) }
+            #expect(!FileManager.default.fileExists(atPath: folder.path))
+        }
     }
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avo Displays: a resource overlay for Android itself, on from the start
+     (isStatic), in the odm partition Avo makes for a Generic System Image
+     (GenericSystemParts). Avo's own images get the same value from HostAgent,
+     with root. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.avodroid.displays">
+    <uses-sdk android:minSdkVersion="35" android:targetSdkVersion="36" />
+    <application android:hasCode="false" android:label="Avo Displays" />
+    <overlay android:targetPackage="android" android:isStatic="true" android:priority="100" />
+</manifest>

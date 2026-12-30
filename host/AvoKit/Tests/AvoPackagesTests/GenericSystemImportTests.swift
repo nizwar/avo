@@ -25,7 +25,7 @@ import Testing
         func addBase(_ image: SyntheticImage) throws {
             let folder = paths.home.appending(path: "Library/Caches/Avo/cuttlefish/\(image.build)/img")
             try image.write(to: folder)
-            try SyntheticSuper().sparse.write(to: folder.appending(path: "super.img"))
+            try SyntheticSuper(odm: SyntheticSuper.smallODM).sparse.write(to: folder.appending(path: "super.img"))
         }
 
         func write(_ data: Data, _ name: String) throws -> URL {
@@ -115,13 +115,17 @@ import Testing
         try SyntheticSystem(product: "ro.lineage.build.version=24.0\n").ext4().write(to: url)
         #expect(try GenericSystemIdentity.read(url).name == "LineageOS 24.0")
 
-        // Compressed files: the signature says it, and without one nothing does.
-        try SyntheticSystem().signed(SyntheticSystem().erofs(compressed: true)).write(to: url)
+        // Compressed files. In a way Avo does not read, the signature says it, and without one nothing does.
+        for compact in [true, false] {
+            try SyntheticSystem().erofs(.lz4(compact: compact, padded: true)).write(to: url)
+            #expect(try GenericSystemIdentity.read(url) == identity)
+        }
+        try SyntheticSystem().signed(SyntheticSystem().erofs(.other)).write(to: url)
         let signed = try GenericSystemIdentity.read(url)
         #expect(signed.release.sdk == 37)
         #expect(signed.release.securityPatch == "2026-09-05")
         #expect(signed.build == "16176746")
-        try SyntheticSystem().erofs(compressed: true).write(to: url)
+        try SyntheticSystem().erofs(.other).write(to: url)
         #expect(throws: AndroidImageError.self) { try GenericSystemIdentity.read(url) }
     }
 
@@ -212,7 +216,7 @@ import Testing
         })
         let image = try await mac.install(try mac.write(data, "lineage.img"))
         #expect(image.name == "LineageOS 24.0")
-        #expect(image.system == GenericSystem(name: "LineageOS 24.0", variant: "userdebug", baseBuild: "16644040"))
+        #expect(image.system == GenericSystem(name: "LineageOS 24.0", variant: "userdebug", baseBuild: "16644040", parts: GenericSystemParts.version))
         #expect(image.directory.lastPathComponent == "gsi-17-16176746-\(sha256Hex(data).prefix(8))")
         #expect(image.origin == .imported(name: "lineage.img"))
         try mac.store.verify(image)
@@ -245,6 +249,31 @@ import Testing
         try handle.write(contentsOf: Data("changed".utf8))
         try handle.close()
         #expect(throws: (any Error).self) { try mac.store.verify(image) }
+    }
+
+    /// An image an older Avo made, with other additions: the same file makes
+    /// it anew, and the next start copies it anew.
+    @Test func anImportAgainBringsWhatAvoAddsNow() async throws {
+        let mac = try Mac()
+        let file = try mac.write(SyntheticSystem().ext4(), "system.img")
+        let new = try await mac.install(file)
+        let manifest = new.directory.appending(path: "manifest.json")
+        let text = try String(contentsOf: manifest, encoding: .utf8)
+        try text.replacing("\"parts\" : \(GenericSystemParts.version)", with: "\"parts\" : 0").write(to: manifest, atomically: true, encoding: .utf8)
+        let old = try #require(mac.store.summary(of: new.directory))
+        #expect(old.system?.parts == 0)
+        let copy = mac.store.instance.appending(path: "super.img")
+        func start(_ image: AndroidImageSummary) throws -> AndroidImageStore.InstanceChange {
+            defer { try? Data("copy".utf8).write(to: copy) }
+            return try mac.store.prepareStart(with: image, unrecorded: nil)
+        }
+        #expect(try start(old) == .none)
+        #expect(try start(old) == .none)
+        let again = try await mac.install(file)
+        #expect(again.path == new.path)
+        #expect(again.system?.parts == GenericSystemParts.version)
+        #expect(try start(again) == .replaced)
+        #expect(try start(again) == .none)
     }
 
     @Test func aStoppedImportLeavesNothing() async throws {

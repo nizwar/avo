@@ -6,28 +6,16 @@ import Foundation
 ///
 /// The result is an image folder like any other, so avo-vmm needs to know
 /// nothing about it: the Cuttlefish image's files, a super.img with the
-/// other system partition, and, for `Verity.off`, a vbmeta.img that says so.
+/// other system partition and Avo's additions in odm (`GenericSystemParts`),
+/// and a vbmeta.img with `AVB_VBMETA_IMAGE_FLAGS_HASHTREE_DISABLED`, what
+/// `avbctl disable-verity` sets: init mounts every partition without
+/// dm-verity, whose hashes are those of the Cuttlefish build's partitions.
 /// The Cuttlefish image itself is never changed.
 ///
 /// It must never start on the data of another image: one try with a newer
 /// security patch, and the image that made the data cannot read it any more
 /// (docs/gsi.md, "Data").
 enum GenericSystemImage {
-    /// How first-stage init is told to accept the system partition.
-    enum Verity: Equatable, Sendable {
-        /// `AVB_VBMETA_IMAGE_FLAGS_HASHTREE_DISABLED` in the folder's
-        /// vbmeta.img, what `avbctl disable-verity` sets: init mounts every
-        /// partition without dm-verity, so a system partition with or without
-        /// an AVB footer is taken. `remount` needs it too, in a GSI that has it.
-        case off
-        /// vbmeta.img stays as it is. The fstab's `avb_keys` has init look
-        /// for a vbmeta of the partition's own first, and an unlocked device
-        /// (which Avo's Android is) takes one signed with any key. Without
-        /// one, init checks the partition against the Cuttlefish build's
-        /// hashes, and Android restarts at once ("dm-verity device corrupted").
-        case ownSignature
-    }
-
     struct System: Equatable, Sendable {
         enum FileSystem: String, Sendable { case ext4, erofs }
         var fileSystem: FileSystem
@@ -79,8 +67,8 @@ enum GenericSystemImage {
     /// partitions to leave out of the new super image, such as "product" and
     /// "system_ext", which a GSI carries inside its system partition.
     @discardableResult
-    static func makeImage(in folder: URL, base: URL, system: URL, verity: Verity = .off,
-                          emptied: Set<String> = [], progress: (Double) throws -> Void = { _ in }) throws -> SuperPartitionTable {
+    static func makeImage(in folder: URL, base: URL, system: URL, emptied: Set<String> = [],
+                          progress: (Double) throws -> Void = { _ in }) throws -> SuperPartitionTable {
         _ = try inspect(system)
         guard CuttlefishImageFiles.isImage(base) else { throw AndroidImageError.notAnImage("\(base.lastPathComponent): not a Cuttlefish image") }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
@@ -91,8 +79,12 @@ enum GenericSystemImage {
                 // A clone on APFS: it takes no space.
                 try FileManager.default.copyItem(at: source, to: folder.appending(path: name))
             }
-            if verity == .off { try AndroidImageStore.setVBMetaFlags(1, in: folder.appending(path: "vbmeta.img")) }
-            var contents: [String: SuperImage.Content] = ["system": .image(system)]
+            try AndroidImageStore.setVBMetaFlags(1, in: folder.appending(path: "vbmeta.img"))
+            // Written beside the new image for as long as it is put together.
+            let odm = folder.appending(path: "odm.img")
+            try GenericSystemParts.odm(base: base).write(to: odm)
+            defer { try? FileManager.default.removeItem(at: odm) }
+            var contents: [String: SuperImage.Content] = ["system": .image(system), "odm": .image(odm)]
             let table = try SuperPartitionTable.read(from: AndroidDiskImage(url: base.appending(path: "super.img")))
             for name in emptied where table.partition(name + "_a") != nil { contents[name] = .nothing }
             return try SuperImage.write(base.appending(path: "super.img"), to: folder.appending(path: "super.img"), replacing: contents,
