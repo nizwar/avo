@@ -8,6 +8,16 @@ named "Preview N".
 
 ## Unreleased
 
+### New
+
+- **Native keyboard and mouse.** Games and apps that support a keyboard and
+  mouse themselves can now have the real ones: turn on Native Keyboard and
+  Mouse in the window's Game Controls menu or in Quick Settings. Keys stay
+  down as long as you hold them, and a click in the app gives it the mouse,
+  with all its buttons and its wheel, for looking around as on a PC; ⌥ frees
+  the mouse again. Avo remembers it per app, and the key mapping's Game Mode
+  turns off while it is on (#21).
+
 ### Fixed
 
 - After Reset Android, or a factory reset in Android's own Settings, an

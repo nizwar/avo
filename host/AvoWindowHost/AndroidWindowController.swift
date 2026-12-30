@@ -32,6 +32,8 @@ final class AndroidWindowController: NSWindowController, NSWindowDelegate, NSMen
     private var client: DaemonClient?
     private(set) var displayID: UInt32?
     private var keymap: KeymapController?
+    /// Keys and the mouse as they are, for apps that support both (NativeInputController).
+    private var native: NativeInputController?
     private var resizeTask: Task<Void, Never>?
     private var closingFromGuest = false
     /// The window closed (or the app quits): a display that opens after
@@ -336,6 +338,8 @@ final class AndroidWindowController: NSWindowController, NSWindowDelegate, NSMen
         let menu = NSMenu()
         menu.addItem(withTitle: String(localized: "Game Mode", bundle: .windowHost), action: #selector(toggleGameMode), keyEquivalent: "g")
             .symbol("gamecontroller")
+        menu.addItem(withTitle: String(localized: "Native Keyboard and Mouse", bundle: .windowHost), action: #selector(toggleNativeInput), keyEquivalent: "")
+            .symbol("computermouse")
         let edit = menu.addItem(withTitle: String(localized: "Edit Key Mapping…", bundle: .windowHost), action: #selector(toggleKeymapEditor),
                                 keyEquivalent: "k")
         edit.keyEquivalentModifierMask = [.command, .shift]
@@ -500,7 +504,7 @@ final class AndroidWindowController: NSWindowController, NSWindowDelegate, NSMen
         // While the mouse is locked for aiming the pointer stays put; Quick
         // Settings opens under the bar, which stays while it shows; coming
         // down, the bar's sides fit its full-screen width.
-        bars.pointerLocked = { [weak self] in self?.keymap?.isPointerLocked == true }
+        bars.pointerLocked = { [weak self] in self?.keymap?.isPointerLocked == true || self?.native?.isCaptured == true }
         bars.keepsShown = { [weak self] in self?.quickSettings.isShown == true }
         bars.willShow = { [weak self] in self?.fitTitlebar() }
 
@@ -692,6 +696,8 @@ final class AndroidWindowController: NSWindowController, NSWindowDelegate, NSMen
                 }
                 keymap.onEditing = { [weak self] editing in
                     self?.editingKeymap = editing
+                    // The editor needs the pointer and the keys.
+                    if editing { self?.native?.releaseAll() }
                     self?.hints.editing = editing
                     self?.backgroundLight.isEnabled = !editing
                     if !editing { self?.makeRoom(forPanel: false) }
@@ -699,6 +705,8 @@ final class AndroidWindowController: NSWindowController, NSWindowDelegate, NSMen
                 keymap.onPanelInside = { [weak self] inside in self?.makeRoom(forPanel: inside) }
                 keymap.onMode = { [weak self] mode in self?.hints.mode = mode }
                 keymap.onGameMode = { [weak self] on in
+                    // The two ways to play take the same keys and mouse.
+                    if on { self?.native?.setOn(false) }
                     self?.showGameMode(on)
                     GamepadForwarder.shared.update()
                 }
@@ -711,6 +719,17 @@ final class AndroidWindowController: NSWindowController, NSWindowDelegate, NSMen
                         : String(localized: "This app has a key mapping: ⌘G turns on Game Mode.", bundle: .windowHost))
                 }
                 displayView.keymap = keymap
+                let native = NativeInputController(displayID: id, view: displayView) { [weak self] record in self?.sendInput(record) }
+                native.onNotice = { [weak self] text in self?.showNotice(text) }
+                native.onChange = { [weak self] on in
+                    if on { self?.keymap?.setGameMode(false) }
+                    self?.quickSettings.refresh()
+                }
+                self.native = native
+                displayView.native = native
+                if native.isOn {
+                    showNotice(String(localized: "Native keyboard and mouse is on. Click the app to use the mouse in it; ⌥ frees it.", bundle: .windowHost))
+                }
                 displayView.send = { [weak self] record in self?.sendInput(record) }
                 for button in titlebarActions { button.isEnabled = true }
                 if !filesToShare.isEmpty {
@@ -1205,9 +1224,15 @@ final class AndroidWindowController: NSWindowController, NSWindowDelegate, NSMen
         keymap.setGameMode(!keymap.gameMode)
     }
 
-    /// Game Mode with a key mapping: every click on the game is the game's,
-    /// mapped or passed on as a touch, and none may land on a notice's button.
+    @objc func toggleNativeInput() {
+        guard let native else { return }
+        native.setOn(!native.isOn)
+    }
+
+    /// Game Mode with a key mapping, or the native mouse: every click on the
+    /// game is the game's, and none may land on a notice's button.
     private var keymapTakesClicks: Bool {
+        if native?.isOn == true { return true }
         guard let keymap else { return false }
         return keymap.isPointerLocked || (keymap.gameMode && keymap.profile != nil)
     }
@@ -1361,12 +1386,18 @@ final class AndroidWindowController: NSWindowController, NSWindowDelegate, NSMen
         // Closing, quitting, or the daemon gone: nothing acts on the app.
         if detached, let action = item.action,
            [#selector(sendBack), #selector(rotateWindow), #selector(shakeDevice), #selector(runInBackground),
-            #selector(togglePictureInPicture), #selector(toggleKeymapEditor), #selector(toggleGameMode)].contains(action) {
+            #selector(togglePictureInPicture), #selector(toggleKeymapEditor), #selector(toggleGameMode),
+            #selector(toggleNativeInput)].contains(action) {
             return false
         }
         if item.action == #selector(toggleGameMode) {
             item.state = keymap?.gameMode == true ? .on : .off
             return keymap != nil
+        }
+        if item.action == #selector(toggleNativeInput) {
+            item.state = native?.isOn == true ? .on : .off
+            item.toolTip = String(localized: "For apps with keyboard and mouse support of their own", bundle: .windowHost)
+            return native != nil
         }
         if item.action == #selector(toggleRecording) {
             item.title = recorder == nil ? String(localized: "Record Screen", bundle: .windowHost)
@@ -2267,7 +2298,11 @@ extension AndroidWindowController {
             try await app.unlockAndroid(credential)
         }
         // Typing goes to the lock, not to Android.
-        if changed { window?.makeFirstResponder(lockOverlay.focusTarget) }
+        if changed {
+            // The lock takes clicks and keys: a mouse in the app comes free.
+            native?.releaseAll()
+            window?.makeFirstResponder(lockOverlay.focusTarget)
+        }
     }
 
     private func hideLock() {
@@ -2301,6 +2336,7 @@ extension AndroidWindowController: QuickSettingsTarget {
             state.keyMapping = .init(gameMode: keymap.gameMode, hintsVisible: KeymapHints.visible, hintsOpacity: KeymapHints.opacity)
         }
         state.canEditKeyMapping = keymap != nil && picture == nil && !editingKeymap
+        state.nativeInput = native?.isOn
         state.scrollMode = WheelScrollController.settings.mode
         state.translating = translation.isActive
         state.canTranslate = displayID != nil
@@ -2346,6 +2382,10 @@ extension AndroidWindowController: QuickSettingsTarget {
 
     func quickSettingsSetGameMode(_ on: Bool) {
         keymap?.setGameMode(on)
+    }
+
+    func quickSettingsSetNativeInput(_ on: Bool) {
+        native?.setOn(on)
     }
 
     func quickSettingsSetTranslating(_ on: Bool) {

@@ -112,6 +112,8 @@ struct ShimPreferences {
         get { defaults?.bool(forKey: "AvoGameMode") ?? false }
         nonmutating set {
             defaults?.set(newValue, forKey: "AvoGameMode")
+            // The two ways to play take the same keys (AvoWindowHost's NativeInputController).
+            if newValue { defaults?.removeObject(forKey: "AvoNativeInput") }
             changed()
         }
     }

@@ -51,6 +51,9 @@ struct QuickSettingsState: Equatable {
     var appBarStyle = AppBarStyle.standard
     /// nil while the app has no key mapping.
     var keyMapping: KeyMapping?
+    /// Keys and the mouse go to the app as they are (NativeInputController);
+    /// nil before the display opens.
+    var nativeInput: Bool?
     /// The key mapping editor can open (the display has).
     var canEditKeyMapping = false
     var scrollMode = ScrollMode.automatic
@@ -81,6 +84,8 @@ protocol QuickSettingsTarget: AnyObject {
     /// Panel's one leaves it following the Control Panel.
     func quickSettingsSetAppBarStyle(_ style: AppBarStyle)
     func quickSettingsSetGameMode(_ on: Bool)
+    /// The other way to play: turning it on turns Game Mode off, and the reverse.
+    func quickSettingsSetNativeInput(_ on: Bool)
     func quickSettingsSetTranslating(_ on: Bool)
     /// Android's media volume, every app's; nil while Android is not running.
     func quickSettingsAndroidVolume() async -> AndroidVolume?
@@ -339,10 +344,11 @@ struct QuickSettingsView: View {
                     }
                 }
                 if let keys = state.keyMapping {
-                    keyMappingCard(keys)
+                    keyMappingCard(keys, native: state.nativeInput)
                 } else if state.canEditKeyMapping {
                     // Without one, the way to make one.
                     QuickCard(title: L("Game controls"), scope: L("This app")) {
+                        nativeInputToggle(state.nativeInput)
                         QuickRow(label: L("No key mapping yet"),
                                  help: L("Put keys, mouse buttons and the controller on the game’s buttons, then turn on Game Mode (⌘G) to play with them.")) {
                             LocationButton(title: L("Create Key Mapping…"), symbol: "keyboard", style: .secondary) {
@@ -387,12 +393,23 @@ struct QuickSettingsView: View {
         }
     }
 
-    private func keyMappingCard(_ keys: QuickSettingsState.KeyMapping) -> some View {
+    @ViewBuilder private func nativeInputToggle(_ on: Bool?) -> some View {
+        if let on {
+            QuickToggle(label: L("Native keyboard and mouse"),
+                        caption: L("For games and apps with keyboard and mouse support of their own. Click the app to use the mouse in it; ⌥ frees it. Turns Game Mode off."),
+                        isOn: on) { on in
+                model.change { $0.quickSettingsSetNativeInput(on) }
+            }
+        }
+    }
+
+    private func keyMappingCard(_ keys: QuickSettingsState.KeyMapping, native: Bool?) -> some View {
         let percent = Text(keys.hintsOpacity, format: .percent.precision(.fractionLength(0)))
         return QuickCard(title: L("Game controls"), scope: L("This app")) {
             QuickToggle(label: L("Game Mode"), shortcut: "⌘G", caption: L("Keys and clicks become touches"), isOn: keys.gameMode) { on in
                 model.change { $0.quickSettingsSetGameMode(on) }
             }
+            nativeInputToggle(native)
             VStack(alignment: .leading, spacing: 9) {
                 QuickToggle(label: L("Show keys on game"), isOn: keys.hintsVisible) { model.setHintsVisible($0) }
                 QuickSliderRow(label: L("Key visibility"), value: percent) {
