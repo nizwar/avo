@@ -1576,6 +1576,11 @@ daemon never reads files the user picks. Everything is in AvoPackages
   unused. `android-data.json` (next to the data disk) keeps the newest Android that used the
   data disk: an older API level (or the same with an older security patch,
   which Keystore refuses) is offered only together with Reset Android.
+- **Generic System Images.** The same button takes a GSI (LineageOS, AOSP's):
+  a system partition that runs on the rest of an installed Cuttlefish image,
+  with apps and data of its own. How it is checked, built, started and kept
+  apart is in [gsi.md](gsi.md). Avo never picks one by itself: without a
+  selection it starts one of its own images.
 - **Changing in the Control Panel.** Each Android version keeps its own
   data, and a change of version never erases any. Another build of the same
   Android keeps the data in use. Another Android version (an upgrade or an
@@ -1600,7 +1605,8 @@ daemon never reads files the user picks. Everything is in AvoPackages
 
 ```
 ~/Library/Application Support/Avo/   config.json, apps.json, icons/, keymaps/, adbkey, images/,
-                                      vm/cuttlefish/ (data disks, console and logcat logs, frames/, audio/)
+                                      vm/cuttlefish/ (data disks, console and logcat logs, frames/, audio/),
+                                      systems/ (the data of Generic System Images, a folder for each)
 ~/Library/Caches/Avo/images/          partial image downloads, the image catalog's caches
 ~/Library/Caches/Avo/gapps*/          Google apps packages being installed, the last MindTheGapps release lists
 ~/Library/Caches/Avo/gpu-cache/       GPU shader and pipeline caches

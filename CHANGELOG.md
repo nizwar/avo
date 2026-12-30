@@ -6,6 +6,18 @@ number (`CFBundleVersion`) that only goes up; see
 [docs/versioning.md](docs/versioning.md). Releases up to build 113 were
 named "Preview N".
 
+## Unreleased
+
+### New
+
+- **Your own Android system image (GSI).** Settings › Android › Change Android
+  Version › Use an Image on This Mac… now also takes a Generic System Image
+  for arm64 and Android 17 or newer, such as LineageOS or AOSP's: `.img`,
+  `.zip`, `.gz` or `.xz`. It gets apps and data of its own, so your Android
+  stays as it is for when you switch back. Some Avo features do not work on
+  one: root, installing Google apps, fingerprints and the graphics of another
+  phone.
+
 ## 1.2.0 (build 130)
 
 ### New

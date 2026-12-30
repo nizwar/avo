@@ -172,6 +172,10 @@ device comes last (see "Shared folder" below). Frames go to shared memory
   `--wipe_data` on misc (Android's factory reset) exits 76
   (EXIT_FACTORY_RESET) either way; a recovery request left on misc from
   before is dropped before each boot.
+- **SELinux** (`cuttlefish.rs`): Cuttlefish's `userdebug` images start
+  permissive (`androidboot.selinux=permissive`), which Avo's changes inside
+  Android rely on. `--selinux-enforcing` leaves that out; the daemon passes it
+  for a Generic System Image ([gsi.md](gsi.md)).
 - **vCPU fault and panics** (`machine.rs`, `cuttlefish.rs`): an
   `hv_vcpu_run` error, an unhandled guest exit, or a register that would not
   set stops the whole machine and exits 70 (EXIT_VCPU_FAULT) instead of
@@ -205,7 +209,8 @@ GLES 3.2 and Vulkan 1.3.
   numbers guest threads took but never sent (`AVO_GFXSTREAM_SEQNO_SKIP_MS`,
   0 by default, which never skips: Avo's guest layer keeps that deadlock
   away, and a host too busy to take a sent number in time would run commands
-  out of order); and one that hides the linear ASTC sampling avo-vmm's layer
+  out of order; 150 ms for a Generic System Image, where that layer cannot be
+  installed); and one that hides the linear ASTC sampling avo-vmm's layer
   reports (below) from the guest. A development build passes it unless
   `defaults write com.avodroid.daemon AvoAndroidEmulator <dir>` names another,
   with an Android Emulator 37 or later (`~/Library/Android/sdk/emulator`) as
