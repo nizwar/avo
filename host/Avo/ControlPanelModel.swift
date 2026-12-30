@@ -197,7 +197,7 @@ final class ControlPanelModel {
     // MARK: Connection
 
     /// Development runs the daemon with launchctl instead (see host/README.md).
-    private var managesDaemonAgent: Bool {
+    var managesDaemonAgent: Bool {
         !ProcessInfo.processInfo.arguments.contains("-AvoSkipDaemonRegistration")
     }
 
