@@ -84,6 +84,8 @@ your Mac's GPU through gfxstream and Metal.
   resumes instantly when used.
 - Choose the Android version, the device profile apps see, and where
   Android's data lives (including an external drive).
+- Bring your own arm64 system image (GSI) of Android 17 or newer, such as
+  LineageOS: it gets apps and data of its own ([details](docs/gsi.md)).
 - Optional Google Play (installed from MindTheGapps on request), ADB support
   for `adb` and Android Studio, and `avoctl` for the command line.
 - Report a Problem collects a redacted diagnostics archive.

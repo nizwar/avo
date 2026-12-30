@@ -6,7 +6,7 @@ number (`CFBundleVersion`) that only goes up; see
 [docs/versioning.md](docs/versioning.md). Releases up to build 113 were
 named "Preview N".
 
-## Unreleased
+## 1.3.0 (build 133)
 
 ### New
 
@@ -17,6 +17,13 @@ named "Preview N".
   stays as it is for when you switch back. Some Avo features do not work on
   one: root, installing Google apps, fingerprints and the graphics of another
   phone.
+
+### Known issues
+
+- System images are new. They were tested with AOSP's Android 17 GSI and
+  LineageOS 24.0, not yet with TrebleDroid builds or images that come with
+  Google apps. The microphone, the cameras' pictures and Bluetooth were not
+  tried on one, and nobody has listened to their sound yet.
 
 ## 1.2.0 (build 130)
 

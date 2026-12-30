@@ -19,11 +19,11 @@ export default {
   // not released yet and points to building from source and to GitHub.
   release: {
     available: true,
-    version: '1.2.0',
+    version: '1.3.0',
     // The disk image itself, so the button downloads at once. Update with each release.
-    downloadUrl: 'https://github.com/nizwar/avo/releases/download/v1.2.0/Avo-1.2.0-b130.dmg',
+    downloadUrl: 'https://github.com/nizwar/avo/releases/download/v1.3.0/Avo-1.3.0-b133.dmg',
     // The disk image's size as visitors read it, next to the button. Update with each release.
-    size: '26 MB',
+    size: '27 MB',
   },
 
   // Avo Hub, Avo's sibling app that connects the phone in your pocket, has a
