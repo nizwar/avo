@@ -92,10 +92,10 @@ function setupRise() {
   if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
   const parts = [
     '.h-display', '.h-sub', '.lead', '.command-search', '.command', '.keys-tabs', '.key-list > li', '.game-shot', '.story-figure', '.figure-item', '.teaser-shot', '.plain-list > li', '.channels > li',
-    '.faq-item', '.cta-copy > *', '.dmg', '.index-item', '.index-stage', '.also-list > li', '.pair-stage', '.plan',
+    '.faq-item', '.cta-copy > *', '.dmg', '.index-item', '.index-stage', '.play-shot', '.also-list > li', '.pair-stage', '.plan',
     '.req-list > div',
   ];
-  const pictures = ['story-figure', 'teaser-shot', 'dmg', 'index-stage', 'pair-stage', 'game-shot'];
+  const pictures = ['story-figure', 'teaser-shot', 'dmg', 'index-stage', 'play-shot', 'pair-stage', 'game-shot'];
   const fold = window.innerHeight * 0.92;
   const io = new IntersectionObserver(
     (entries) => {

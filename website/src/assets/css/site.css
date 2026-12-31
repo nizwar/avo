@@ -1884,6 +1884,85 @@ p {
   grid-column: 2;
 }
 
+/* The Mac's games from the phone: two ways side by side on one band, the
+   game on the phone, and the game on the Mac with the phone in front. */
+.play {
+  margin-top: var(--section);
+  padding-block: clamp(72px, 9vw, 144px);
+  background: var(--tone-1);
+}
+
+.play-ways {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 0 clamp(24px, 3vw, 56px);
+}
+
+/* The two pictures share a height, and the names and words under them a line. */
+.play-way {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+
+.play-way > p {
+  max-width: 34em;
+  margin-top: 12px;
+  color: var(--ink-2);
+}
+
+.play-shot {
+  display: grid;
+  align-content: center;
+  margin-bottom: 28px;
+  padding: clamp(20px, 3vw, 48px);
+  border-radius: var(--radius);
+  background: var(--skin);
+}
+
+.play-phone {
+  overflow: hidden;
+  border: clamp(5px, 0.6vw, 9px) solid #050904;
+  border-radius: clamp(16px, 2.2vw, 34px);
+  background: #050904;
+}
+
+.play-phone img {
+  width: 100%;
+  border-radius: clamp(11px, 1.6vw, 25px);
+}
+
+.play-joystick .play-shot {
+  background: var(--deep);
+}
+
+.play-more li {
+  text-wrap: pretty;
+}
+
+.play-mac {
+  position: relative;
+  width: 80%;
+  border: clamp(5px, 0.6vw, 9px) solid #050904;
+  border-radius: clamp(8px, 0.9vw, 14px);
+  background: #050904;
+}
+
+.play-mac img {
+  width: 100%;
+  border-radius: clamp(3px, 0.4vw, 6px);
+}
+
+/* The phone is nearer than the Mac: over its lower corner, cut out of it by a
+   rim in the stage's colour. */
+.play-joystick .play-phone {
+  position: relative;
+  justify-self: end;
+  width: 60%;
+  margin-top: -6%;
+  outline: clamp(6px, 0.7vw, 10px) solid var(--deep);
+}
+
 /* Pairing: the steps on the left, a small copy of the sheets on the right. */
 .pair-grid {
   display: grid;
@@ -3296,6 +3375,7 @@ html.has-lightbox {
   .commands-head,
   .commands-foot,
   .index-head,
+  .play-ways,
   .pricing-head,
   .teaser-grid,
   .duo,
@@ -3379,6 +3459,15 @@ html.has-lightbox {
   .teaser-shot,
   .index-figure {
     padding: 10px;
+  }
+
+  .play-shot {
+    margin-bottom: 20px;
+    padding: 16px;
+  }
+
+  .play-way + .play-way {
+    margin-top: 48px;
   }
 
   .figures {

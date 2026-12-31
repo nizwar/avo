@@ -47,7 +47,8 @@ website/
 │   ├── build.mjs            Builds dist/ (npm run build); --strict refuses placeholders
 │   ├── serve.mjs            Local development server with rebuild on change
 │   ├── screenshots.mjs      Headless Chrome screenshots and layout checks
-│   └── og-image.html        Template for the social preview images (src/assets/img/og/)
+│   ├── og-image.html        Template for the social preview images (src/assets/img/og/)
+│   └── game-scene.html      The drawn rally scene in Avo Hub's game pictures (below)
 ├── tests/                   node --test: the built site (both languages, links, no emoji,
 │                            CSP-friendly markup, titles, share cards, structured data,
 │                            sitemap, configuration switches)
@@ -149,6 +150,22 @@ apps, emails and sign-in page link here. Change the text here, never there.
 Product claims on the page follow `docs/` and the code. The Avo Hub page
 follows Avo Hub's own repository (its README, docs and changelog). When a feature lands
 or changes, update the wording in both languages.
+
+## Avo Hub's game pictures
+
+The Hub page's "Play Mac games" section shows the phone app's own Game Link
+and Joystick, rendered by Avo Hub's screenshot tests over a rally scene drawn
+for it, so no real game appears. To make them again:
+
+1. Capture `tools/game-scene.html` at 1920×1080 with headless Chrome (the
+   command is the same as in `tools/og-image.html`): `scene.png`, which is
+   also `hub-game-mac`.
+2. In Avo Hub's `android/` folder, run
+   `HUB_GAME_PICTURE=/path/to/scene.png ./gradlew :app:recordRoborazziFullDebug --tests '*GameLinkScreenshotTest*'`.
+   `en-1x/a-game-driving.png` is `hub-game-link`, and
+   `en-1x/a-joystick-two-sticks.png` is `hub-joystick`.
+3. Export each as AVIF, WebP and JPEG at the widths in `PICTURES`
+   (`tools/build.mjs`).
 
 ## Local development
 

@@ -1,0 +1,130 @@
+<!doctype html>
+<!-- The rally scene that stands in for a game in Avo Hub's Game Link and
+     Joystick pictures (/hub, "games"): drawn here, so no real game is shown.
+     Capture it at 1920×1080 with headless Chrome; README.md, "Avo Hub's game
+     pictures", has the steps. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Avo Hub: rally scene</title>
+<style>
+  @font-face {
+    font-family: 'Hubot Sans';
+    src: url('../src/assets/fonts/hubot-sans/hubot-sans.woff2') format('woff2');
+    font-weight: 200 900;
+    font-stretch: 75% 125%;
+  }
+  html, body { margin: 0; background: #000; }
+  svg { display: block; width: 1920px; height: 1080px; }
+  text { font-family: 'Hubot Sans', sans-serif; font-weight: 700; font-stretch: 112%; fill: #f3f1e8; }
+</style>
+<svg id="scene" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+  // A fixed sequence, so every capture is the same picture.
+  let seed = 20;
+  const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const between = (a, b) => a + (b - a) * random();
+  const parts = [];
+  const shape = (d, fill, more = '') => parts.push(`<path d="${d}" fill="${fill}" ${more}/>`);
+  const box = (x, y, w, h, r, fill, more = '') => parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${more}/>`);
+  const disc = (x, y, r, fill, more = '') => parts.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${more}/>`);
+
+  const HORIZON = 500;
+
+  // Sky, a low sun, two bands of cloud.
+  box(0, 0, 1920, HORIZON + 40, 0, '#f0b985');
+  box(0, 0, 1920, 176, 0, '#e9a873');
+  disc(1290, 300, 84, '#fbe6bd');
+  shape('M980 318h420q22 0 22 12t-22 12H1050q-70 0-70-24Z', '#f3c394');
+  shape('M180 230h360q22 0 22 12t-22 12H250q-70 0-70-24Z', '#f3c394');
+
+  // Mountains, far to near.
+  const ridge = (base, height, step, fill) => {
+    let d = `M0 ${HORIZON + 60}V${base}`;
+    for (let x = 0; x <= 1920 + step; x += step) d += `L${x} ${(base - between(0.15, 1) * height).toFixed(0)}`;
+    shape(`${d}V${HORIZON + 60}Z`, fill);
+  };
+  ridge(430, 170, 150, '#c98a62');
+  ridge(470, 130, 110, '#a0694a');
+  ridge(500, 90, 84, '#5f5a35');
+
+  // The ground, and a gravel road that swings right to the horizon.
+  box(0, HORIZON, 1920, 580, 0, '#4d6330');
+  shape(`M0 ${HORIZON}H1920V560Q1300 520 900 548T0 600Z`, '#5d7439');
+  shape(`M1172 ${HORIZON + 2}Q1010 556 930 640Q760 800 120 1080H1700Q1330 800 1200 640Q1140 556 1216 ${HORIZON + 2}Z`, '#9c6a43');
+  shape(`M1184 ${HORIZON + 4}Q1050 560 990 640Q860 800 420 1080H640Q980 800 1050 640Q1090 560 1190 ${HORIZON + 4}Z`, '#7f5233');
+  shape(`M1200 ${HORIZON + 4}Q1100 560 1110 640Q1120 800 1250 1080H1460Q1230 800 1160 640Q1120 560 1208 ${HORIZON + 4}Z`, '#7f5233');
+  for (let i = 0; i < 90; i += 1) {
+    const t = Math.pow(random(), 0.6);
+    const y = 560 + t * 510;
+    const half = 60 + t * 640;
+    disc((1060 - t * 140 + between(-half, half)).toFixed(0), y.toFixed(0), (1.5 + t * 6).toFixed(1), random() < 0.5 ? '#b98558' : '#6d4529');
+  }
+
+  // Pines beside the road, small and pale far away, tall and dark up close.
+  const pine = (x, foot, h, dark, light) => {
+    const w = h * 0.36;
+    box(x - h * 0.022, foot - h * 0.12, h * 0.044, h * 0.14, 0, '#3b2a1c');
+    for (let i = 0; i < 4; i += 1) {
+      const top = foot - h + i * h * 0.19;
+      const reach = w * (0.42 + i * 0.2);
+      const bottom = top + h * 0.34;
+      shape(`M${x} ${top}L${x + reach} ${bottom}H${x - reach}Z`, dark);
+      shape(`M${x} ${top}L${x + reach} ${bottom}H${x + reach * 0.15}Z`, light);
+    }
+  };
+  const trees = [];
+  for (let i = 0; i < 54; i += 1) {
+    const t = Math.pow(random(), 1.7);
+    const left = random() < 0.52;
+    const foot = 530 + t * 330;
+    const road = 90 + t * 780;
+    const x = left ? 1040 - t * 150 - road - between(20, 760) : 1200 + t * 60 + road * 0.72 + between(20, 720);
+    if (x > -120 && x < 2040) trees.push({ x, foot, h: 92 + t * 560 });
+  }
+  trees.sort((a, b) => a.foot - b.foot);
+  for (const { x, foot, h } of trees) {
+    const near = (foot - 530) / 330;
+    pine(x, foot, h, near < 0.18 ? '#4a5a30' : near < 0.5 ? '#2f4a1f' : '#223519', near < 0.18 ? '#5c6c3a' : near < 0.5 ? '#3e5d2a' : '#2f4a1f');
+  }
+
+  // Marker posts at the corner.
+  for (const [x, y, s] of [[1268, 604, 0.5], [1340, 660, 0.72], [1452, 744, 1.05]]) {
+    box(x, y - 96 * s, 17 * s, 100 * s, 3 * s, '#f3f1e8');
+    box(x, y - 84 * s, 17 * s, 22 * s, 0, '#c4532f');
+  }
+
+  // Dust behind the car.
+  for (const [x, y, r, c] of [[548, 884, 82, '#c49467'], [450, 914, 58, '#b98558'], [372, 936, 34, '#b98558'], [600, 912, 66, '#d3a679'], [1040, 890, 74, '#c49467'], [1122, 918, 50, '#b98558'], [1188, 938, 30, '#b98558'], [992, 914, 60, '#d3a679']]) disc(x, y, r, c);
+
+  // The car from behind, turned a little into the corner.
+  parts.push('<g transform="rotate(-2.5 800 800)">');
+  parts.push('<ellipse cx="802" cy="906" rx="250" ry="24" fill="#5b3a22"/>');
+  box(588, 806, 74, 104, 16, '#14180f');
+  box(942, 806, 74, 104, 16, '#14180f');
+  shape('M668 640Q676 616 704 614H900Q928 616 936 640L970 728H634Z', '#f3f1e8');
+  shape('M690 652Q694 636 712 636H892Q910 636 914 652L936 716H668Z', '#1b2616');
+  shape('M812 636H892Q910 636 914 652L936 716H770Z', '#2c3b24');
+  box(640, 590, 324, 20, 6, '#223519');
+  box(690, 606, 16, 26, 0, '#223519');
+  box(898, 606, 16, 26, 0, '#223519');
+  shape('M590 742Q592 722 616 720H988Q1012 722 1014 742L1026 838Q1026 858 1004 860H600Q578 858 578 838Z', '#f3f1e8');
+  shape('M584 790H1020L1026 838Q1026 858 1004 860H600Q578 858 578 838Z', '#d8e8a7');
+  shape('M584 790H1020L1022 806H582Z', '#2f4a1f');
+  box(598, 742, 84, 34, 8, '#c4532f');
+  box(922, 742, 84, 34, 8, '#c4532f');
+  box(598, 742, 34, 34, 8, '#f0b985');
+  box(972, 742, 34, 34, 8, '#f0b985');
+  box(730, 734, 144, 46, 6, '#15210e');
+  parts.push('<text x="802" y="768" text-anchor="middle" font-size="32">AVO 20</text>');
+  box(620, 862, 364, 22, 8, '#223519');
+  disc(700, 884, 13, '#0a1108');
+  disc(738, 884, 13, '#0a1108');
+  parts.push('</g>');
+
+  // What the game says: time, gear and speed.
+  parts.push('<text x="960" y="92" text-anchor="middle" font-size="64">1:24.6</text>');
+  parts.push('<text x="960" y="134" text-anchor="middle" font-size="28" font-weight="600">Pine Pass</text>');
+
+  document.getElementById('scene').innerHTML = parts.join('');
+</script>
+</html>

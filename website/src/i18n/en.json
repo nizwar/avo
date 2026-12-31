@@ -13,7 +13,7 @@
     "hubOgAlt": "Android in your ecosystem. Your Android phone on your Mac: Avo Hub's window with a Pixel 9 connected over USB.",
     "orgDescription": "Avo and Avo Hub bring Android to the Mac: Android apps as Mac apps, and your Android phone on your Mac.",
     "avoFeatureList": "Each Android app in its own Mac window, with a Dock icon, Launchpad and Spotlight entries and a place in ⌘Tab; Android 17; Games with keyboard, mouse or a controller, key mapping and mouse-look; Notifications in Notification Center, with Reply; A shared clipboard, and files dragged in from Finder; Screen translation, screenshots and screen recording; Google Play if you want it, F-Droid and other stores; adb and Android Studio with one switch",
-    "hubFeatureList": "The phone's screen in a Mac window, with mouse, trackpad and keyboard control; Notifications in Notification Center, with Reply; Text messages, read and sent from the Mac; Calls: see who's calling, answer, decline or dial; The phone's photos, gallery and files; The phone's camera as a webcam in any Mac app; A phone or tablet as an extra display; Find your phone, with battery and signal in the menu bar; A readiness check for every phone brand; Avo Hub Web in any browser",
+    "hubFeatureList": "The phone's screen in a Mac window, with mouse, trackpad and keyboard control; Notifications in Notification Center, with Reply; Text messages, read and sent from the Mac; Calls: see who's calling, answer, decline or dial; The phone's photos, gallery and files; The phone's camera as a webcam in any Mac app; A phone or tablet as an extra display; Find your phone, with battery and signal in the menu bar; A readiness check for every phone brand; Avo Hub Web in any browser; Game Link: the Mac's games on the phone, with touch controls; Joystick: the phone as a controller for games on the Mac",
     "breadcrumbHome": "Avo",
     "hubPricingTitle": "Avo Hub Pricing: Free and Pro · Android in your ecosystem",
     "hubPricingDescription": "Avo Hub is free over a cable and the same Wi‑Fi. Pro is priced per device and adds use over the internet, in any browser, and more.",
@@ -215,7 +215,7 @@
   },
   "hubTeaser": {
     "title": "Have an Android phone too?",
-    "text": "Avo needs no phone. Avo Hub is for the one in your pocket: mirror its screen to your Mac and control it, with its notifications, messages, calls and files, over a cable, Wi‑Fi or the internet. It's a separate app, in preview.",
+    "text": "Avo needs no phone. Avo Hub is for the one in your pocket: mirror its screen to your Mac and control it, with its notifications, messages, calls and files, over a cable, Wi‑Fi or the internet. Or turn it around and play your Mac's games from the phone. It's a separate app, in preview.",
     "link": "Mirror your phone with Avo Hub",
     "alt": "Avo Hub's window on a Mac: a Pixel 9 connected over USB at 82% battery with an Open Screen button, a reminder about battery optimisation, and recent notifications and messages."
   },
@@ -384,6 +384,7 @@
       "factBrand": "Any brand, Android 11 or newer",
       "factFree": "Free over a cable and the same Wi‑Fi",
       "factAccount": "No account needed",
+      "factGames": "Mac games on your phone, with touch controls",
       "factOpen": "Open source",
       "shotAlt": "Avo Hub's window on a Mac: a Pixel 9 connected over USB at 82% battery and charging, with an Open Screen button, a reminder about battery optimisation, a card about signing in, and recent notifications, messages and photos.",
       "menuAlt": "Avo Hub in the Mac's menu bar: the Pixel 9 over USB with its battery at 82%, 5G signal and Wi-Fi, buttons to open its screen, ring it and send it a file, and a Galaxy Tab S9 that's offline."
@@ -414,6 +415,23 @@
       "alsoWeb": "Avo Hub Web and Avo Remote: your phones and your Mac from any browser, with an account.",
       "alsoClip": "While the phone's screen is open, copy on one and paste on the other.",
       "status": "Avo Hub is in preview: these features are there to use, and may still change."
+    },
+    "play": {
+      "title": "Play Mac games from your phone.",
+      "lede": "Take the game to the phone, or leave it on the Mac and use the phone as its controller.",
+      "linkTitle": "Game Link",
+      "linkText": "Your Mac's screen moves to the phone, with the controls on top of it. Hold Fire and swipe to aim with the same thumb.",
+      "linkAlt": "Game Link on an Android phone held sideways: a rally game running on the Mac, with left and right arrows, Drift, Brake and Gas buttons over it, and Gas held down.",
+      "joystickTitle": "Joystick",
+      "joystickText": "The game stays on the Mac's own screen, and the phone shows only the controls. A stick starts wherever your thumb lands, so your eyes stay on the game.",
+      "macAlt": "The same rally game, full screen on a Mac's display.",
+      "joystickAlt": "Joystick on an Android phone: two sticks, A, B, X and Y buttons, L and R, Run, Select and Start on a dark screen, with the left stick pushed and A held down.",
+      "moreTitle": "Your layout, your way",
+      "moreReady": "Ten layouts are ready, from Shooter and Driving to Two Sticks and Arcade. Or start with an empty one.",
+      "moreShape": "Move, resize and turn every control, choose from six shapes, and give one button up to three keys.",
+      "moreName": "Name a layout after its game, and switch between them while you play.",
+      "moreMotion": "Turn the phone to look around, or tilt it to steer.",
+      "note": "The controls work as your Mac's keyboard and mouse, for games you can play with those. Game Link and Joystick run on Remote Screen, which is off until you turn it on."
     },
     "how": {
       "title": "How to connect your phone to your Mac",
@@ -506,14 +524,16 @@
       "a7": "Yes, over the internet, end-to-end encrypted. At home it uses the cable or the same Wi‑Fi, and it switches by itself.",
       "q8": "Can I use it from a browser?",
       "a8": "Yes. With an account, Avo Hub Web reaches your phones and Avo Remote reaches your Mac, in any modern browser.",
-      "q9": "Is my phone private?",
-      "a9": "Your phone decides what each Mac may do, feature by feature, and keeps a record of it. An account is optional, and over the internet everything travels end-to-end encrypted.",
-      "q10": "Does it work with an iPhone?",
-      "a10": "No. Avo Hub is for Android phones and tablets.",
-      "q11": "Why do some apps show black?",
-      "a11": "Apps that protect their screen, such as some banking and streaming apps, show black in the window. That's Android keeping them private.",
-      "q12": "Can I download it now?",
-      "a12": "Yes, the first preview is out: a disk image for your Mac. Avo Hub then puts its app on your phone over USB."
+      "q9": "Can I play my Mac's games from my phone?",
+      "a9": "Yes. Game Link shows the game on the phone with touch controls over it, and Joystick turns the phone into the controller for a game on the Mac's own screen. The controls work as the Mac's keyboard and mouse, so a game that only takes a gamepad won't see them yet.",
+      "q10": "Is my phone private?",
+      "a10": "Your phone decides what each Mac may do, feature by feature, and keeps a record of it. An account is optional, and over the internet everything travels end-to-end encrypted.",
+      "q11": "Does it work with an iPhone?",
+      "a11": "No. Avo Hub is for Android phones and tablets.",
+      "q12": "Why do some apps show black?",
+      "a12": "Apps that protect their screen, such as some banking and streaming apps, show black in the window. That's Android keeping them private.",
+      "q13": "Can I download it now?",
+      "a13": "Yes, the first preview is out: a disk image for your Mac. Avo Hub then puts its app on your phone over USB."
     },
     "get": {
       "titleUnreleased": "Coming soon.",

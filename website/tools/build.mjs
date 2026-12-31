@@ -107,6 +107,10 @@ export const PICTURES = {
   'hub-files': { widths: [640, 1200], width: 1200, height: 724 },
   'hub-readiness': { widths: [640, 1200], width: 1200, height: 724 },
   'hub-menubar': { widths: [320], width: 320, height: 318 },
+  // Game Link and Joystick, the phone app's own rendering over a drawn game (tools/game-scene.html).
+  'hub-game-link': { widths: [640, 1600], width: 1600, height: 720 },
+  'hub-game-mac': { widths: [640, 1280], width: 1280, height: 720 },
+  'hub-joystick': { widths: [640, 1200], width: 1200, height: 540 },
   dmg: { widths: [640, 1280], width: 1280, height: 960 },
 };
 
@@ -117,6 +121,8 @@ const SIZES = {
   story: '(max-width: 899px) calc(100vw - 32px), 52vw',
   teaser: '(max-width: 899px) calc(100vw - 32px), 50vw',
   index: '(max-width: 899px) calc(100vw - 32px), 54vw',
+  play: '(max-width: 899px) calc(100vw - 74px), min(50vw, 780px)',
+  playMac: '(max-width: 899px) calc(80vw - 64px), min(27vw, 440px)',
   menu: '280px',
   dmg: '(max-width: 899px) calc(100vw - 32px), 560px',
 };
@@ -811,7 +817,7 @@ export async function build({ outDir = path.join(ROOT, 'dist'), strict = false, 
         ...(hubRelease.available ? { softwareVersion: hubRelease.version, downloadUrl: hubDownloadUrl } : {}),
         ...(hubOpen ? { license: 'https://www.apache.org/licenses/LICENSE-2.0' } : {}),
         image: shotUrl('hub-overview'),
-        screenshot: ['hub-overview', 'hub-notifications', 'hub-messages', 'hub-calls', 'hub-files', 'hub-readiness'].map(shotUrl),
+        screenshot: ['hub-overview', 'hub-notifications', 'hub-messages', 'hub-calls', 'hub-files', 'hub-readiness', 'hub-game-link', 'hub-joystick'].map(shotUrl),
         featureList: stripTags(t('meta.hubFeatureList')).split('; '),
         // Free, then Pro by the month and by the year: the launch price for
         // subscriptions started up to its last day, the standard one after.

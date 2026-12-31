@@ -13,7 +13,7 @@
     "hubOgAlt": "Android di ekosistemmu. Ponsel Android kamu di Mac: jendela Avo Hub dengan Pixel 9 yang tersambung lewat USB.",
     "orgDescription": "Avo dan Avo Hub membawa Android ke Mac: aplikasi Android sebagai aplikasi Mac, dan ponsel Android kamu di Mac.",
     "avoFeatureList": "Setiap aplikasi Android di jendela Mac sendiri, dengan ikon Dock, Launchpad, Spotlight, dan tempat di ⌘Tab; Android 17; Main game dengan keyboard, mouse, atau controller, atur tombol, dan mouse-look; Notifikasi di Pusat Notifikasi, lengkap dengan Balas; Papan klip bersama, dan file yang diseret dari Finder; Terjemahan layar, tangkapan layar, dan rekam layar; Google Play kalau kamu mau, F-Droid, dan toko lain; adb dan Android Studio dengan satu sakelar",
-    "hubFeatureList": "Layar ponsel di jendela Mac, dikendalikan dengan mouse, trackpad, dan keyboard; Notifikasi di Pusat Notifikasi, lengkap dengan Balas; SMS, dibaca dan dikirim dari Mac; Panggilan: lihat siapa yang menelepon, angkat, tolak, atau tekan nomor; Foto, galeri, dan file ponsel; Kamera ponsel jadi webcam di aplikasi Mac apa pun; Ponsel atau tablet jadi layar tambahan; Cari ponsel, dengan baterai dan sinyal di bilah menu; Pemeriksaan kesiapan untuk setiap merek ponsel; Avo Hub Web di browser apa pun",
+    "hubFeatureList": "Layar ponsel di jendela Mac, dikendalikan dengan mouse, trackpad, dan keyboard; Notifikasi di Pusat Notifikasi, lengkap dengan Balas; SMS, dibaca dan dikirim dari Mac; Panggilan: lihat siapa yang menelepon, angkat, tolak, atau tekan nomor; Foto, galeri, dan file ponsel; Kamera ponsel jadi webcam di aplikasi Mac apa pun; Ponsel atau tablet jadi layar tambahan; Cari ponsel, dengan baterai dan sinyal di bilah menu; Pemeriksaan kesiapan untuk setiap merek ponsel; Avo Hub Web di browser apa pun; Game Link: game Mac di ponsel, dengan tombol sentuh; Joystick: ponsel jadi kontroler untuk game di Mac",
     "breadcrumbHome": "Avo",
     "hubPricingTitle": "Harga Avo Hub: Gratis dan Pro · Android di ekosistemmu",
     "hubPricingDescription": "Avo Hub gratis lewat kabel dan Wi‑Fi yang sama. Harga Pro dihitung per perangkat, untuk internet, browser apa pun, dan tambahan lainnya.",
@@ -215,7 +215,7 @@
   },
   "hubTeaser": {
     "title": "Punya ponsel Android juga?",
-    "text": "Avo tidak butuh ponsel. Avo Hub untuk ponsel di saku kamu: tampilkan layarnya di Mac dan kendalikan dari sana, lengkap dengan notifikasi, pesan, panggilan, dan file-nya, lewat kabel, Wi‑Fi, atau internet. Aplikasinya terpisah, dan sekarang berupa pratinjau.",
+    "text": "Avo tidak butuh ponsel. Avo Hub untuk ponsel di saku kamu: tampilkan layarnya di Mac dan kendalikan dari sana, lengkap dengan notifikasi, pesan, panggilan, dan file-nya, lewat kabel, Wi‑Fi, atau internet. Atau sebaliknya, main game Mac dari ponsel. Aplikasinya terpisah, dan sekarang berupa pratinjau.",
     "link": "Mirror ponselmu dengan Avo Hub",
     "alt": "Jendela Avo Hub di Mac: Pixel 9 tersambung lewat USB dengan baterai 82%, tombol Open Screen, pengingat soal optimasi baterai, serta notifikasi dan pesan terbaru."
   },
@@ -384,6 +384,7 @@
       "factBrand": "Merek apa pun, Android 11 ke atas",
       "factFree": "Gratis lewat kabel dan Wi‑Fi yang sama",
       "factAccount": "Tidak perlu akun",
+      "factGames": "Game Mac di ponsel, dengan tombol sentuh",
       "factOpen": "Open source",
       "shotAlt": "Jendela Avo Hub di Mac: Pixel 9 tersambung lewat USB dengan baterai 82% dan sedang diisi, tombol Open Screen, pengingat soal optimasi baterai, kartu ajakan masuk akun, serta notifikasi, pesan, dan foto terbaru.",
       "menuAlt": "Avo Hub di bilah menu Mac: Pixel 9 lewat USB dengan baterai 82%, sinyal 5G, dan Wi-Fi, tombol untuk membuka layarnya, membunyikannya, dan mengirim file, serta Galaxy Tab S9 yang sedang offline."
@@ -414,6 +415,23 @@
       "alsoWeb": "Avo Hub Web dan Avo Remote: ponsel dan Mac kamu dari browser mana pun, dengan akun.",
       "alsoClip": "Selama layar ponsel terbuka, salin di satu sisi lalu tempel di sisi lain.",
       "status": "Avo Hub masih pratinjau: fitur-fitur ini sudah bisa dipakai, dan masih bisa berubah."
+    },
+    "play": {
+      "title": "Main game Mac dari ponselmu.",
+      "lede": "Bawa game-nya ke ponsel, atau biarkan di Mac dan pakai ponsel sebagai kontrolernya.",
+      "linkTitle": "Game Link",
+      "linkText": "Layar Mac pindah ke ponsel, dengan tombol-tombol di atasnya. Tahan Fire lalu geser untuk membidik dengan jempol yang sama.",
+      "linkAlt": "Game Link di ponsel Android yang dipegang mendatar: game reli yang berjalan di Mac, dengan panah kiri dan kanan serta tombol Drift, Brake, dan Gas di atasnya, dan Gas sedang ditahan.",
+      "joystickTitle": "Joystick",
+      "joystickText": "Game tetap di layar Mac, dan ponsel hanya menampilkan tombol-tombolnya. Stik mulai dari tempat jempolmu mendarat, jadi matamu tetap ke game.",
+      "macAlt": "Game reli yang sama, layar penuh di monitor Mac.",
+      "joystickAlt": "Joystick di ponsel Android: dua stik, tombol A, B, X, dan Y, L dan R, Run, Select, dan Start di layar gelap, dengan stik kiri didorong dan A ditahan.",
+      "moreTitle": "Atur sesukamu",
+      "moreReady": "Sepuluh tata letak siap pakai, dari Shooter dan Driving sampai Two Sticks dan Arcade. Atau mulai dari yang kosong.",
+      "moreShape": "Pindahkan, ubah ukuran, dan putar setiap tombol, pilih dari enam bentuk, dan isi satu tombol dengan sampai tiga tuts.",
+      "moreName": "Beri nama tata letak sesuai game-nya, dan ganti tata letak sambil bermain.",
+      "moreMotion": "Putar ponsel untuk melihat sekeliling, atau miringkan untuk menyetir.",
+      "note": "Tombol-tombolnya bekerja sebagai keyboard dan mouse Mac, untuk game yang bisa dimainkan dengan keduanya. Game Link dan Joystick memakai Remote Screen, yang mati sampai kamu menyalakannya."
     },
     "how": {
       "title": "Cara ponselmu tersambung ke Mac",
@@ -506,14 +524,16 @@
       "a7": "Bisa, lewat internet, terenkripsi end-to-end. Di rumah Avo Hub memakai kabel atau Wi‑Fi yang sama, dan berpindah jalur sendiri.",
       "q8": "Bisa dipakai dari browser?",
       "a8": "Bisa. Dengan akun, Avo Hub Web menjangkau ponselmu dan Avo Remote menjangkau Mac kamu, di browser modern mana pun.",
-      "q9": "Apakah ponselku tetap privat?",
-      "a9": "Ponselmu yang menentukan apa saja yang boleh dilakukan setiap Mac, fitur demi fitur, dan menyimpan catatannya. Akun tidak wajib, dan lewat internet semuanya terenkripsi end-to-end.",
-      "q10": "Apakah bisa dengan iPhone?",
-      "a10": "Tidak. Avo Hub dibuat untuk ponsel dan tablet Android.",
-      "q11": "Kenapa ada aplikasi yang tampil hitam?",
-      "a11": "Aplikasi yang melindungi layarnya, seperti sebagian aplikasi bank dan streaming, tampil hitam di jendela. Itu cara Android menjaga privasinya.",
-      "q12": "Sudah bisa diunduh?",
-      "a12": "Sudah, pratinjau pertamanya tersedia: disk image untuk Mac. Setelah itu Avo Hub memasang aplikasinya di ponsel lewat USB."
+      "q9": "Bisakah game di Mac dimainkan dari ponsel?",
+      "a9": "Bisa. Game Link menampilkan game di ponsel dengan tombol sentuh di atasnya, dan Joystick menjadikan ponsel kontroler untuk game di layar Mac. Tombol-tombolnya bekerja sebagai keyboard dan mouse Mac, jadi game yang hanya menerima gamepad belum mengenalinya.",
+      "q10": "Apakah ponselku tetap privat?",
+      "a10": "Ponselmu yang menentukan apa saja yang boleh dilakukan setiap Mac, fitur demi fitur, dan menyimpan catatannya. Akun tidak wajib, dan lewat internet semuanya terenkripsi end-to-end.",
+      "q11": "Apakah bisa dengan iPhone?",
+      "a11": "Tidak. Avo Hub dibuat untuk ponsel dan tablet Android.",
+      "q12": "Kenapa ada aplikasi yang tampil hitam?",
+      "a12": "Aplikasi yang melindungi layarnya, seperti sebagian aplikasi bank dan streaming, tampil hitam di jendela. Itu cara Android menjaga privasinya.",
+      "q13": "Sudah bisa diunduh?",
+      "a13": "Sudah, pratinjau pertamanya tersedia: disk image untuk Mac. Setelah itu Avo Hub memasang aplikasinya di ponsel lewat USB."
     },
     "get": {
       "titleUnreleased": "Segera hadir.",

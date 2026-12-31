@@ -35,6 +35,7 @@
         <li>{{t:hub.hero.factBrand}}</li>
         <li>{{t:hub.hero.factFree}}</li>
         <li>{{t:hub.hero.factAccount}}</li>
+        <li><a href="#games">{{t:hub.hero.factGames}}</a></li>
         {{h:hubFactOpen}}
       </ul>
     </div>
@@ -100,6 +101,45 @@
           <li>{{t:hub.features.alsoClip}}</li>
         </ul>
         <p class="muted">{{t:hub.features.status}}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- The Mac's games from the phone, both ways round: Game Link has the game
+       on the phone under the controls, Joystick leaves it on the Mac. The
+       controls are the app's own; the game is drawn (tools/game-scene.html). -->
+  <section class="play" id="games" aria-labelledby="play-title">
+    <div class="wrap">
+      <header class="index-head">
+        <h2 id="play-title" class="h-display">{{t:hub.play.title}}</h2>
+        <p class="lead">{{t:hub.play.lede}}</p>
+      </header>
+      <div class="play-ways">
+        <div class="play-way play-link">
+          <figure class="play-shot">
+            <div class="play-phone">{{p:hub-game-link|hub.play.linkAlt|play}}</div>
+          </figure>
+          <h3 class="h-sub">{{t:hub.play.linkTitle}}</h3>
+          <p>{{t:hub.play.linkText}}</p>
+        </div>
+        <div class="play-way play-joystick">
+          <figure class="play-shot">
+            <div class="play-mac">{{p:hub-game-mac|hub.play.macAlt|playMac}}</div>
+            <div class="play-phone">{{p:hub-joystick|hub.play.joystickAlt|playMac}}</div>
+          </figure>
+          <h3 class="h-sub">{{t:hub.play.joystickTitle}}</h3>
+          <p>{{t:hub.play.joystickText}}</p>
+        </div>
+      </div>
+      <div class="also play-more">
+        <h3 class="h-sub">{{t:hub.play.moreTitle}}</h3>
+        <ul class="also-list">
+          <li>{{t:hub.play.moreReady}}</li>
+          <li>{{t:hub.play.moreShape}}</li>
+          <li>{{t:hub.play.moreName}}</li>
+          <li>{{t:hub.play.moreMotion}}</li>
+        </ul>
+        <p class="muted">{{t:hub.play.note}}</p>
       </div>
     </div>
   </section>

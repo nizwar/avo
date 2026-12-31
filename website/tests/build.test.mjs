@@ -286,6 +286,19 @@ test('Avo Hub has its page in both languages, in the menu, honest about its rele
   }
 });
 
+test('Avo Hub plays the Mac\'s games from the phone: both ways shown, and what the controls are', () => {
+  for (const [page, words] of [['hub/index.html', /keyboard and mouse, for games you can play with those/], ['id/hub/index.html', /keyboard dan mouse Mac, untuk game yang bisa dimainkan dengan keduanya/]]) {
+    const html = read(page);
+    const games = html.match(/<section class="play" id="games"[\s\S]*?<\/section>/)[0];
+    for (const name of ['hub-game-link', 'hub-game-mac', 'hub-joystick']) assert.match(games, new RegExp(`${name}-\\d+\\.avif`), `${page}: ${name}`);
+    assert.match(games, /<h3 class="h-sub">Game Link<\/h3>[\s\S]*<h3 class="h-sub">Joystick<\/h3>/, page);
+    // The controls are keys and the mouse; no controller of a console's is promised.
+    assert.match(games, words, page);
+    assert.doesNotMatch(games, /Xbox|PlayStation|DualSense/, page);
+    assert.match(html, /<a href="#games">/, page);
+  }
+});
+
 test('no emoji anywhere in the built site', () => {
   for (const rel of files(out)) {
     if (!/\.(html|css|js|json|txt|xml|webmanifest|svg)$/.test(rel)) continue;

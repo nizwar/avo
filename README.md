@@ -96,8 +96,10 @@ Avo needs no phone. [Avo Hub](https://avodroid.com/hub/) is its sibling for
 the Android phone you own: the phone's screen in a Mac window, controlled with
 your mouse and keyboard; its notifications, messages, calls, contacts, photos
 and files on the Mac; its camera as a webcam; and a phone or tablet as an
-extra display. It is free over a cable or the same Wi‑Fi, with or without an
-account.
+extra display. It works the other way round too: play your Mac's games on the
+phone with touch controls (Game Link), or hold the phone as the controller for
+a game on the Mac's own screen (Joystick). It is free over a cable or the same
+Wi‑Fi, with or without an account.
 
 Avo Hub is a separate app, in preview, and its releases are published in this
 repository too: look for **Avo Hub** in
