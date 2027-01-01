@@ -101,8 +101,8 @@ phone with touch controls (Game Link), or hold the phone as the controller for
 a game on the Mac's own screen (Joystick). It is free over a cable or the same
 Wi‑Fi, with or without an account.
 
-Avo Hub is a separate app, in preview, and its releases are published in this
-repository too: look for **Avo Hub** in
+Avo Hub is a separate app, and its releases are published in this repository
+too: look for **Avo Hub** in
 [Releases](https://github.com/nizwar/avo/releases). Avo's updates and Avo
 Hub's don't touch each other.
 

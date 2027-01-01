@@ -215,7 +215,7 @@
   },
   "hubTeaser": {
     "title": "Have an Android phone too?",
-    "text": "Avo needs no phone. Avo Hub is for the one in your pocket: mirror its screen to your Mac and control it, with its notifications, messages, calls and files, over a cable, Wi‑Fi or the internet. Or turn it around and play your Mac's games from the phone. It's a separate app, in preview.",
+    "text": "Avo needs no phone. Avo Hub is for the one in your pocket: mirror its screen to your Mac and control it, with its notifications, messages, calls and files, over a cable, Wi‑Fi or the internet. Or turn it around and play your Mac's games from the phone. It's a separate app.",
     "link": "Mirror your phone with Avo Hub",
     "alt": "Avo Hub's window on a Mac: a Pixel 9 connected over USB at 82% battery with an Open Screen button, a reminder about battery optimisation, and recent notifications and messages."
   },
@@ -374,7 +374,7 @@
     "watch": "Follow on GitHub",
     "build": "Build it yourself",
     "download": "Download for Mac",
-    "downloadMeta": "Preview · macOS 15 or newer · Apple silicon",
+    "downloadMeta": "macOS 15 or newer · Apple silicon",
     "pricingCta": "See plans and pricing",
     "howLink": "How it connects",
     "hero": {
@@ -413,8 +413,7 @@
       "alsoFind": "Ring the phone at full volume, even on silent. Battery and signal stay in the menu bar.",
       "alsoRemote": "Remote Screen: your Mac's screen on the phone, your finger as the trackpad. Off until you turn it on.",
       "alsoWeb": "Avo Hub Web and Avo Remote: your phones and your Mac from any browser, with an account.",
-      "alsoClip": "While the phone's screen is open, copy on one and paste on the other.",
-      "status": "Avo Hub is in preview: these features are there to use, and may still change."
+      "alsoClip": "While the phone's screen is open, copy on one and paste on the other."
     },
     "play": {
       "title": "Play Mac games from your phone.",
@@ -533,13 +532,13 @@
       "q12": "Why do some apps show black?",
       "a12": "Apps that protect their screen, such as some banking and streaming apps, show black in the window. That's Android keeping them private.",
       "q13": "Can I download it now?",
-      "a13": "Yes, as a preview: a disk image for your Mac. Avo Hub then puts its app on your phone over USB."
+      "a13": "Yes: a disk image for your Mac. Avo Hub then puts its app on your phone over USB."
     },
     "get": {
       "titleUnreleased": "Coming soon.",
       "textUnreleased": "Avo Hub is in development, and there's nothing to install yet. The first preview will be a disk image for your Mac; Avo Hub then puts its app on your phone over USB. Follow along on GitHub, or build it from source.",
       "textUnreleasedPrivate": "Avo Hub is in development, and there's nothing to install yet. The first preview will be a disk image for your Mac; Avo Hub then puts its app on your phone over USB. Until then, Avo runs Android apps on your Mac today.",
-      "titleReleased": "Try the preview.",
+      "titleReleased": "Get Avo Hub.",
       "textReleased": "Download Avo Hub for your Mac. When you set it up, it puts the app on your phone over USB.",
       "avoCta": "Try Avo today"
     }

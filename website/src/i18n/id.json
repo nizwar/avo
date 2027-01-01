@@ -215,7 +215,7 @@
   },
   "hubTeaser": {
     "title": "Punya ponsel Android juga?",
-    "text": "Avo tidak butuh ponsel. Avo Hub untuk ponsel di saku kamu: tampilkan layarnya di Mac dan kendalikan dari sana, lengkap dengan notifikasi, pesan, panggilan, dan file-nya, lewat kabel, Wi‑Fi, atau internet. Atau sebaliknya, main game Mac dari ponsel. Aplikasinya terpisah, dan sekarang berupa pratinjau.",
+    "text": "Avo tidak butuh ponsel. Avo Hub untuk ponsel di saku kamu: tampilkan layarnya di Mac dan kendalikan dari sana, lengkap dengan notifikasi, pesan, panggilan, dan file-nya, lewat kabel, Wi‑Fi, atau internet. Atau sebaliknya, main game Mac dari ponsel. Aplikasinya terpisah.",
     "link": "Mirror ponselmu dengan Avo Hub",
     "alt": "Jendela Avo Hub di Mac: Pixel 9 tersambung lewat USB dengan baterai 82%, tombol Open Screen, pengingat soal optimasi baterai, serta notifikasi dan pesan terbaru."
   },
@@ -374,7 +374,7 @@
     "watch": "Ikuti di GitHub",
     "build": "Build sendiri",
     "download": "Unduh untuk Mac",
-    "downloadMeta": "Pratinjau · macOS 15 atau lebih baru · chip Apple",
+    "downloadMeta": "macOS 15 atau lebih baru · chip Apple",
     "pricingCta": "Lihat paket dan harga",
     "howLink": "Cara tersambung",
     "hero": {
@@ -413,8 +413,7 @@
       "alsoFind": "Bunyikan ponsel dengan volume penuh, meski sedang senyap. Baterai dan sinyalnya selalu terlihat di bilah menu.",
       "alsoRemote": "Remote Screen: layar Mac di ponsel, jarimu jadi trackpad. Mati sampai kamu menyalakannya.",
       "alsoWeb": "Avo Hub Web dan Avo Remote: ponsel dan Mac kamu dari browser mana pun, dengan akun.",
-      "alsoClip": "Selama layar ponsel terbuka, salin di satu sisi lalu tempel di sisi lain.",
-      "status": "Avo Hub masih pratinjau: fitur-fitur ini sudah bisa dipakai, dan masih bisa berubah."
+      "alsoClip": "Selama layar ponsel terbuka, salin di satu sisi lalu tempel di sisi lain."
     },
     "play": {
       "title": "Main game Mac dari ponselmu.",
@@ -533,13 +532,13 @@
       "q12": "Kenapa ada aplikasi yang tampil hitam?",
       "a12": "Aplikasi yang melindungi layarnya, seperti sebagian aplikasi bank dan streaming, tampil hitam di jendela. Itu cara Android menjaga privasinya.",
       "q13": "Sudah bisa diunduh?",
-      "a13": "Sudah, sebagai pratinjau: disk image untuk Mac. Setelah itu Avo Hub memasang aplikasinya di ponsel lewat USB."
+      "a13": "Sudah: disk image untuk Mac. Setelah itu Avo Hub memasang aplikasinya di ponsel lewat USB."
     },
     "get": {
       "titleUnreleased": "Segera hadir.",
       "textUnreleased": "Avo Hub masih dikembangkan, dan belum ada yang bisa dipasang. Pratinjau pertamanya berupa disk image untuk Mac; setelah itu Avo Hub memasang aplikasinya di ponsel lewat USB. Ikuti perkembangannya di GitHub, atau build dari kode sumbernya.",
       "textUnreleasedPrivate": "Avo Hub masih dikembangkan, dan belum ada yang bisa dipasang. Pratinjau pertamanya berupa disk image untuk Mac; setelah itu Avo Hub memasang aplikasinya di ponsel lewat USB. Sambil menunggu, Avo sudah bisa menjalankan aplikasi Android di Mac kamu hari ini.",
-      "titleReleased": "Coba pratinjaunya.",
+      "titleReleased": "Pasang Avo Hub.",
       "textReleased": "Unduh Avo Hub untuk Mac kamu. Saat disiapkan, Avo Hub memasang aplikasinya di ponsel lewat USB.",
       "avoCta": "Coba Avo sekarang"
     }
