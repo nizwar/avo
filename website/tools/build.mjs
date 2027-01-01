@@ -395,7 +395,18 @@ function llmsText({ config, siteUrl, githubUrl, dict }) {
 
 // -------------------------------------------------------------------- build
 
-export async function build({ outDir = path.join(ROOT, 'dist'), strict = false, overrides = {}, quiet = false, now = new Date() } = {}) {
+// Avo Hub's update feed (src/hub/appcast.xml, made by its scripts/build-dmg.sh), published as /hub/appcast.xml: installed
+// copies read it once a day, so it must name the very disk image the page offers, signed.
+export function checkHubFeed(feed, downloadUrl) {
+  const enclosures = [...feed.matchAll(/<enclosure\b[^>]*>/g)].map(([tag]) => tag);
+  if (!enclosures.length) return 'src/hub/appcast.xml names no download';
+  const newest = enclosures[0];
+  if (newest.match(/\burl="([^"]*)"/)?.[1] !== downloadUrl) return 'src/hub/appcast.xml and hub.release.downloadUrl name different disk images';
+  if (!/\bsparkle:edSignature="[^"]+"/.test(newest)) return 'src/hub/appcast.xml carries no signature: installed copies would refuse the update';
+  return null;
+}
+
+export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict = false, overrides = {}, quiet = false, now = new Date() } = {}) {
   const log = quiet ? () => {} : (...args) => console.log(...args);
   const config = await loadConfig(overrides);
   checkConfig(config);
@@ -403,6 +414,11 @@ export async function build({ outDir = path.join(ROOT, 'dist'), strict = false, 
   if (strict && placeholders.length) {
     throw new Error(`site.config.mjs still has placeholders:\n  - ${placeholders.join('\n  - ')}`);
   }
+
+  // `hubFeed`: a feed of the test's own, or null for none.
+  const updateFeed = hubFeed === undefined ? await readFile(path.join(ROOT, 'src/hub/appcast.xml'), 'utf8').catch(() => null) : hubFeed;
+  const feedProblem = updateFeed && checkHubFeed(updateFeed, config.hub.release?.downloadUrl);
+  if (feedProblem) throw new Error(feedProblem);
 
   const dicts = {};
   for (const lang of LANGS) dicts[lang] = JSON.parse(await readFile(path.join(ROOT, 'src/i18n', `${lang}.json`), 'utf8'));
@@ -1044,6 +1060,7 @@ export async function build({ outDir = path.join(ROOT, 'dist'), strict = false, 
       2,
     )}\n`,
   );
+  if (updateFeed) await writeFile(path.join(outDir, 'hub/appcast.xml'), updateFeed);
   await writeFile(path.join(outDir, '.nojekyll'), '');
   await cp(path.join(ROOT, 'src/assets/img/favicon.ico'), path.join(outDir, 'favicon.ico'));
 

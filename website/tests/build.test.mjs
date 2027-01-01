@@ -286,6 +286,23 @@ test('Avo Hub has its page in both languages, in the menu, honest about its rele
   }
 });
 
+test('Avo Hub\'s update feed is published as it was signed, and only for the disk image the page offers', async () => {
+  const downloadUrl = 'https://github.com/nizwar/avo/releases/download/hub-v0.2.3-b59/AvoHub-0.2.3-b59.dmg';
+  const feed = (url, signature = 'sparkle:edSignature="c2lnbmVk" ') => `<rss><channel><item><enclosure url="${url}" ${signature}length="1"/></item></channel></rss>`;
+  const overrides = { hub: { release: { available: true, version: '0.2.3', downloadUrl } } };
+  const dir = await mkdtemp(path.join(tmpdir(), 'avo-hub-feed-'));
+  try {
+    await build({ outDir: dir, quiet: true, overrides, hubFeed: feed(downloadUrl) });
+    assert.equal(readFileSync(path.join(dir, 'hub/appcast.xml'), 'utf8'), feed(downloadUrl));
+    await assert.rejects(build({ outDir: dir, quiet: true, overrides, hubFeed: feed(downloadUrl.replaceAll('59', '58')) }), /different disk images/);
+    await assert.rejects(build({ outDir: dir, quiet: true, overrides, hubFeed: feed(downloadUrl, '') }), /no signature/);
+    await build({ outDir: dir, quiet: true, overrides, hubFeed: null });
+    assert.ok(!existsSync(path.join(dir, 'hub/appcast.xml')), 'no feed, no file');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('Avo Hub plays the Mac\'s games from the phone: both ways shown, and what the controls are', () => {
   for (const [page, words] of [['hub/index.html', /keyboard and mouse, for games you can play with those/], ['id/hub/index.html', /keyboard dan mouse Mac, untuk game yang bisa dimainkan dengan keduanya/]]) {
     const html = read(page);

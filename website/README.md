@@ -239,6 +239,7 @@ The custom domain's DNS (at the registrar) points the apex at GitHub Pages
 - [ ] Whether to show `maintainer.name`
 - [ ] When a release is published: `release.available`, `version`, `downloadUrl`
 - [ ] When Avo Hub's first preview is published: `hub.release.available`, `version`, `downloadUrl`
+- [ ] With every Avo Hub release: `hub.release.version` and `downloadUrl`, and its `AvoHub-<version>-b<build>-appcast.xml` as `src/hub/appcast.xml` (the feed its Mac app updates itself from; the build refuses one that names another disk image)
 
 ## Licenses
 
