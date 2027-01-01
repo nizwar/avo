@@ -3,14 +3,14 @@
     <channel>
         <title>Avo Hub</title>
         <item>
-            <title>0.3.0</title>
-            <pubDate>Sat, 02 Jan 2027 01:06:04 +0700</pubDate>
-            <link>https://github.com/nizwar/avo/releases/tag/hub-v0.3.0-b59</link>
-            <sparkle:version>59</sparkle:version>
-            <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
+            <title>1.0.0</title>
+            <pubDate>Sat, 02 Jan 2027 03:45:26 +0700</pubDate>
+            <link>https://github.com/nizwar/avo/releases/tag/hub-v1.0.0-b60</link>
+            <sparkle:version>60</sparkle:version>
+            <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/nizwar/avo/releases/download/hub-v0.3.0-b59/AvoHub-0.3.0-b59.dmg" length="54224448" type="application/octet-stream" sparkle:edSignature="1GG5XddkTmbrPJ2nLumb5p0t/DISsBGn/UdgjnStUL2FbyaRSSHryjfXdPodyw/IeFuwOlQVkoZE6FOWwbN2BQ=="/>
+            <enclosure url="https://github.com/nizwar/avo/releases/download/hub-v1.0.0-b60/AvoHub-1.0.0-b60.dmg" length="54235184" type="application/octet-stream" sparkle:edSignature="NjEE79oZj9xdxQR3n30sD0yzofGMVw/L9TRLhSXUxOH85BtEyW4PL/WSR28e1GO6x0cedVBc+M6D+fKKU67nCw=="/>
         </item>
     </channel>
 </rss>
