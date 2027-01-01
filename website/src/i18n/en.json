@@ -52,7 +52,8 @@
     "hubFeatures": "What it does",
     "hubHow": "How it connects",
     "hubPricing": "Pricing",
-    "hubFaq": "FAQ"
+    "hubFaq": "FAQ",
+    "hubIdeas": "Ideas & Bugs"
   },
   "release": {
     "statusUnreleased": "Early development: preview builds only",

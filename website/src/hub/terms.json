@@ -28,7 +28,7 @@
         "body": [
           "You don’t need an account to use Avo Hub over a cable and the same Wi‑Fi. An account is needed for use over the internet, the web apps, sync and Pro.",
           "You need to be at least 13, and old enough where you live to accept these terms, or have a parent or guardian accept them for you. Keep your email address current: sign-in codes and billing notices go there.",
-          "You can close your account at any time by writing to {email}."
+          "You can delete your account at any time on your account page, or by writing to {email}."
         ]
       },
       {
@@ -62,6 +62,19 @@
         "body": [
           "What travels between your devices (the screen, notifications, messages, contacts, photos, files, audio and camera) is encrypted end to end. Our servers pass it along, can’t read it and never store it.",
           "What we do keep, and why, is in the [Privacy Policy]({hubPrivacy})."
+        ]
+      },
+      {
+        "heading": "Ideas & Bugs",
+        "body": [
+          "Ideas & Bugs is our public board, at [auth.avodroid.com/ideas](https://auth.avodroid.com/ideas), where people suggest ideas, report bugs and vote. Anyone can read what you write there. You agree to:",
+          [
+            "write about Avo Hub, and treat other people with respect;",
+            "not post spam, anything unlawful, or anything you have no right to share;",
+            "not post personal details, such as email addresses, phone numbers or other people’s names; write to support about a problem that needs them."
+          ],
+          "What you write stays yours. You let us show it on the board, correct it for clarity, and build what it suggests without owing you anything.",
+          "We may hold, hide or remove a post or comment, and stop an account from writing there, when these rules are broken. A status such as “planned” says what we intend; it isn’t a promise."
         ]
       },
       {
@@ -142,7 +155,7 @@
         "body": [
           "Anda tidak perlu akun untuk memakai Avo Hub lewat kabel dan Wi‑Fi yang sama. Akun diperlukan untuk pemakaian lewat internet, app web, sinkron, dan Pro.",
           "Anda harus berusia minimal 13 tahun dan cukup umur di tempat Anda untuk menerima ketentuan ini, atau orang tua atau wali menerimanya untuk Anda. Pastikan alamat email Anda terkini: kode masuk dan pemberitahuan tagihan dikirim ke sana.",
-          "Anda bisa menutup akun kapan saja dengan mengirim email ke {email}."
+          "Anda bisa menghapus akun kapan saja di halaman akun Anda, atau dengan mengirim email ke {email}."
         ]
       },
       {
@@ -176,6 +189,19 @@
         "body": [
           "Yang lewat di antara perangkat Anda (layar, notifikasi, pesan, kontak, foto, file, audio, dan kamera) terenkripsi ujung ke ujung. Server kami hanya meneruskannya, tidak bisa membacanya, dan tidak pernah menyimpannya.",
           "Apa yang kami simpan, dan alasannya, ada di [Kebijakan Privasi]({hubPrivacy})."
+        ]
+      },
+      {
+        "heading": "Ide & Bug",
+        "body": [
+          "Ide & Bug adalah papan publik kami, di [auth.avodroid.com/ideas](https://auth.avodroid.com/ideas?lang=id), tempat orang menyarankan ide, melaporkan bug, dan memberi dukungan. Siapa saja bisa membaca tulisan Anda di sana. Anda setuju untuk:",
+          [
+            "menulis tentang Avo Hub, dan menghormati orang lain;",
+            "tidak menulis spam, hal yang melanggar hukum, atau hal yang bukan hak Anda untuk dibagikan;",
+            "tidak menulis data pribadi, seperti alamat email, nomor telepon, atau nama orang lain; kirim ke support bila masalahnya membutuhkannya."
+          ],
+          "Tulisan Anda tetap milik Anda. Anda mengizinkan kami menampilkannya di papan, memperbaikinya supaya jelas, dan membuat yang disarankannya tanpa imbalan apa pun.",
+          "Kami bisa menahan, menyembunyikan, atau menghapus tulisan atau komentar, dan menghentikan sebuah akun menulis di sana, bila aturan ini dilanggar. Status seperti “direncanakan” menunjukkan niat kami, bukan janji."
         ]
       },
       {

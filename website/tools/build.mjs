@@ -954,6 +954,8 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
           avoTermsUrl: hrefTo(avoPagePath('terms')),
           avoPrivacyUrl: hrefTo(avoPagePath('privacy')),
           accountUrl,
+          // Ideas & Bugs, Avo Hub's public board, on the account's own address.
+          hubIdeasUrl: `${accountUrl}ideas${lang === 'id' ? '?lang=id' : ''}`,
           proMonthUrl: `${accountUrl}?pro=month`,
           proYearUrl: `${accountUrl}?pro=year`,
           launchEndsAt: launchEnd,
