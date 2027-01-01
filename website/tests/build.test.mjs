@@ -269,13 +269,13 @@ test('Avo Hub has its page in both languages, in the menu, honest about its rele
     assert.equal(jsonLd(open)['@graph'].find((n) => n.name === 'Avo Hub').license, 'https://www.apache.org/licenses/LICENSE-2.0');
 
     // Not released: said plainly, with no download.
-    await build({ outDir: dir, quiet: true, overrides: { hub: { openSource: false, release: { available: false, version: null, downloadUrl: null } } } });
+    await build({ outDir: dir, quiet: true, hubFeed: null, overrides: { hub: { openSource: false, release: { available: false, version: null, downloadUrl: null } } } });
     const unreleased = readFileSync(path.join(dir, 'hub/index.html'), 'utf8');
     assert.match(unreleased, /In development\. The first preview is on its way\./);
     assert.doesNotMatch(unreleased, /Download for Mac/);
 
     const downloadUrl = 'https://github.com/nizwar/avo_hub/releases/download/v0.1.0/AvoHub-0.1.0-b2.dmg';
-    await build({ outDir: dir, quiet: true, overrides: { hub: { openSource: true, release: { available: true, version: '0.1.0 Preview 1', downloadUrl } } } });
+    await build({ outDir: dir, quiet: true, hubFeed: null, overrides: { hub: { openSource: true, release: { available: true, version: '0.1.0 Preview 1', downloadUrl } } } });
     const released = readFileSync(path.join(dir, 'hub/index.html'), 'utf8');
     assert.match(released, /Avo Hub 0\.1\.0 Preview 1 is out\./);
     assert.match(released, /Download for Mac/);

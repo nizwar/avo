@@ -62,6 +62,7 @@
             "PayPal: payments, receipts and refunds. PayPal handles your payment details under [its own privacy statement](https://www.paypal.com/legalhub/paypal/privacy-full).",
             "Cloudflare: delivers our web pages and protects our servers.",
             "Resend: sends our emails.",
+            "GitHub: hosts this website and the downloads. Avo Hub on the Mac looks there once a day for a new version (you can turn this off in its Settings, under About).",
             "Contabo and Biznet: the data centres that run our account server and the servers that pass encrypted traffic between your devices.",
             "n0 (number 0): until our own servers carry all of it, encrypted traffic between your devices may pass through n0’s public servers, which see only IP addresses and encrypted data.",
             "Google or Apple, only if you choose to sign in with them."
@@ -177,6 +178,7 @@
             "PayPal: pembayaran, tanda terima, dan pengembalian dana. PayPal menangani data pembayaran Anda menurut [pernyataan privasinya sendiri](https://www.paypal.com/legalhub/paypal/privacy-full).",
             "Cloudflare: mengantarkan halaman web kami dan melindungi server kami.",
             "Resend: mengirim email kami.",
+            "GitHub: menyimpan situs ini dan unduhannya. Avo Hub di Mac memeriksa versi baru di sana sehari sekali (Anda bisa mematikannya di Pengaturan, bagian Tentang).",
             "Contabo dan Biznet: pusat data yang menjalankan server akun kami dan server yang meneruskan lalu lintas terenkripsi di antara perangkat Anda.",
             "n0 (number 0): sampai server kami sendiri membawa semuanya, lalu lintas terenkripsi di antara perangkat Anda bisa lewat server publik n0, yang hanya melihat alamat IP dan data terenkripsi.",
             "Google atau Apple, hanya bila Anda memilih masuk dengan akun mereka."

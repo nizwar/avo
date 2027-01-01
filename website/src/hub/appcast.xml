@@ -1,0 +1,16 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Avo Hub</title>
+        <item>
+            <title>0.3.0</title>
+            <pubDate>Sat, 02 Jan 2027 01:06:04 +0700</pubDate>
+            <link>https://github.com/nizwar/avo/releases/tag/hub-v0.3.0-b59</link>
+            <sparkle:version>59</sparkle:version>
+            <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/nizwar/avo/releases/download/hub-v0.3.0-b59/AvoHub-0.3.0-b59.dmg" length="54224448" type="application/octet-stream" sparkle:edSignature="1GG5XddkTmbrPJ2nLumb5p0t/DISsBGn/UdgjnStUL2FbyaRSSHryjfXdPodyw/IeFuwOlQVkoZE6FOWwbN2BQ=="/>
+        </item>
+    </channel>
+</rss>
