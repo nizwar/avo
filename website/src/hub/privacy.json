@@ -62,10 +62,11 @@
           "These services process data for us, each only for its own part:",
           [
             "PayPal: payments, receipts and refunds. PayPal handles your payment details under [its own privacy statement](https://www.paypal.com/legalhub/paypal/privacy-full).",
-            "Cloudflare: delivers our web pages and protects our servers.",
+            "Cloudflare: delivers our web pages, protects our servers and stores our encrypted backups.",
             "Resend: sends our emails.",
             "GitHub: hosts this website and the downloads. Avo Hub on the Mac looks there once a day for a new version (you can turn this off in its Settings, under About).",
-            "Contabo and Biznet: the data centres that run our account server and the servers that pass encrypted traffic between your devices.",
+            "Amazon Web Services: the data centre in Jakarta, Indonesia, that runs our account server and its database.",
+            "Biznet in Jakarta and Contabo in France: the data centres of our relays, the servers that pass encrypted traffic between your devices when they can’t reach each other directly. A relay sees only IP addresses and encrypted data.",
             "n0 (number 0): until our own servers carry all of it, encrypted traffic between your devices may pass through n0’s public servers, which see only IP addresses and encrypted data.",
             "Google or Apple, only if you choose to sign in with them."
           ],
@@ -82,6 +83,7 @@
             "messages to support: 2 years after we close them;",
             "Ideas & Bugs: your posts and comments until they’re deleted, by you or by us. If you delete your account, your votes and chosen name go, and public posts and comments stay without a name;",
             "reports about posts on Ideas & Bugs: 1 year;",
+            "backups, opened only to recover from a failure: up to 30 days, and an encrypted copy from the start of each month for 1 year;",
             "payment records: kept by us and by PayPal for as long as tax law requires."
           ]
         ]
@@ -182,10 +184,11 @@
           "Layanan berikut memproses data untuk kami, masing-masing hanya untuk bagiannya:",
           [
             "PayPal: pembayaran, tanda terima, dan pengembalian dana. PayPal menangani data pembayaran Anda menurut [pernyataan privasinya sendiri](https://www.paypal.com/legalhub/paypal/privacy-full).",
-            "Cloudflare: mengantarkan halaman web kami dan melindungi server kami.",
+            "Cloudflare: mengantarkan halaman web kami, melindungi server kami, dan menyimpan cadangan terenkripsi kami.",
             "Resend: mengirim email kami.",
             "GitHub: menyimpan situs ini dan unduhannya. Avo Hub di Mac memeriksa versi baru di sana sehari sekali (Anda bisa mematikannya di Pengaturan, bagian Tentang).",
-            "Contabo dan Biznet: pusat data yang menjalankan server akun kami dan server yang meneruskan lalu lintas terenkripsi di antara perangkat Anda.",
+            "Amazon Web Services: pusat data di Jakarta, Indonesia, yang menjalankan server akun kami dan databasenya.",
+            "Biznet di Jakarta dan Contabo di Prancis: pusat data relay kami, yaitu server yang meneruskan lalu lintas terenkripsi di antara perangkat Anda bila keduanya tidak bisa tersambung langsung. Relay hanya melihat alamat IP dan data terenkripsi.",
             "n0 (number 0): sampai server kami sendiri membawa semuanya, lalu lintas terenkripsi di antara perangkat Anda bisa lewat server publik n0, yang hanya melihat alamat IP dan data terenkripsi.",
             "Google atau Apple, hanya bila Anda memilih masuk dengan akun mereka."
           ],
@@ -202,6 +205,7 @@
             "pesan ke support: 2 tahun setelah kami tutup;",
             "Ide & Bug: tulisan dan komentar Anda sampai dihapus, oleh Anda atau kami. Bila Anda menghapus akun, dukungan dan nama pilihan Anda ikut hilang, sedangkan tulisan dan komentar yang sudah publik tetap ada tanpa nama;",
             "laporan tentang tulisan di Ide & Bug: 1 tahun;",
+            "cadangan, yang hanya dibuka untuk memulihkan kerusakan: paling lama 30 hari, dan satu salinan terenkripsi dari awal setiap bulan selama 1 tahun;",
             "catatan pembayaran: disimpan kami dan PayPal selama diwajibkan hukum pajak."
           ]
         ]
