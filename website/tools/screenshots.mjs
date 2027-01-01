@@ -16,6 +16,8 @@ import { tmpdir } from 'node:os';
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
 import path from 'node:path';
 
+import { GUIDES } from './build.mjs';
+
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
   const i = args.indexOf(name);
@@ -41,6 +43,8 @@ const SHOTS = [
   { name: 'home-id', url: `${SITE}id/`, views: ALL },
   { name: 'hub-en', url: `${SITE}hub/`, views: ALL },
   { name: 'hub-id', url: `${SITE}id/hub/`, views: ALL },
+  // The guides.
+  ...GUIDES.flatMap((guide) => ['en', 'id'].map((lang) => ({ name: `${guide.id}-${lang}`, url: `${SITE}${guide.paths[lang]}`, views: ALL }))),
   // Avo's own policies.
   ...['terms', 'privacy'].flatMap((name) => [
     { name: `avo-${name}-en`, url: `${SITE}${name}/`, views: ['desktop', 'phone'] },

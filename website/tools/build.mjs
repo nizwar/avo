@@ -65,6 +65,20 @@ const PAGES = [
     og: 'og-hub', ogAlt: 'meta.hubOgAlt' },
   { id: 'hub-refunds', template: 'hub-legal.html', hub: 'refunds', legal: 'hub/refunds', paths: { en: 'hub/refunds/', id: 'id/hub/refunds/' }, title: 'meta.hubRefundsTitle', description: 'meta.hubRefundsDescription',
     og: 'og-hub', ogAlt: 'meta.hubOgAlt' },
+  // Guides: one page for one thing people search for (`guide`: the app it is about; `text`: its words, pictures and
+  // dates, src/guides/<text>.json; `token`: its address inside any text, as {lightGuide}).
+  { id: 'guide-light', guide: 'avo', text: 'lightweight-android-emulator', token: 'lightGuide', template: 'guide.html', paths: { en: 'lightweight-android-emulator-mac/', id: 'id/emulator-android-ringan-mac/' },
+    og: 'og', ogAlt: 'meta.ogAlt' },
+  { id: 'guide-bluestacks', guide: 'avo', text: 'bluestacks-alternative', token: 'bluestacksGuide', template: 'guide.html', paths: { en: 'bluestacks-alternative-mac/', id: 'id/alternatif-bluestacks-mac/' },
+    og: 'og', ogAlt: 'meta.ogAlt' },
+  { id: 'guide-apps', guide: 'avo', text: 'run-android-apps', token: 'appsGuide', template: 'guide.html', paths: { en: 'run-android-apps-on-mac/', id: 'id/menjalankan-aplikasi-android-di-mac/' },
+    og: 'og', ogAlt: 'meta.ogAlt' },
+  { id: 'guide-control', guide: 'hub', text: 'control-android', token: 'controlGuide', template: 'guide.html', paths: { en: 'hub/control-android-from-mac/', id: 'id/hub/kontrol-hp-android-dari-mac/' },
+    og: 'og-hub', ogAlt: 'meta.hubOgAlt' },
+  { id: 'guide-scrcpy', guide: 'hub', text: 'scrcpy', token: 'scrcpyGuide', template: 'guide.html', paths: { en: 'hub/scrcpy-mac/', id: 'id/hub/scrcpy-di-mac/' },
+    og: 'og-hub', ogAlt: 'meta.hubOgAlt' },
+  { id: 'guide-notifications', guide: 'hub', text: 'android-notifications', token: 'notificationsGuide', template: 'guide.html', paths: { en: 'hub/android-notifications-on-mac/', id: 'id/hub/notifikasi-android-di-mac/' },
+    og: 'og-hub', ogAlt: 'meta.hubOgAlt' },
   { id: '404', template: '404.html', paths: { en: '404.html' }, title: 'meta.notFoundTitle', description: 'meta.homeDescription',
     og: 'og', ogAlt: 'meta.ogAlt' },
 ];
@@ -78,6 +92,8 @@ export const AVO_PAGES = ['terms', 'privacy'];
  * { en, id } each { title, lead, sections: [{ heading, body: [paragraph | [item]] }] }.
  */
 export const LEGAL = PAGES.filter((page) => page.legal).map((page) => page.legal);
+/** The guides, each { id, guide, text, token, paths }, in the order every list of them shows. */
+export const GUIDES = PAGES.filter((page) => page.guide);
 
 // The day a page last changed, for the sitemap: the newest commit touching
 // what the page is built from (git's committer date), or today outside git.
@@ -124,6 +140,8 @@ const SIZES = {
   play: '(max-width: 899px) calc(100vw - 74px), min(50vw, 780px)',
   playMac: '(max-width: 899px) calc(80vw - 64px), min(27vw, 440px)',
   menu: '280px',
+  guide: '(max-width: 999px) calc(100vw - 64px), min(46vw, 720px)',
+  guideShot: '(max-width: 1000px) calc(100vw - 32px), min(62vw, 960px)',
   dmg: '(max-width: 899px) calc(100vw - 32px), 560px',
 };
 
@@ -183,6 +201,56 @@ function checkLegal(name, doc) {
   for (const lang of rest) {
     if (shape(doc[lang]).join('|') !== shape(doc[first]).join('|')) throw new Error(`src/${name}.json: ${lang} differs in shape from ${first} (sections, paragraphs, lists)`);
   }
+}
+
+/** A guide's line as HTML: `code` between backticks, then links and addresses as in a policy. */
+export const guideHtml = (text) =>
+  text
+    .split(/(`[^`]+`)/)
+    .map((part) => (/^`[^`]+`$/.test(part) ? `<code>${escapeHtml(part.slice(1, -1))}</code>` : inlineHtml(part)))
+    .join('');
+
+/**
+ * A guide (src/guides/<name>.json): { published, updated, picture, en, id }, each language { name, blurb, title,
+ * description, heading, lead, pictureAlt, sections: [{ heading, body: [block] }], questions: [{ q, a }] }. A block is a paragraph,
+ * a list ([item]), { steps }, { figures: [{ figure, label, text }] }, { table: { caption, head, rows } },
+ * { picture, alt, caption } or { note }. Both languages have the same shape.
+ */
+function checkGuide(name, doc) {
+  const fail = (what) => {
+    throw new Error(`src/guides/${name}.json: ${what}`);
+  };
+  for (const date of ['published', 'updated']) if (!/^\d{4}-\d{2}-\d{2}$/.test(doc[date] || '')) fail(`${date} must be a date like 2027-01-02`);
+  if (doc.updated < doc.published) fail('updated is before published');
+  if (!PICTURES[doc.picture]) fail(`unknown picture "${doc.picture}"`);
+  const shape = (block, where) => {
+    if (typeof block === 'string') return 'p';
+    if (Array.isArray(block)) return `list ${block.length}`;
+    const kinds = ['steps', 'figures', 'table', 'picture', 'note'].filter((kind) => kind in block);
+    if (kinds.length !== 1) fail(`${where}: a block is one of steps, figures, table, picture and note`);
+    const [kind] = kinds;
+    if (kind === 'steps' || kind === 'figures') return `${kind} ${block[kind].length}`;
+    if (kind === 'table') {
+      const { caption, head, rows } = block.table;
+      if (!caption || !rows.length || rows.some((row) => row.length !== head.length)) fail(`${where}: a table needs a caption, and every row as many cells as its head`);
+      return `table ${rows.length}x${head.length}`;
+    }
+    if (kind === 'picture') {
+      if (!PICTURES[block.picture]) fail(`${where}: unknown picture "${block.picture}"`);
+      if (!block.alt || !block.caption) fail(`${where}: a picture needs its alt and caption`);
+      return `picture ${block.picture}`;
+    }
+    return kind;
+  };
+  const shapes = LANGS.map((lang) => {
+    const text = doc[lang];
+    for (const key of ['name', 'blurb', 'title', 'description', 'heading', 'lead', 'pictureAlt']) if (typeof text?.[key] !== 'string' || !text[key]) fail(`${lang} needs ${key}`);
+    return [
+      ...text.sections.map((section, i) => `${section.heading ? 'h' : fail(`${lang}: section ${i + 1} needs a heading`)}:${section.body.map((block, n) => shape(block, `${lang}, section ${i + 1}, block ${n + 1}`)).join(',')}`),
+      `questions ${text.questions.length}`,
+    ].join('|');
+  });
+  if (new Set(shapes).size !== 1) fail(`the languages differ in shape\n  ${shapes.join('\n  ')}`);
 }
 
 const hash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 10);
@@ -352,11 +420,12 @@ function channelList(channels, t) {
 
 // A plain summary of both apps for language models and other readers
 // (llmstxt.org), in English, from the same facts as the pages.
-function llmsText({ config, siteUrl, githubUrl, dict }) {
+function llmsText({ config, siteUrl, githubUrl, dict, guides }) {
   const say = (key) => stripTags(lookup(dict, key, 'en')).replace(/&amp;/g, '&');
   const p = config.hub.pricing;
   const ends = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${p.launchEnds}T00:00:00Z`));
   const release = config.release || {};
+  const guideLines = (app) => GUIDES.filter((page) => page.guide === app).map((page) => `- Guide: [${guides[page.text].en.name}](${siteUrl}/${page.paths.en}): ${guides[page.text].en.description}`);
   return [
     '# Avo',
     '',
@@ -366,12 +435,13 @@ function llmsText({ config, siteUrl, githubUrl, dict }) {
     '',
     `- [Avo](${siteUrl}/): ${say('meta.homeDescription')}`,
     `- [Avo in Indonesian](${siteUrl}/id/)`,
-    `- Requirements: a Mac with Apple silicon (M1, M2, M3, M4 or newer), macOS 15 Sequoia or newer, 10 GB of free space. Intel Macs are not supported.`,
+    `- Requirements: a Mac with Apple silicon (M1, M2, M3, M4, M5 or newer), macOS 15 Sequoia or newer, 10 GB of free space. Intel Macs are not supported.`,
     `- Price: free, with no ads and no account. Open source under the Apache License 2.0.`,
     '- Features:',
     ...say('meta.avoFeatureList').split('; ').map((feature) => `  - ${feature}`),
     ...(release.available ? [`- Download: [Avo ${release.version}](${release.downloadUrl}) (disk image)`] : []),
     `- [Source code and documentation](${githubUrl})`,
+    ...guideLines('avo'),
     `- [Terms of Use](${siteUrl}/terms/), [Privacy Policy](${siteUrl}/privacy/), in Indonesian under ${siteUrl}/id/: no account, no analytics or tracking; what Avo keeps stays on the Mac.`,
     '',
     '## Avo Hub: your Android phone on your Mac',
@@ -385,6 +455,7 @@ function llmsText({ config, siteUrl, githubUrl, dict }) {
     `- Price: free over a USB cable and the same Wi-Fi, with or without an account. Pro, for internet use without a monthly allowance and extras: launch price until ${ends}, $${p.launch.month[0]} a month for the first device and $${p.launch.month[1]} for each one after, or $${p.launch.year[0]} and $${p.launch.year[1]} a year; after that $${p.standard.month[0]} and $${p.standard.month[1]} a month, or $${p.standard.year[0]} and $${p.standard.year[1]} a year. Launch subscribers keep their price while they stay subscribed.`,
     `- [Pricing](${siteUrl}/hub/pricing/), [Terms](${siteUrl}/hub/terms/), [Privacy](${siteUrl}/hub/privacy/), [Refunds](${siteUrl}/hub/refunds/), in Indonesian under ${siteUrl}/id/hub/`,
     `- Pro is sold by ${config.hub.legal.seller}; payments go through PayPal. Sign in and subscribe at ${config.hub.accountUrl}`,
+    ...guideLines('hub'),
     '',
     '## Contact',
     '',
@@ -428,6 +499,14 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
   for (const name of LEGAL) {
     legalDocs[name] = JSON.parse(await readFile(path.join(ROOT, 'src', `${name}.json`), 'utf8'));
     checkLegal(name, legalDocs[name]);
+  }
+
+  const guides = {};
+  for (const { text } of GUIDES) {
+    // {version}, {size} and {hubVersion} follow the releases, in titles and descriptions too.
+    const source = await readFile(path.join(ROOT, 'src/guides', `${text}.json`), 'utf8');
+    guides[text] = JSON.parse(source.replace(/\{(version|size|hubVersion)\}/g, (_, name) => ({ version: config.release.version, size: config.release.size, hubVersion: config.hub.release.version })[name] || ''));
+    checkGuide(text, guides[text]);
   }
 
   const partials = {};
@@ -520,6 +599,8 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
       const avoLinks = Object.fromEntries(
         AVO_PAGES.map((name) => [name, page.avo === name ? './' : page.avo ? `../${name}/` : hrefTo(avoPagePath(name))]),
       );
+      // The guides, in the page's language: {lightGuide} and the like in any text.
+      const guideLinks = Object.fromEntries(GUIDES.map((guide) => [guide.token, hrefTo(guide.paths[lang] ?? guide.paths.en)]));
       // Pro's prices and the launch price's last day, as the page writes them.
       const prices = config.hub.pricing;
       const priceTokens = Object.fromEntries(
@@ -543,6 +624,8 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
         hubRefunds: hubLinks.refunds,
         avoTerms: avoLinks.terms,
         avoPrivacy: avoLinks.privacy,
+        ...guideLinks,
+        size: config.release?.size || '',
         account: accountUrl,
         seller: legal.seller,
         hubEmail: legal.email,
@@ -558,17 +641,17 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
       const hubUrl = `${siteUrl}/${hubPath}`;
       const pictures = [];
 
-      const picture = (name, altKey, sizesKey, ...flags) => {
+      const pictureOf = (name, altText, sizesKey, ...flags) => {
         const info = PICTURES[name];
         if (!info) throw new Error(`unknown picture "${name}" in ${page.template}`);
         const sizes = SIZES[sizesKey];
         if (!sizes) throw new Error(`unknown sizes "${sizesKey}" in ${page.template}`);
         const decor = flags.includes('decor');
         const eager = flags.includes('eager');
-        const alt = decor ? '' : escapeHtml(stripTags(t(altKey)));
+        const alt = decor ? '' : escapeHtml(altText);
         const set = (ext) => info.widths.map((w) => `${root}assets/img/screens/${name}-${w}.${ext} ${w}w`).join(', ');
         const largest = info.widths.at(-1);
-        if (!decor) pictures.push({ loc: shotUrl(name), title: stripTags(t(altKey)) });
+        if (!decor) pictures.push({ loc: shotUrl(name), title: altText });
         const loading = eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
         return [
           '<picture>',
@@ -578,10 +661,13 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
           '</picture>',
         ].join('');
       };
+      const picture = (name, altKey, sizesKey, ...flags) => pictureOf(name, flags.includes('decor') ? '' : stripTags(t(altKey)), sizesKey, ...flags);
       // The first screen's picture, fetched before the stylesheet asks for it.
-      const heroPicture = { home: 'library', hub: 'hub-overview' }[page.id];
+      const guideDoc = page.guide ? guides[page.text] : null;
+      const guide = guideDoc?.[lang];
+      const heroPicture = { home: 'library', hub: 'hub-overview' }[page.id] ?? guideDoc?.picture;
       const heroPreload = heroPicture
-        ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${escapeHtml(PICTURES[heroPicture].widths.map((w) => `${root}assets/img/screens/${heroPicture}-${w}.avif ${w}w`).join(', '))}" imagesizes="${escapeHtml(SIZES.hero)}" fetchpriority="high">`
+        ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${escapeHtml(PICTURES[heroPicture].widths.map((w) => `${root}assets/img/screens/${heroPicture}-${w}.avif ${w}w`).join(', '))}" imagesizes="${escapeHtml(guide ? SIZES.guide : SIZES.hero)}" fetchpriority="high">`
         : '';
 
       const pageHome = page.id === 'home' ? '' : hrefTo(homePath);
@@ -593,7 +679,7 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
             [`#faq`, t('nav.hubFaq')],
             [hrefTo(hubPath), t('nav.hub'), 'page'],
           ]
-        : page.hub
+        : page.hub || page.guide === 'hub'
           ? [
               [`${hrefTo(hubPath)}#features`, t('nav.hubFeatures')],
               [`${hrefTo(hubPath)}#how`, t('nav.hubHow')],
@@ -636,7 +722,9 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
         : '';
       const headerAction = page.id === 'hub-pricing'
         ? `      <a class="btn btn-primary btn-small header-action" href="${escapeHtml(`${accountUrl}?pro=month`)}">${t('hubPricing.proCta')}</a>`
-        : page.id === 'hub' || page.hub
+        : page.guide === 'hub' && hubRelease.available
+        ? `      <a class="btn btn-primary btn-small header-action" href="${escapeHtml(hubDownloadUrl)}">${icon('down')}${t('common.download')}</a>`
+        : page.id === 'hub' || page.hub || page.guide === 'hub'
         ? `      <a class="btn btn-primary btn-small header-action" href="${escapeHtml(hubLinks.pricing)}">${t('common.pricing')}</a>`
         : release.available
           ? `      <a class="btn btn-primary btn-small header-action" href="${escapeHtml(downloadUrl)}">${icon('down')}${t('common.download')}</a>`
@@ -760,13 +848,86 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
         ? policy.sections.map((section, index) => `          <li><a href="#section-${index + 1}">${legalLine(section.heading)}</a></li>`).join('\n')
         : '';
 
+      // ------------------------------------------------------------- a guide
+      const guideTokens = {
+        ...tokens,
+        avo: hrefTo(homePath),
+        hub: hrefTo(hubPath),
+        ideas: `${accountUrl}ideas${lang === 'id' ? '?lang=id' : ''}`,
+        download: downloadUrl,
+        hubDownload: hubDownloadUrl,
+        checked: guideDoc ? longDate(guideDoc.updated) : '',
+      };
+      // A guide's line: the places it names, then links and code, then Pro's prices in force ({proFirstMonth}).
+      const proPrice = (match, name) => pricesNow[`${name[0].toLowerCase()}${name.slice(1)}`] ?? match;
+      const guideFill = (line) =>
+        line.replace(/\{(\w+)\}/g, (match, name) => {
+          if (name in guideTokens) return guideTokens[name];
+          if (/^pro[A-Z]/.test(name) && proPrice(match, name.slice(3)) !== match) return match;
+          throw new Error(`src/guides/${page.text}.json: unknown placeholder ${match}`);
+        });
+      const guideLine = (line) => guideHtml(guideFill(line)).replace(/\{pro(\w+)\}/g, proPrice);
+      const guideCell = (tag, text, scope, own) => `<${tag}${scope ? ` scope="${scope}"` : ''}${own ? ' class="is-own"' : ''}>${guideLine(text)}</${tag}>`;
+      const guideBlock = (block, id) => {
+        if (typeof block === 'string') return `    <p>${guideLine(block)}</p>`;
+        if (Array.isArray(block)) return `    <ul class="plain-list">\n${block.map((item) => `      <li>${guideLine(item)}</li>`).join('\n')}\n    </ul>`;
+        if (block.steps) return `    <ol class="guide-steps">\n${block.steps.map((item) => `      <li><p>${guideLine(item)}</p></li>`).join('\n')}\n    </ol>`;
+        if (block.note) return `    <p class="guide-note">${guideLine(block.note)}</p>`;
+        if (block.figures) {
+          return `    <dl class="figures guide-figures">\n${block.figures
+            .map((item) => `      <div class="figure-item"><dt><span class="figure">${guideLine(item.figure)}</span><span class="figure-label">${guideLine(item.label)}</span></dt><dd>${guideLine(item.text)}</dd></div>`)
+            .join('\n')}\n    </dl>`;
+        }
+        if (block.picture) {
+          return `    <figure class="guide-shot"><div class="window" data-zoom>${pictureOf(block.picture, block.alt, 'guideShot')}</div><figcaption>${guideLine(block.caption)}</figcaption></figure>`;
+        }
+        const { caption, head, rows } = block.table;
+        // Avo's own column, or its own row, stands out.
+        const own = (cell) => /^Avo( Hub)?$/.test(stripTags(guideLine(cell)));
+        // Wider than a phone: it scrolls sideways on its own, by keyboard too.
+        return [
+          `    <div class="guide-table" role="region" aria-labelledby="${id}" tabindex="0">`,
+          '      <table>',
+          `        <caption id="${id}">${guideLine(caption)}</caption>`,
+          `        <thead><tr>${head.map((cell) => (cell ? guideCell('th', cell, 'col', own(cell)) : '<td></td>')).join('')}</tr></thead>`,
+          '        <tbody>',
+          ...rows.map(([first, ...cells]) => `          <tr>${guideCell('th', first, 'row', own(first))}${cells.map((cell, n) => guideCell('td', cell, '', own(first) || own(head[n + 1]))).join('')}</tr>`),
+          '        </tbody>',
+          '      </table>',
+          '    </div>',
+        ].join('\n');
+      };
+      const guideSections = guide
+        ? guide.sections
+            .map((section, index) => {
+              const id = `section-${index + 1}`;
+              const body = section.body.map((block, n) => guideBlock(block, `${id}-table-${n + 1}`)).join('\n');
+              return `  <section class="guide-section" id="${id}" aria-labelledby="${id}-title">\n    <h2 id="${id}-title" class="h-sub">${guideLine(section.heading)}</h2>\n${body}\n  </section>`;
+            })
+            .join('\n')
+        : '';
+      const guideToc = guide
+        ? [...guide.sections.map((section, index) => [`#section-${index + 1}`, section.heading]), ['#questions', stripTags(t('guide.questions'))]]
+            .map(([href, label]) => `          <li><a href="${href}">${guideLine(label)}</a></li>`)
+            .join('\n')
+        : '';
+      // Each guide by its name: under this page, the others, its own app's first; in the footer, all of them.
+      const guideItem = (other) => `<a href="${escapeHtml(guideLinks[other.token])}">${escapeHtml(guides[other.text][lang].name)}</a>`;
+      const moreGuides = page.guide
+        ? GUIDES.filter((other) => other !== page)
+            .sort((a, b) => Number(b.guide === page.guide) - Number(a.guide === page.guide))
+            .map((other) => `          <li><p class="guide-more-name">${guideItem(other)}</p><p>${escapeHtml(guides[other.text][lang].blurb)}</p></li>`)
+            .join('\n')
+        : '';
+      const footerGuides = (app) => GUIDES.filter((other) => other.guide === app).map((other) => `              <li>${guideItem(other)}</li>`).join('\n');
+
       const supportChannels = config.support.channels.length ? channelList(config.support.channels, t) : `<p class="muted">${t('support.noChannels')}</p>`;
       const maintainer = config.maintainer?.name;
       const builtText = maintainer ? t('built.textNamed', { maintainer: escapeHtml(maintainer) }) : t('built.textAnon');
 
       // The questions on this page, for the page and for search engines.
       const faqPrefix = { home: 'faq', hub: 'hub.faq' }[page.id];
-      const faq = [];
+      const faq = guide ? guide.questions.map(({ q, a }) => ({ q: guideLine(q), a: guideLine(a) })) : [];
       for (let i = 1; faqPrefix && lookupOptional(dict, `${faqPrefix}.q${i}`) !== undefined; i++) faq.push({ q: t(`${faqPrefix}.q${i}`), a: t(`${faqPrefix}.a${i}`) });
       const faqItems = faq
         .map(({ q, a }, i) => `        <details class="faq-item" name="faq"${i === 0 ? ' open' : ''}><summary>${q}<span class="faq-sign" aria-hidden="true"></span></summary><div class="faq-answer"><p>${a}</p></div></details>`)
@@ -804,7 +965,6 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
         name: 'Avo',
         url: homeUrl,
         description: stripTags(t('meta.homeDescription')),
-        slogan: stripTags(t('meta.slogan')),
         applicationCategory: 'UtilitiesApplication',
         applicationSubCategory: 'Android app player',
         operatingSystem: 'macOS 15 or later on Apple silicon',
@@ -826,7 +986,6 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
         name: 'Avo Hub',
         url: hubUrl,
         description: stripTags(t('meta.hubDescription')),
-        slogan: stripTags(t('meta.slogan')),
         applicationCategory: 'UtilitiesApplication',
         operatingSystem: 'macOS 15 or later on Apple silicon; Android 11 or later',
         processorRequirements: 'Apple silicon (M1 or newer)',
@@ -856,13 +1015,13 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
             }),
           ),
         ],
-        isRelatedTo: { '@id': avoId },
         publisher: { '@id': orgId },
         inLanguage: lang,
       };
-      const pageTitle = stripTags(t(page.title));
-      const onHub = page.id === 'hub' || Boolean(page.hub);
-      const crumbed = onHub || Boolean(page.avo);
+      const pageTitle = guide ? guide.title : stripTags(t(page.title));
+      const pageDescription = guide ? guide.description : stripTags(t(page.description));
+      const onHub = page.id === 'hub' || Boolean(page.hub) || page.guide === 'hub';
+      const crumbed = onHub || Boolean(page.avo) || Boolean(guide);
       // When the policy on this page last changed: Avo's or Avo Hub's.
       const policyUpdated = page.avo ? config.legal.updated : legal.updated;
       const webPage = {
@@ -870,30 +1029,43 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
         '@id': `${canonical}#webpage`,
         url: canonical,
         name: pageTitle,
-        description: stripTags(t(page.description)),
+        description: pageDescription,
         inLanguage: lang,
         isPartOf: { '@id': siteId },
         about: { '@id': onHub ? hubId : avoId },
         primaryImageOfPage: { '@type': 'ImageObject', url: `${siteUrl}/assets/img/og/${page.og}-${lang}.jpg`, width: 1200, height: 630 },
         ...(page.legal ? { dateModified: policyUpdated } : {}),
+        ...(guide ? { datePublished: guideDoc.published, dateModified: guideDoc.updated } : {}),
         ...(crumbed ? { breadcrumb: { '@id': `${canonical}#breadcrumb` } } : {}),
       };
-      // Avo › Avo Hub › its page, or Avo › one of Avo's policies.
+      // Avo › Avo Hub › its page or guide, or Avo › one of Avo's policies or guides.
+      const crumbs = [
+        [stripTags(t('meta.breadcrumbHome')), homeUrl],
+        ...(onHub ? [['Avo Hub', hubUrl]] : []),
+        ...(page.avo ? [[policy.title, canonical]] : page.hub ? [[stripTags(t(`hubLegal.${page.hub}`)), canonical]] : guide ? [[guide.name, canonical]] : []),
+      ];
       const breadcrumb = {
         '@type': 'BreadcrumbList',
         '@id': `${canonical}#breadcrumb`,
-        itemListElement: page.avo
-          ? [
-              { '@type': 'ListItem', position: 1, name: stripTags(t('meta.breadcrumbHome')), item: homeUrl },
-              { '@type': 'ListItem', position: 2, name: policy.title, item: canonical },
-            ]
-          : [
-              { '@type': 'ListItem', position: 1, name: stripTags(t('meta.breadcrumbHome')), item: homeUrl },
-              { '@type': 'ListItem', position: 2, name: 'Avo Hub', item: hubUrl },
-              ...(page.hub ? [{ '@type': 'ListItem', position: 3, name: stripTags(t(`hubLegal.${page.hub}`)), item: canonical }] : []),
-            ],
+        itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
       };
-      // The product pages carry their app; the pricing page Avo Hub's offers; a policy only itself.
+      const article = guide
+        ? [{
+            '@type': 'Article',
+            '@id': `${canonical}#article`,
+            headline: stripTags(guideLine(guide.heading)).replace(/\.$/, ''),
+            description: pageDescription,
+            image: [shotUrl(guideDoc.picture)],
+            datePublished: guideDoc.published,
+            dateModified: guideDoc.updated,
+            inLanguage: lang,
+            author: { '@id': orgId },
+            publisher: { '@id': orgId },
+            about: { '@id': onHub ? hubId : avoId },
+            mainEntityOfPage: { '@id': `${canonical}#webpage` },
+          }]
+        : [];
+      // The product pages carry their app; the pricing page Avo Hub's offers; a guide its article; a policy only itself.
       const app = page.id === 'home' ? [avoApp] : page.id === 'hub' || page.id === 'hub-pricing' ? [hubApp] : [];
       const graph = page.id === '404'
         ? [organization, website]
@@ -902,6 +1074,7 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
             website,
             webPage,
             ...app,
+            ...article,
             ...(crumbed ? [breadcrumb] : []),
             ...(faq.length
               ? [{
@@ -918,8 +1091,9 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
 
       const ogName = `${page.og}-${lang}.jpg`;
       const ctx = {
-        page: `${page.template} (${lang})`,
-        partials,
+        page: `${guide ? `src/guides/${page.text}.json` : page.template} (${lang})`,
+        // A guide closes as its app's own page does.
+        partials: guide ? { ...partials, 'guide-closing': partials[`closing-${page.guide}`] } : partials,
         text: (key) => t(key),
         picture,
         vars: {
@@ -927,14 +1101,12 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
           otherLang: other,
           root,
           title: pageTitle,
-          ogTitle: stripTags(t(page.ogTitle ?? page.title)),
-          description: stripTags(t(page.description)),
+          ogTitle: guide ? guide.title : stripTags(t(page.ogTitle ?? page.title)),
+          description: pageDescription,
           robots: is404 ? 'noindex' : 'index, follow, max-image-preview:large',
           author: 'Avo',
           csp,
           canonical,
-          altEn: `${siteUrl}/${page.paths.en}`,
-          altId: `${siteUrl}/${page.paths.id ?? page.paths.en}`,
           ogLocale: lang === 'en' ? 'en_US' : 'id_ID',
           ogLocaleAlt: lang === 'en' ? 'id_ID' : 'en_US',
           ogImage: `${siteUrl}/assets/img/og/${ogName}`,
@@ -961,6 +1133,11 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
           launchEndsAt: launchEnd,
           legalTitle: policy?.title ?? '',
           legalUpdated: stripTags(t('hubLegal.updated', { date: escapeHtml(longDate(policyUpdated)) })),
+          guideChecked: guide ? stripTags(t('guide.checked', { date: escapeHtml(longDate(guideDoc.updated)) })) : '',
+          guideHeading: guide?.heading ?? '',
+          guideParentHref: page.guide === 'hub' ? hrefTo(hubPath) : hrefTo(homePath),
+          guideParentName: page.guide === 'hub' ? 'Avo Hub' : 'Avo',
+          guideName: guide?.name ?? '',
           dmgName: release.available && release.version ? `Avo ${release.version}` : 'Avo',
           otherNotFound: stripTags(lookup(dicts[other], 'notFound.title', other)),
           otherHomeHref: hrefTo(other === 'en' ? '' : 'id/'),
@@ -970,6 +1147,14 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
           navItems: navItems
             .map(([href, label, current]) => `        <li><a href="${escapeHtml(href)}"${current ? ` aria-current="${current}"` : ''}>${label}</a></li>`)
             .join('\n'),
+          // Not on the 404 page: it stands for no address of its own.
+          addresses: is404
+            ? ''
+            : [
+                `<link rel="canonical" href="${escapeHtml(canonical)}">`,
+                ...LANGS.map((alt) => `<link rel="alternate" hreflang="${alt}" href="${escapeHtml(`${siteUrl}/${page.paths[alt]}`)}">`),
+                `<link rel="alternate" hreflang="x-default" href="${escapeHtml(`${siteUrl}/${page.paths.en}`)}">`,
+              ].join('\n'),
           headerAction,
           heroPreload,
           heroCtas,
@@ -999,6 +1184,18 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
           pricingYear: t('hubPricing.proYear', pricesNow),
           launchShown: shown('launch'),
           pricingRows,
+          footerAvoGuides: footerGuides('avo'),
+          footerHubGuides: footerGuides('hub'),
+          guideLead: guide ? guideLine(guide.lead) : '',
+          guidePicture: guide ? pictureOf(guideDoc.picture, guide.pictureAlt, 'guide', 'eager') : '',
+          guideCtas: guide
+            ? page.guide === 'hub'
+              ? `<p class="cta-row"><a class="btn btn-primary" href="${escapeHtml(hubDownloadUrl)}">${icon('down')}${t('guide.hubCta')}</a><a class="text-link" href="${escapeHtml(hrefTo(hubPath))}">${t('guide.hubMore')}${icon('arrow')}</a></p>\n<p class="cta-meta">${t('hub.downloadMeta')}</p>`
+              : `<p class="cta-row"><a class="btn btn-primary" href="${escapeHtml(downloadUrl)}">${icon('down')}${t('guide.avoCta')}</a><a class="text-link" href="${escapeHtml(hrefTo(homePath))}">${t('guide.avoMore')}${icon('arrow')}</a></p>\n<p class="cta-meta">${releaseLine}</p>`
+            : '',
+          guideToc,
+          guideSections,
+          moreGuides,
           legalLead: policy ? legalLine(policy.lead) : '',
           legalToc,
           legalSections,
@@ -1022,7 +1219,8 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ...urls.flatMap((p) => {
-      const lastmod = lastChanged([`src/pages/${p.template}`, 'src/i18n', 'src/partials', 'site.config.mjs', ...(p.legal ? [`src/${p.legal}.json`] : [])]);
+      // A policy and a guide say themselves when they last changed; the other pages by the words and template they are made from.
+      const lastmod = p.guide ? guides[p.text].updated : p.legal ? (p.avo ? config.legal : config.hub.legal).updated : lastChanged([`src/pages/${p.template}`, 'src/i18n']);
       return LANGS.map((lang) =>
         [
           '  <url>',
@@ -1039,8 +1237,8 @@ export async function build({ hubFeed, outDir = path.join(ROOT, 'dist'), strict 
     '',
   ].join('\n');
   await writeFile(path.join(outDir, 'sitemap.xml'), sitemap);
-  await writeFile(path.join(outDir, 'llms.txt'), llmsText({ config, siteUrl, githubUrl, dict: dicts.en }));
-  await writeFile(path.join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /404.html\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
+  await writeFile(path.join(outDir, 'llms.txt'), llmsText({ config, siteUrl, githubUrl, dict: dicts.en, guides }));
+  await writeFile(path.join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
   await writeFile(
     path.join(outDir, 'site.webmanifest'),
     `${JSON.stringify(

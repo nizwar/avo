@@ -2903,6 +2903,7 @@ p {
 .from-app .header-action,
 .from-app .nav-toggle,
 .from-app .footer-nav,
+.from-app .footer-guides,
 .from-app .footer-policies,
 .from-app .hub-tabs li:has([data-hub-tab='pricing']) {
   display: none !important;
@@ -2940,6 +2941,280 @@ p {
 
   .hub-notes {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* -------------------------------------------------------------- Guides */
+
+/* One question answered on a page of its own (src/guides/): what it says and
+   the app's window on the first screen, then the sections beside their list. */
+.guide-head {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: clamp(32px, 4vw, 72px);
+  align-items: center;
+  padding-top: clamp(28px, 3vw, 56px);
+}
+
+.guide-copy {
+  display: grid;
+  gap: 24px;
+}
+
+.guide-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+
+.guide-crumbs li + li::before {
+  content: '/';
+  margin-right: 10px;
+  color: var(--ink-3);
+}
+
+.guide-title {
+  font-size: clamp(31px, 3.5vw, 62px);
+  line-height: 1.02;
+}
+
+.guide-get {
+  display: grid;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.guide-stage {
+  padding: clamp(18px, 2.6vw, 44px);
+  border-radius: var(--radius);
+  background: var(--skin);
+}
+
+.guide-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 3fr) minmax(0, 9fr);
+  gap: clamp(32px, 5vw, 96px);
+  align-items: start;
+  margin-top: clamp(72px, 8vw, 136px);
+}
+
+.guide-toc {
+  position: sticky;
+  top: calc(var(--header-h) + 24px);
+  max-height: calc(100svh - var(--header-h) - 48px);
+  overflow-y: auto;
+}
+
+.guide-toc ol {
+  display: grid;
+  gap: 2px;
+  margin-inline: -10px;
+}
+
+.guide-toc a {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .guide-toc a:hover {
+    background: var(--tone-1);
+    color: var(--ink);
+  }
+}
+
+.guide-checked {
+  margin-top: 16px;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+
+.guide-body {
+  display: grid;
+  gap: clamp(64px, 6.5vw, 112px);
+}
+
+.guide-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.guide-section > p,
+.guide-section > .plain-list li,
+.guide-steps p {
+  max-width: 44em;
+}
+
+/* Steps in their order, with the number the list itself has. */
+.guide-steps {
+  display: grid;
+  gap: 16px;
+  counter-reset: step;
+}
+
+.guide-steps li {
+  display: grid;
+  grid-template-columns: 1.5em minmax(0, 1fr);
+  align-items: baseline;
+  counter-increment: step;
+}
+
+.guide-steps li::before {
+  content: counter(step);
+  color: var(--accent);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.guide-figures {
+  margin-block: 20px;
+  gap: 40px clamp(20px, 2.4vw, 40px);
+}
+
+.guide-figures .figure {
+  font-size: clamp(34px, 3.1vw, 54px);
+}
+
+.guide-figures dd {
+  font-size: var(--fs-small);
+  line-height: 1.55;
+}
+
+/* A comparison: its own surface, and Avo's own column or row set apart by tone. */
+.guide-table {
+  overflow-x: auto;
+  border-radius: var(--radius);
+  background: var(--tone-1);
+}
+
+.guide-table table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 1.4;
+  font-variant-numeric: lining-nums;
+}
+
+.guide-table caption {
+  padding: 20px 20px 10px;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  text-align: left;
+}
+
+.guide-table th,
+.guide-table td {
+  padding: 13px 20px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.guide-table thead th {
+  font-weight: 650;
+  vertical-align: bottom;
+}
+
+.guide-table tbody th {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.guide-table tbody tr:last-child > * {
+  padding-bottom: 20px;
+}
+
+.guide-table .is-own {
+  background: var(--skin);
+  color: var(--ink);
+}
+
+.guide-note {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+}
+
+.guide-shot {
+  display: grid;
+  gap: 12px;
+  margin-block: 12px;
+}
+
+.guide-shot .window {
+  max-width: 860px;
+}
+
+.guide-shot figcaption {
+  max-width: 44em;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+
+.guide-questions,
+.guide-more {
+  margin-top: var(--section);
+}
+
+.guide-more-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px clamp(24px, 3vw, 56px);
+}
+
+.guide-more-list li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  color: var(--ink-2);
+}
+
+.guide-more-name {
+  color: var(--ink);
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+@media (max-width: 1100px) {
+  .guide-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guide-toc {
+    display: none;
+  }
+
+  .guide-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 899px) {
+  .guide-head,
+  .guide-more-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guide-table th,
+  .guide-table td {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .guide-figures {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
   }
 }
 
@@ -3034,6 +3309,20 @@ main:has(> .cta:last-child) + .site-footer,
   gap: 8px 20px;
 }
 
+/* The guides of both apps, in the same columns. */
+.footer-guides {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--tone-2);
+}
+
+.footer-guides ul {
+  display: grid;
+  gap: 8px;
+}
+
 .footer-title {
   margin-bottom: 14px;
   font-size: var(--fs-small);
@@ -3046,6 +3335,7 @@ main:has(> .cta:last-child) + .site-footer,
 }
 
 .footer-nav a,
+.footer-guides a,
 .footer-policies a {
   color: var(--ink-2);
   font-size: var(--fs-small);
@@ -3054,6 +3344,7 @@ main:has(> .cta:last-child) + .site-footer,
 
 @media (hover: hover) and (pointer: fine) {
   .footer-nav a:hover,
+  .footer-guides a:hover,
   .footer-policies a:hover {
     color: var(--ink);
     text-decoration: underline;
@@ -3516,6 +3807,7 @@ html.has-lightbox {
   }
 
   .footer-nav,
+  .footer-guides,
   .footer-policies {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3608,6 +3900,7 @@ html.has-lightbox {
   }
 
   .footer-nav,
+  .footer-guides,
   .footer-policies {
     grid-template-columns: minmax(0, 1fr);
   }

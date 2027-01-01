@@ -3,16 +3,17 @@
 The public website for Avo, in English and Indonesian: a landing page, Avo's
 own Terms of Use and Privacy Policy (`/terms/`, `/privacy/`), a page for Avo
 Hub (`/hub`, Avo's sibling app for the phone), Avo Hub's pricing and
-policies (`/hub/pricing/`, `/hub/terms/`, `/hub/privacy/`, `/hub/refunds/`)
-and a 404 page, built by a small Node script. Plain HTML, CSS and
+policies (`/hub/pricing/`, `/hub/terms/`, `/hub/privacy/`, `/hub/refunds/`),
+guides to single questions (below) and a 404 page, built by a small Node
+script. Plain HTML, CSS and
 JavaScript; no framework, no npm dependencies, no cookies, no analytics. It
 is hosted on GitHub Pages as is.
 
 The slogan is **Android in your ecosystem.** (Indonesian: **Android di
 ekosistemmu.**). It stands over both pages' headlines, which say what each
 app is (Android emulator for your Mac; Your Android phone, on your Mac) in
-two halves split by the product's real windows; it ends every title and
-share card, and the footer closes with it. The look is Avo's
+two halves split by the product's real windows; it ends the policies' titles
+and every share card, and the footer closes with it. The look is Avo's
 haze palette set flat: no gradients, glows, blur or shadows at rest; the
 pictures are the apps' own windows.
 
@@ -23,11 +24,14 @@ website/
 ├── site.config.mjs          Everything to fill in or decide: URLs, release state, contact,
 │                            support channels, typeface set
 ├── src/
-│   ├── pages/               index.html (landing page), avo-legal.html (Avo's /terms/ and
-│   │                        /privacy/), hub.html (Avo Hub, at /hub), hub-pricing.html
+│   ├── pages/               index.html (landing page), guide.html (every guide), avo-legal.html
+│   │                        (Avo's /terms/ and /privacy/), hub.html (Avo Hub, at /hub), hub-pricing.html
 │   │                        (/hub/pricing/), hub-legal.html (/hub/terms/, /hub/privacy/,
 │   │                        /hub/refunds/), 404.html
-│   ├── partials/            head, header, footer, SVG sprite, the hub pages' tabs and seller line
+│   ├── partials/            head, header, footer, each app's closing field, the enlarged screenshot,
+│   │                        SVG sprite, the hub pages' tabs and seller line
+│   ├── guides/              The guides' words, one file each ({ published, updated, picture, en, id },
+│   │                        the same shape in both; see "Guides")
 │   ├── i18n/en.json, id.json  All wording, English and Indonesian (same keys; the build checks)
 │   ├── avo/                 Avo's own Terms of Use and Privacy Policy (terms.json,
 │   │                        privacy.json: { en, id }, the same shape in both)
@@ -189,20 +193,23 @@ node tools/screenshots.mjs --out /tmp/avo-shots [--only home-en] [--views deskto
 ```
 
 It takes the product pages at 1440 (desktop), 1280 (laptop), 820 (tablet),
-390 (phone) and 320 px (small), Avo's terms and privacy and Avo Hub's
+390 (phone) and 320 px (small), the guides too, Avo's terms and privacy and Avo Hub's
 pricing and policies at 1440 and 390 (also opened from an app's sign-in, and from an old address with
 `?lang=id`), in both languages.
 
 ## Search engines and link previews
 
 Each page leads with the phrase people search for, in its title (at most 60
-characters, ending with the slogan), its description (120 to 160) and its
-headline: **Android emulator for Mac** / **Emulator Android untuk Mac** on
-the home page, **Mirror Android to Mac** / **Mirror HP Android ke Mac** on
-/hub. Section headings and the questions cover the rest (Apple silicon from
-M1 to M4, games with keys and mouse, BlueStacks, Phone Link on the Mac,
-scrcpy, AirDroid), saying only what the apps do; keep it that way when the
-wording changes.
+characters, ending with the app's name; the policies' end with the slogan),
+its description (120 to 160) and its headline: **Android emulator for Mac** /
+**Emulator Android untuk Mac** on the home page, **Mirror and control Android
+from Mac** / **Mirror dan kontrol HP Android dari Mac** on /hub. Section
+headings and the questions cover the rest (Apple silicon from M1 to M5, games
+with keys and mouse, BlueStacks, Phone Link on the Mac, scrcpy, AirDroid),
+saying only what the apps do; keep it that way when the wording changes. The
+Indonesian pages say "HP Android" where people would search for it and
+"ponsel" elsewhere. "Lightweight" ("ringan") always comes with what it is
+about: the app's download, never a comparison nobody has measured.
 
 The build gives every page a canonical link, `hreflang` alternates (en, id,
 x-default), Open Graph and Twitter cards with the images in
@@ -210,14 +217,42 @@ x-default), Open Graph and Twitter cards with the images in
 graph: the organisation, the website, the page, the app (Avo, or Avo Hub
 with Free and Pro at its launch and standard prices) with its feature list,
 the page's questions as a FAQPage (links in the answers as full
-addresses), and a breadcrumb on Avo's policies (Avo › the policy), on /hub
-and on its pricing and policy pages (Avo › Avo Hub › the page; the pricing
-page also carries Avo Hub's offers, a policy the day it last changed). `sitemap.xml`
-lists both languages of each page with their alternates, screenshots and
-the date of the last commit that changed them (so the workflow checks out
-the whole history); `robots.txt` points to it; `llms.txt` describes both
-apps in plain text. The first screen's picture is preloaded (AVIF) along
-with the two typefaces. The 404 page is `noindex`.
+addresses), a guide as an Article, and a breadcrumb on Avo's policies and
+guides (Avo › the page), on /hub and on its pricing, policies and guides
+(Avo › Avo Hub › the page; the pricing page also carries Avo Hub's offers, a
+policy the day it last changed). `sitemap.xml` lists both languages of each
+page with their alternates, screenshots and when they last changed: the day a
+guide or a policy says itself, for the others the last commit that touched
+their template or wording (so the workflow checks out the whole history);
+`robots.txt` points to it; `llms.txt` describes both apps and lists the guides
+in plain text. The first screen's picture is preloaded (AVIF) along
+with the two typefaces. The 404 page is `noindex` and names no address.
+
+### Guides
+
+A guide answers one thing people search for, on a page of its own: a light
+Android emulator, an alternative to BlueStacks and MuMuPlayer, running Android
+apps, and for Avo Hub controlling the phone, scrcpy and notifications. Every
+page's footer lists them all, and each names the others.
+
+- Its address, app and token are in `PAGES` in `tools/build.mjs`; its words are
+  `src/guides/<text>.json`: `published`, `updated` (change it with the text: the
+  page, the sitemap and the structured data show it), `picture` (one of
+  `PICTURES`) and, in each language, `name` (menus and lists), `blurb` (under
+  links to it), `title`, `description`, `heading`, `lead`, `pictureAlt`,
+  `sections` and `questions`. The build refuses a guide whose languages differ
+  in shape.
+- A section's `body` is a list of blocks: a paragraph (a string), a list (an
+  array), `steps`, `figures`, `table` (`caption`, `head`, `rows`; Avo's own
+  column or row is set apart), `picture` with `alt` and `caption`, or `note`.
+  Text takes `[words](address)`, `` `code` `` and placeholders: every token the
+  wording has, each guide's own (`{lightGuide}`…), `{version}`, `{size}`,
+  `{hubVersion}`, and Pro's price in force (`{proFirstMonth}`…), so a release or
+  a price change needs no edit here.
+- Everything about another product carries its source in a `note` right under
+  it, and a table the day it was checked. Nothing unmeasured is claimed, and a
+  new guide needs a question of its own: two pages for one question compete
+  with each other.
 
 ## Deploy
 

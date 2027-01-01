@@ -270,31 +270,11 @@
     </div>
   </section>
 
-  <section class="cta cta-hub" id="get" aria-labelledby="get-title">
-    <div class="wrap cta-grid cta-grid-hub">
-      <div class="cta-copy">
-        <h2 id="get-title" class="h-display">{{h:hubGetTitle}}</h2>
-        <p class="lead">{{h:hubGetText}}</p>
-{{h:hubGetCtas}}
-      </div>
-      <ul class="cta-links">
-        <li><a href="{{v:hubPricingUrl}}">{{t:hub.pricing.full}}</a></li>
-        <li><a href="{{v:hubTermsUrl}}">{{t:hub.pricing.terms}}</a></li>
-        <li><a href="{{v:hubPrivacyUrl}}">{{t:hub.pricing.privacy}}</a></li>
-        <li><a href="{{v:hubRefundsUrl}}">{{t:hub.pricing.refund}}</a></li>
-      </ul>
-    </div>
-  </section>
+{{> closing-hub}}
 
 </main>
 {{> footer}}
-<dialog class="lightbox" data-lightbox aria-label="{{a:ui.lightbox}}" data-zoom-label="{{a:ui.zoom}}">
-  <div class="lightbox-scrim" data-lightbox-scrim></div>
-  <figure class="lightbox-figure" data-lightbox-figure>
-    <figcaption class="lightbox-caption" data-lightbox-caption></figcaption>
-  </figure>
-  <button class="lightbox-close" type="button" data-lightbox-close autofocus><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg><span class="visually-hidden">{{t:ui.close}}</span></button>
-</dialog>
+{{> lightbox}}
 <script type="module" src="{{v:root}}assets/js/site.js?v={{v:jsVersion}}"></script>
 </body>
 </html>

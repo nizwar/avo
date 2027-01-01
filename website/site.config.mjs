@@ -23,7 +23,7 @@ export default {
     // The disk image itself, so the button downloads at once. Update with each release.
     downloadUrl: 'https://github.com/nizwar/avo/releases/download/v1.3.0/Avo-1.3.0-b133.dmg',
     // The disk image's size as visitors read it, next to the button. Update with each release.
-    size: '27 MB',
+    size: '28 MB',
   },
 
   // Avo Hub, Avo's sibling app that connects the phone in your pocket, has a

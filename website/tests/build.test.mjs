@@ -7,16 +7,17 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { AVO_PAGES, build, HUB_PAGES } from '../tools/build.mjs';
+import { AVO_PAGES, build, GUIDES, HUB_PAGES } from '../tools/build.mjs';
 import site from '../site.config.mjs';
 import { isAppSignIn, keepBack, languageMove, priceList, wayBack } from '../src/assets/js/hub-pages.js';
 
 let out;
-// The product pages, Avo's policies, Avo Hub's pricing and policies, then the 404 page.
+// The product pages, the guides, Avo's policies, Avo Hub's pricing and policies, then the 404 page.
 const PRODUCT = ['index.html', 'id/index.html', 'hub/index.html', 'id/hub/index.html'];
 const AVO = AVO_PAGES.flatMap((name) => [`${name}/index.html`, `id/${name}/index.html`]);
 const HUB = HUB_PAGES.flatMap((name) => [`hub/${name}/index.html`, `id/hub/${name}/index.html`]);
-const PAGES = [...PRODUCT, ...AVO, ...HUB, '404.html'];
+const GUIDE = GUIDES.flatMap((guide) => [`${guide.paths.en}index.html`, `${guide.paths.id}index.html`]);
+const PAGES = [...PRODUCT, ...GUIDE, ...AVO, ...HUB, '404.html'];
 const INDEXED = PAGES.filter((p) => p !== '404.html');
 const read = (rel) => readFileSync(path.join(out, rel), 'utf8');
 const meta = (html, attr, name) => html.match(new RegExp(`<meta ${attr}="${name.replace(/[.:]/g, '\\$&')}" content="([^"]*)">`))?.[1];
@@ -45,7 +46,12 @@ test('every page exists in both languages with the right lang and alternates', (
     const html = read(page);
     assert.match(html, /<link rel="alternate" hreflang="en" href="https:\/\/[^"]+">/, page);
     assert.match(html, /<link rel="alternate" hreflang="id" href="https:\/\/[^"]+\/id\/[^"]*">/, page);
-    assert.match(html, /<link rel="alternate" hreflang="x-default" href="https:\/\/avodroid\.com\/(hub\/((pricing|terms|privacy|refunds)\/)?|(terms|privacy)\/)?">/, page);
+    assert.match(html, /<link rel="alternate" hreflang="x-default" href="https:\/\/avodroid\.com\/(?!id\/)([a-z-]+\/){0,2}">/, page);
+    // The two languages of a page name each other, and themselves.
+    const alternates = (from) => Object.fromEntries([...read(from).matchAll(/hreflang="(en|id)" href="https:\/\/avodroid\.com\/([^"]*)"/g)].map(([, lang, at]) => [lang, `${at}index.html`]));
+    const { en, id } = alternates(page);
+    assert.ok([en, id].includes(page), `${page}: names itself`);
+    assert.deepEqual([alternates(en), alternates(id)], [{ en, id }, { en, id }], `${page}: both languages agree`);
     assert.match(html, /<meta property="og:image" content="https:\/\/[^"]+\.jpg">/, page);
     assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self';/, page);
   }
@@ -58,7 +64,9 @@ test('the slogan opens both pages and closes every page, in both languages', () 
   for (const page of INDEXED) {
     const html = read(page);
     const slogan = SLOGAN[langOf(page)];
-    assert.ok(html.match(/<title>([^<]+)<\/title>/)[1].endsWith(` · ${slogan.slice(0, -1)}`), `${page}: the title ends with the slogan`);
+    // A title people can find in search ends with the app's name, a policy's with the slogan.
+    const ending = [...PRODUCT, ...GUIDE].includes(page) ? (page.replace(/^id\//, '').startsWith('hub/') ? ' | Avo Hub' : ' | Avo') : ` · ${slogan.slice(0, -1)}`;
+    assert.ok(html.match(/<title>([^<]+)<\/title>/)[1].endsWith(ending), `${page}: the title ends with "${ending}"`);
     assert.doesNotMatch(html, /Android at heart|Jiwa Android/, `${page}: the old slogan is gone`);
   }
   for (const page of PRODUCT) {
@@ -67,7 +75,7 @@ test('the slogan opens both pages and closes every page, in both languages', () 
     // Over the headline, never inside it: the headline says what the app is.
     assert.equal(text(html.match(/<p class="hero-eyebrow">([\s\S]*?)<\/p>\s*<h1 /)?.[1] ?? ''), slogan, page);
     assert.ok(meta(html, 'property', 'og:title').endsWith(slogan), `${page}: share card`);
-    assert.equal(ofType(jsonLd(html), 'SoftwareApplication')[0].slogan, slogan, page);
+    assert.equal(ofType(jsonLd(html), 'Organization')[0].slogan, slogan, page);
   }
   for (const page of PAGES) assert.match(read(page), new RegExp(`<p class="footer-slogan" lang="(en|id)">(${SLOGAN.en}|${SLOGAN.id})</p>`.replace(/\./g, '\\.')), page);
   // Never Apple's name in the slogan, nor a claim to be part of Apple's own.
@@ -82,14 +90,16 @@ test('each page leads with what people search for: title, description and headli
   assert.equal(h1('id/index.html'), 'Emulator Android untuk Mac.');
   assert.equal(h1('hub/index.html'), 'Your Android phone, on your Mac.');
   assert.equal(h1('id/hub/index.html'), 'Ponsel Android kamu, langsung di Mac.');
-  assert.match(title('index.html'), /^Android Emulator for Mac \| Avo · /);
-  assert.match(title('id/index.html'), /^Emulator Android untuk Mac \| Avo · /);
-  assert.match(title('hub/index.html'), /^Mirror Android to Mac \| Avo Hub · /);
-  assert.match(title('id/hub/index.html'), /^Mirror HP Android ke Mac \| Avo Hub · /);
-  assert.match(description('index.html'), /^Android emulator for Mac with Apple silicon, M1 to M4/);
-  assert.match(description('id/index.html'), /^Emulator Android untuk Mac dengan chip Apple, M1 sampai M4/);
+  assert.match(title('index.html'), /^Free Android Emulator for Mac, M1 and Newer \| /);
+  assert.match(title('id/index.html'), /^Emulator Android Gratis untuk Mac M1 ke Atas \| /);
+  assert.match(title('hub/index.html'), /^Mirror and Control Android from Mac \| /);
+  assert.match(title('id/hub/index.html'), /^Mirror dan Kontrol HP Android dari Mac \| /);
+  // "Lightweight" always with what it is about: the app's size, as the download says it.
+  const { size } = site.release;
+  assert.match(description('index.html'), new RegExp(`lightweight Android emulator for Mac with Apple silicon: a ${size} app`));
+  assert.match(description('id/index.html'), new RegExp(`emulator Android ringan untuk Mac dengan chip Apple: aplikasi ${size}`));
   assert.match(description('hub/index.html'), /^Mirror your Android phone to your Mac and control it/);
-  assert.match(description('id/hub/index.html'), /^Mirror dan kendalikan HP Android dari Mac/);
+  assert.match(description('id/hub/index.html'), /^Mirror dan kontrol HP Android dari Mac/);
   // The pages link to each other with words that say where they lead.
   assert.match(read('index.html'), /<a class="btn btn-secondary" href="hub\/">Mirror your phone with Avo Hub/);
   assert.match(read('hub/index.html'), /<a class="btn btn-secondary" href="\.\.\/">Get Avo, the free Android emulator/);
@@ -138,7 +148,7 @@ test('structured data: the organisation, the site, each app, its questions and t
   // The questions in the data are the questions on the page.
   const faq = ofType(home, 'FAQPage')[0];
   const summaries = [...read('index.html').matchAll(/<summary>([\s\S]*?)<span class="faq-sign"/g)].map(([, q]) => text(q));
-  assert.equal(faq.mainEntity.length, 10);
+  assert.equal(faq.mainEntity.length, 11);
   assert.deepEqual(faq.mainEntity.map((q) => q.name), summaries);
   assert.ok(ofType(home, 'Organization')[0].slogan);
   assert.ok(avo.featureList.length >= 5);
@@ -194,6 +204,52 @@ test('the sitemap lists every page with its languages and screenshots; robots po
   }
   for (const loc of sitemap.matchAll(/<image:loc>https:\/\/avodroid\.com\/([^<]+)<\/image:loc>/g)) assert.ok(existsSync(path.join(out, loc[1])), loc[1]);
   assert.match(read('robots.txt'), /^Sitemap: https:\/\/avodroid\.com\/sitemap\.xml$/m);
+  // A policy and a guide are as new as they say on the page, whatever else changed.
+  const lastmod = (page) => urls.find((body) => body.includes(`<loc>https://avodroid.com/${page}</loc>`)).match(/<lastmod>([^<]+)/)[1];
+  assert.equal(lastmod('terms/'), site.legal.updated);
+  assert.equal(lastmod('hub/refunds/'), site.hub.legal.updated);
+  // The 404 page says noindex, so nothing may keep a crawler from reading that, and it stands for no address.
+  assert.doesNotMatch(read('robots.txt'), /404/);
+  assert.doesNotMatch(read('404.html'), /rel="(canonical|alternate)"/);
+});
+
+test('the guides: one question each, answered on a page of its own, dated, with the sources of every comparison', () => {
+  assert.ok(GUIDES.length >= 6);
+  for (const guide of GUIDES) {
+    for (const lang of ['en', 'id']) {
+      const page = `${guide.paths[lang]}index.html`;
+      const html = read(page);
+      const data = jsonLd(html);
+      const source = JSON.parse(readFileSync(new URL(`../src/guides/${guide.text}.json`, import.meta.url), 'utf8'));
+      const h1 = text(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]);
+      assert.ok(h1.length <= 44 && h1.endsWith('.'), `${page}: "${h1}" fits two lines on a phone`);
+      const [article] = ofType(data, 'Article');
+      assert.equal(`${article.headline}.`, h1, page);
+      assert.deepEqual([article.datePublished, article.dateModified], [source.published, source.updated], page);
+      assert.equal(article.about['@id'], `https://avodroid.com/${guide.guide === 'hub' ? 'hub/#avo-hub' : '#avo'}`, page);
+      const crumbs = ofType(data, 'BreadcrumbList')[0].itemListElement;
+      assert.deepEqual(crumbs.map((c) => c.name), ['Avo', ...(guide.guide === 'hub' ? ['Avo Hub'] : []), source[lang].name], page);
+      assert.equal(crumbs.at(-1).item, `https://avodroid.com/${guide.paths[lang]}`, page);
+      const summaries = [...html.matchAll(/<summary>([\s\S]*?)<span class="faq-sign"/g)].map(([, q]) => text(q));
+      assert.ok(summaries.length >= 3, `${page}: questions`);
+      assert.deepEqual(ofType(data, 'FAQPage')[0].mainEntity.map((q) => q.name), summaries, page);
+      assert.match(html, /<picture>[\s\S]*?fetchpriority="high"/, `${page}: its picture first`);
+      // A comparison says when it was checked, and where from, right under it.
+      for (const [, table, after] of html.matchAll(/<div class="guide-table"([\s\S]*?)<\/div>([\s\S]{0,1500})/g)) {
+        if (!table.includes('is-own')) continue; // no other product in it
+        assert.match(table, /<caption[^>]*>[^<]*(January|Januari) [^<]*20\d\d/, `${page}: a table's date`);
+        assert.match(after.trimStart(), /^<p class="guide-note">[\s\S]*?href="https:/, `${page}: a table's sources`);
+      }
+      // Never a race nobody has run: people may ask, the page may not claim.
+      const said = text(html.replace(/<(script|summary)\b[\s\S]*?<\/\1>/g, ''));
+      assert.doesNotMatch(said, /\b(faster|lighter|quicker|smoother) than\b|\blebih (cepat|ringan|mulus|hemat) (dari|daripada|dibanding)\b/i, page);
+      // Every page in its language leads to it.
+      for (const other of PAGES.filter((p) => p !== '404.html' && langOf(p) === lang)) {
+        assert.match(read(other).match(/<footer[\s\S]*<\/footer>/)[0], new RegExp(`href="[^"]*${guide.paths[lang]}"`), `${other}: links to ${page}`);
+      }
+      assert.ok(read('llms.txt').includes(`(https://avodroid.com/${guide.paths.en})`), page);
+    }
+  }
 });
 
 test('llms.txt describes both apps plainly, with their pages and prices', () => {

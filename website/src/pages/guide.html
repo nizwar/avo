@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="{{v:lang}}">
+<head>
+{{> head}}
+</head>
+<body class="page page-guide" data-launch-ends="{{v:launchEndsAt}}">
+{{> sprite}}
+{{> header}}
+<main id="main" class="guide">
+  <div class="wrap">
+    <!-- What the page answers, and the app's own window, on the first screen. -->
+    <header class="guide-head">
+      <div class="guide-copy">
+        <nav class="guide-crumbs" aria-label="{{a:guide.crumbs}}">
+          <ol>
+            <li><a href="{{v:guideParentHref}}">{{v:guideParentName}}</a></li>
+            <li aria-current="page">{{v:guideName}}</li>
+          </ol>
+        </nav>
+        <h1 class="h-display guide-title">{{v:guideHeading}}</h1>
+        <p class="lead">{{h:guideLead}}</p>
+        <div class="guide-get">
+{{h:guideCtas}}
+        </div>
+      </div>
+      <div class="guide-stage">
+        <div class="window" data-zoom>{{h:guidePicture}}</div>
+      </div>
+    </header>
+
+    <!-- The sections listed beside the text on wide screens. -->
+    <div class="guide-layout">
+      <nav class="guide-toc" aria-labelledby="guide-toc-title">
+        <p id="guide-toc-title" class="legal-toc-title">{{t:hubLegal.toc}}</p>
+        <ol>
+{{h:guideToc}}
+        </ol>
+        <p class="guide-checked">{{v:guideChecked}}</p>
+      </nav>
+      <div class="guide-body">
+{{h:guideSections}}
+      </div>
+    </div>
+
+    <section class="guide-questions" id="questions" aria-labelledby="questions-title">
+      <div class="faq-grid">
+        <h2 id="questions-title" class="h-sub faq-title">{{t:guide.questions}}</h2>
+        <div class="faq-list">
+{{h:faqItems}}
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-more" aria-labelledby="more-title">
+      <div class="faq-grid">
+        <h2 id="more-title" class="h-sub">{{t:guide.more}}</h2>
+        <ul class="guide-more-list">
+{{h:moreGuides}}
+        </ul>
+      </div>
+    </section>
+  </div>
+{{> guide-closing}}
+</main>
+{{> footer}}
+{{> lightbox}}
+<script type="module" src="{{v:root}}assets/js/site.js?v={{v:jsVersion}}"></script>
+</body>
+</html>
