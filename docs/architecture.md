@@ -173,7 +173,10 @@ meanwhile is dropped, and a daemon that falls behind skips presents, never a
 swapchain. A window nobody sees (minimized, covered, on another Space, and
 not recorded: the shim's `setDisplayVisible`) gets no copies after its first
 frame, which at 1080×2400 and 120 Hz saves over 1 GB/s; shown again, it gets
-the newest frame at once.
+the newest frame at once. What a window says of itself goes through the
+daemon one at a time, in the order it said it (`ClientConnection`): a window
+covered and shown again within a millisecond must not end up as hidden, or
+its picture stays as it was, through every resize.
 
 Frames are presented as they arrive, at whatever rate Android draws, up to
 120 Hz (engine.md, "Refresh rate"). While Android draws above 60 Hz, the

@@ -6,6 +6,15 @@ number (`CFBundleVersion`) that only goes up; see
 [docs/versioning.md](docs/versioning.md). Releases up to build 113 were
 named "Preview N".
 
+## Unreleased
+
+### Fixed
+
+- A window that was covered and shown again at the same moment could keep an
+  old picture, blurred at the edges once its size changed: the app went on
+  and took every click, but nothing new showed until the window was covered
+  again or closed.
+
 ## 1.3.0 (build 133)
 
 ### New

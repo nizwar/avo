@@ -107,6 +107,37 @@ import Testing
         #expect(delivered.descriptions.suffix(2) == ["first 10", "present 10 1 6"])
     }
 
+    /// A window resized while nobody sees it gets nothing either, however
+    /// often (its display changes size in place, and stays hidden); shown
+    /// again, it gets the newest size and frame at once.
+    @Test func aWindowResizedWhileHiddenShowsItsNewSize() throws {
+        let files = try (0..<3).map { _ in try EngineFrames() }
+        defer {
+            for file in files {
+                try? file.handle.close()
+                try? FileManager.default.removeItem(at: file.url)
+            }
+        }
+        let delivered = Delivered()
+        let bridge = FrameBridge { delivered.add($0) }
+        bridge.assign(scanout: 0, to: 9)
+        bridge.handle("frames 0 1 2 2 8 0 \(files[0].url.path)")
+        try files[0].publish(1)
+        bridge.handle("frame 0 1")
+        #expect(delivered.descriptions == ["surfaces 9 3", "present 9 0 1", "first 9"])
+        bridge.setVisible(9, visible: false)
+        for (generation, file) in files.enumerated().dropFirst() {
+            bridge.handle("frames 0 \(generation + 1) 2 2 8 0 \(file.url.path)")
+            for sequence in 1...2 {
+                try file.publish(UInt64(sequence))
+                bridge.handle("frame 0 \(sequence)")
+            }
+        }
+        #expect(delivered.descriptions.count == 3)
+        bridge.setVisible(9, visible: true)
+        #expect(delivered.descriptions.suffix(2) == ["surfaces 9 3", "present 9 0 2"])
+    }
+
     // MARK: Helpers
 
     private static func describe(_ delivery: FrameDelivery?) -> String {

@@ -4,6 +4,7 @@ import AvoKit
 import AvoProtocol
 import AvoTestSupport
 import Foundation
+import Security
 import Testing
 @testable import AvoDaemonCore
 
@@ -31,6 +32,16 @@ import Testing
                 }
             }
             return try AvoXPC.decode(DaemonHello.self, from: data)
+        }
+
+        func openDisplay(_ request: OpenDisplayRequest) async throws -> UInt32 {
+            let request = AvoXPC.encode(request)
+            let data: Data = try await withCheckedThrowingContinuation { continuation in
+                daemon.openDisplay(request) { data, error in
+                    if let data { continuation.resume(returning: data) } else { continuation.resume(throwing: error ?? AvoError.unauthorizedCaller) }
+                }
+            }
+            return try AvoXPC.decode(OpenDisplayReply.self, from: data).displayID
         }
 
         func status() async -> Data {
@@ -118,6 +129,47 @@ import Testing
         #expect(AvoXPC.avoError(error) == .startCalledOff)
         #expect(error.localizedDescription == "Android was stopped before it was ready.")
         #expect(AvoError.reported(CancellationError()) == .startCalledOff)
+    }
+
+    /// A window covered and shown again at once says so twice in a row: both
+    /// reach Android's side in that order. The other way round the window
+    /// counted as hidden while on screen, and its picture froze until it was
+    /// closed, whatever its size became.
+    @Test func aWindowsStatesKeepTheirOrder() async throws {
+        let package = "org.fdroid.fdroid"
+        let harness = try Harness(apps: [FakeBridgeAgent.app(package, label: "F-Droid")])
+        defer { harness.cleanUp() }
+        await harness.core.start()
+        let (panel, _) = await harness.connect(.controlPanel)
+        try await harness.core.startVM(client: panel)
+        #expect(await harness.waitForShims(1))
+        // This process stands for the app's shim: its hash is the pinned one.
+        var code: SecCode?
+        SecCodeCopySelf([], &code)
+        var record = try #require(await harness.core.registry.record(package))
+        record.shortcuts.shimCDHash = CallerPolicy.cdhash(try #require(code))
+        await harness.core.registry.update(record)
+        let (service, listener) = Self.service(harness)
+        _ = service
+        let peer = try Peer(listener)
+        defer { peer.connection.invalidate() }
+        _ = try await peer.hello(.shim(package: package))
+        let display = try await peer.openDisplay(OpenDisplayRequest(package: package, width: 824, height: 1784, dpi: 320))
+
+        let sent = (0..<400).map { $0 % 2 == 1 }
+        for visible in sent { peer.daemon.setDisplayVisible(display, visible: visible) }
+        let received = {
+            await harness.agent.requests { payload -> Bool? in
+                if case .setDisplayVisibility(let request) = payload { request.visible } else { nil }
+            }
+        }
+        #expect(await eventually { await received().count == sent.count })
+        #expect(await received() == sent)
+        #expect(await harness.core.appActivity()[package] == .open)
+        // Its blue light: hidden, then in the background, not minimized.
+        peer.daemon.setDisplayVisible(display, visible: false)
+        for inBackground in sent { peer.daemon.setDisplayInBackground(display, inBackground: inBackground) }
+        #expect(await eventually { await harness.core.appActivity()[package] == .background })
     }
 
     /// ADB's failures reach the user in plain words (a file dropped on a

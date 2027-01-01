@@ -151,6 +151,16 @@ final class ClientConnection: NSObject, AvoDaemonXPC, @unchecked Sendable {
     /// for the Mac clipboard, and its key release must not reach Android
     /// first (the key would stay down and repeat).
     private let input = AsyncStream<Data>.makeStream()
+    /// What the client says of its windows, one at a time and in order too,
+    /// each once Android's side has the one before. A window covered and
+    /// shown again at once says both within a millisecond; the other way
+    /// round it would count as hidden while on screen, and get no frame
+    /// until it is covered again or closed (FrameBridge.setVisible).
+    private let windowStates = AsyncStream<WindowState>.makeStream()
+    private enum WindowState: Sendable {
+        case visible(UInt32, Bool)
+        case inBackground(UInt32, Bool)
+    }
     /// A connection says hello once: its code requirement is set then (`authorize`).
     private let helloLock = NSLock()
     private var saidHello = false
@@ -169,10 +179,21 @@ final class ClientConnection: NSObject, AvoDaemonXPC, @unchecked Sendable {
         super.init()
         let (records, core, id) = (input.stream, service.core, self.id)
         Task { for await record in records { await core.sendInput(record, client: id) } }
+        let states = windowStates.stream
+        Task {
+            for await state in states {
+                switch state {
+                case let .visible(display, visible): await core.setDisplayVisible(display, visible: visible, client: id)
+                case let .inBackground(display, inBackground):
+                    await core.setDisplayInBackground(display, inBackground: inBackground, client: id)
+                }
+            }
+        }
     }
 
     deinit {
         input.continuation.finish()
+        windowStates.continuation.finish()
     }
 
     private var isAdmitted: Bool { helloLock.withLock { admitted } }
@@ -558,12 +579,12 @@ final class ClientConnection: NSObject, AvoDaemonXPC, @unchecked Sendable {
 
     func setDisplayVisible(_ displayID: UInt32, visible: Bool) {
         guard isAdmitted else { return }
-        Task { [self] in await core.setDisplayVisible(displayID, visible: visible, client: id) }
+        windowStates.continuation.yield(.visible(displayID, visible))
     }
 
     func setDisplayInBackground(_ displayID: UInt32, inBackground: Bool) {
         guard isAdmitted else { return }
-        Task { [self] in await core.setDisplayInBackground(displayID, inBackground: inBackground, client: id) }
+        windowStates.continuation.yield(.inBackground(displayID, inBackground))
     }
 
     func focusDisplay(_ displayID: UInt32) {
