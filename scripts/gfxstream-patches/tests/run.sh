@@ -3,6 +3,9 @@
 # - sequence_gate_test: SequenceGate (0001) on its own, also under
 #   ThreadSanitizer: commands in order, the guest-lock deadlock let go after
 #   the wait, numbers a decoder holds never skipped, a long command no gap.
+# - yv12_stride_test: Vulkan YV12 row-stride alignment (0004) in
+#   getFormatTransferInfo and end-to-end MoltenVK GPU upload/readback across
+#   non-aligned dimensions (1918x1080, 720x1280, 854x480).
 # - renderer_smoke: the built renderer starts as avo-vmm starts it, with
 #   avo-vmm's Vulkan layer named to the loader, and offers its capability sets.
 #
@@ -31,6 +34,21 @@ clang++ -std=c++17 -O1 -g -fsanitize=thread -pthread -I "$GFXSTREAM/host/common/
 "$OUT/sequence_gate_tsan" >"$OUT/tsan.log" 2>&1 || { cat "$OUT/tsan.log"; exit 1; }
 if grep -q "ThreadSanitizer" "$OUT/tsan.log"; then cat "$OUT/tsan.log"; exit 1; fi
 echo "ok   no data races (ThreadSanitizer)"
+
+echo "== yv12 row stride"
+clang++ -std=c++17 -O2 -Wall -Wextra -Werror -Wno-missing-field-initializers \
+    -I "$GFXSTREAM/host" \
+    -I "$GFXSTREAM/host/include" \
+    -I "$GFXSTREAM/host/common/include" \
+    -I "$GFXSTREAM/host/vulkan" \
+    -I "$GFXSTREAM/common/logging/include" \
+    -I "$GFXSTREAM/third_party/vulkan/include" \
+    -o "$OUT/yv12_stride_test" \
+    "$HERE/yv12_stride_test.cpp" \
+    "$GFXSTREAM/host/vulkan/vk_format_utils.cpp" \
+    "$GFXSTREAM/host/common/guest_operations.cpp" \
+    "$GFXSTREAM/common/logging/logging.cpp"
+"$OUT/yv12_stride_test" "$RENDERER"
 
 echo "== renderer"
 # avo-vmm's layer and manifest (build.rs, astc.rs).
