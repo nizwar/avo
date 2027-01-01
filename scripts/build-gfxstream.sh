@@ -28,6 +28,11 @@
 #                                       its own, the GPU writing them straight
 #                                       into the shared frame memory, with no
 #                                       renderer lock held while it copies
+#   0004-yv12-vulkan-row-stride         aligns YV12 row strides in Vulkan
+#                                       transfers (32 B luma in minigbm, 16 B
+#                                       in goldfish, 16 B chroma) while
+#                                       keeping VkBufferImageCopy.imageExtent
+#                                       at the unpadded subresource bounds
 #
 # With them and avo-vmm's Vulkan layer (engine/hvf/vmm/layer), a guest could
 # run without Avo's guest layer; source.properties says so
@@ -59,7 +64,7 @@ VULKAN_VERSION=v1.4.365
 MOLTENVK_VERSION=v1.4.0
 MOLTENVK_SHA256=f4feaf6a4988352de8e6d49874ccc1cd6a45021e3cb476e8531bef7ecc73e93a
 # Bump with any change above or below: it keys avo-vmm's GPU shader cache.
-REVISION=avo.3
+REVISION=avo.4
 
 PATCH_SUM="$(cat "$PATCHES"/*.patch | shasum -a 256 | cut -c 1-12)"
 STAMP="$REVISION $GFXSTREAM_COMMIT $VULKAN_VERSION $MOLTENVK_VERSION $PATCH_SUM"

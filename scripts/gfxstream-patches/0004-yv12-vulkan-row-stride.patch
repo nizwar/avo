@@ -1,0 +1,325 @@
+diff --git a/host/vulkan/vk_format_utils.cpp b/host/vulkan/vk_format_utils.cpp
+index 6f3b569..628c61a 100644
+--- a/host/vulkan/vk_format_utils.cpp
++++ b/host/vulkan/vk_format_utils.cpp
+@@ -18,6 +18,7 @@
+ 
+ #include "gfxstream/common/logging.h"
+ #include "gfxstream/host/gfxstream_format.h"
++#include "gfxstream/host/guest_operations.h"
+ #include "vulkan/vk_enum_string_helper.h"
+ 
+ namespace gfxstream {
+@@ -29,6 +30,7 @@ struct FormatPlaneLayout {
+     uint32_t horizontalSubsampling = 1;
+     uint32_t verticalSubsampling = 1;
+     uint32_t sampleIncrementBytes = 0;
++    uint32_t strideAlignmentBytes = 1;
+     VkImageAspectFlags aspectMask = 0;
+ };
+ 
+@@ -176,25 +178,28 @@ const std::unordered_map<VkFormat, FormatPlaneLayouts>& getFormatPlaneLayoutsMap
+              }},
+             {VK_FORMAT_G8_B8_R8_3PLANE_420_UNORM,
+              {
+-                 .horizontalAlignmentPixels = 1,
++                 .horizontalAlignmentPixels = 16,
+                  .planeLayouts =
+                      {
+                          {
+                              .horizontalSubsampling = 1,
+                              .verticalSubsampling = 1,
+                              .sampleIncrementBytes = 1,
++                             .strideAlignmentBytes = 16,
+                              .aspectMask = VK_IMAGE_ASPECT_PLANE_0_BIT,
+                          },
+                          {
+                              .horizontalSubsampling = 2,
+                              .verticalSubsampling = 2,
+                              .sampleIncrementBytes = 1,
++                             .strideAlignmentBytes = 16,
+                              .aspectMask = VK_IMAGE_ASPECT_PLANE_1_BIT,
+                          },
+                          {
+                              .horizontalSubsampling = 2,
+                              .verticalSubsampling = 2,
+                              .sampleIncrementBytes = 1,
++                             .strideAlignmentBytes = 16,
+                              .aspectMask = VK_IMAGE_ASPECT_PLANE_2_BIT,
+                          },
+                      },
+@@ -416,8 +421,16 @@ bool getFormatTransferInfo(VkFormat format, VkExtent3D extent, TransferInfo* out
+         return false;
+     }
+ 
++    uint32_t horizontalAlignmentPixels = formatInfo->horizontalAlignmentPixels;
++    if (format == VK_FORMAT_G8_B8_R8_3PLANE_420_UNORM &&
++        get_gfxstream_guest_android_gralloc() == MINIGBM) {
++        // Luma stride is 32-byte aligned in minigbm and 16-byte aligned in
++        // goldfish gralloc (matching YUVConverter::getYUVOffsets and
++        // VirtioGpuResource::GetTransferSize).
++        horizontalAlignmentPixels = 32;
++    }
+     const uint32_t alignedWidth =
+-        alignToPower2(extent.width, formatInfo->horizontalAlignmentPixels);
++        alignToPower2(extent.width, horizontalAlignmentPixels);
+     const uint32_t alignedHeight = extent.height;
+     uint32_t cumulativeOffset = 0;
+ 
+@@ -427,12 +440,16 @@ bool getFormatTransferInfo(VkFormat format, VkExtent3D extent, TransferInfo* out
+         const uint32_t planeOffset = (formatInfo->packFunction || formatInfo->unpackFunction)
+                                          ? alignToPower2(cumulativeOffset, 4)
+                                          : cumulativeOffset;
+-        const uint32_t planeWidth = alignedWidth / planeInfo.horizontalSubsampling;
+-        const uint32_t planeHeight = alignedHeight / planeInfo.verticalSubsampling;
++        const uint32_t planeImageWidth =
++            (extent.width + planeInfo.horizontalSubsampling - 1) / planeInfo.horizontalSubsampling;
++        const uint32_t planeImageHeight =
++            (alignedHeight + planeInfo.verticalSubsampling - 1) / planeInfo.verticalSubsampling;
+         const uint32_t planeBpp = planeInfo.sampleIncrementBytes;
+-        const uint32_t planeStrideTexels = planeWidth;
+-        const uint32_t planeStrideBytes = planeStrideTexels * planeBpp;
+-        const uint32_t planeSize = planeHeight * planeStrideBytes * extent.depth;
++        const uint32_t planeStrideBytes =
++            alignToPower2((alignedWidth / planeInfo.horizontalSubsampling) * planeBpp,
++                          planeInfo.strideAlignmentBytes);
++        const uint32_t planeStrideTexels = planeStrideBytes / planeBpp;
++        const uint32_t planeSize = planeImageHeight * planeStrideBytes * extent.depth;
+ 
+         outTransferInfo->bufferImageCopies.emplace_back(VkBufferImageCopy{
+             .bufferOffset = planeOffset,
+@@ -453,8 +470,8 @@ bool getFormatTransferInfo(VkFormat format, VkExtent3D extent, TransferInfo* out
+                 },
+             .imageExtent =
+                 {
+-                    .width = planeWidth,
+-                    .height = planeHeight,
++                    .width = planeImageWidth,
++                    .height = planeImageHeight,
+                     .depth = extent.depth,
+                 },
+         });
+diff --git a/host/vulkan/vk_format_utils_unittest.cpp b/host/vulkan/vk_format_utils_unittest.cpp
+index bf6ba52..9a6c356 100644
+--- a/host/vulkan/vk_format_utils_unittest.cpp
++++ b/host/vulkan/vk_format_utils_unittest.cpp
+@@ -17,6 +17,8 @@
+ #include <gmock/gmock.h>
+ #include <gtest/gtest.h>
+ 
++#include "gfxstream/host/guest_operations.h"
++
+ namespace gfxstream {
+ namespace host {
+ namespace vk {
+@@ -239,6 +241,41 @@ TEST(VkFormatUtilsTest, GetTransferInfoYV12OrYV21) {
+                                         .baseArrayLayer = 0,
+                                         .layerCount = 1,
+                                     },
++                                .imageOffset =
++                                    {
++                                        .x = 0,
++                                        .y = 0,
++                                        .z = 0,
++                                    },
++                                    .imageExtent =
++                                        {
++                                            .width = 16,
++                                            .height = 16,
++                                            .depth = 1,
++                                        },
++                            })));
++}
++
++TEST(VkFormatUtilsTest, GetTransferInfoYV12NonAlignedWidth) {
++    const VkFormat format = VK_FORMAT_G8_B8_R8_3PLANE_420_UNORM;
++    const uint32_t width = 1918;
++    const uint32_t height = 1080;
++
++    TransferInfo transferInfo;
++    ASSERT_THAT(getFormatTransferInfo(format, {width, height, 1}, &transferInfo), IsTrue());
++    EXPECT_THAT(transferInfo.stagingBufferCopySize, Eq(3110400));
++    ASSERT_THAT(transferInfo.bufferImageCopies,
++                ElementsAre(EqsVkBufferImageCopy(VkBufferImageCopy{
++                                .bufferOffset = 0,
++                                .bufferRowLength = 1920,
++                                .bufferImageHeight = 0,
++                                .imageSubresource =
++                                    {
++                                        .aspectMask = VK_IMAGE_ASPECT_PLANE_0_BIT,
++                                        .mipLevel = 0,
++                                        .baseArrayLayer = 0,
++                                        .layerCount = 1,
++                                    },
+                                 .imageOffset =
+                                     {
+                                         .x = 0,
+@@ -247,13 +284,166 @@ TEST(VkFormatUtilsTest, GetTransferInfoYV12OrYV21) {
+                                     },
+                                 .imageExtent =
+                                     {
+-                                        .width = 16,
+-                                        .height = 16,
++                                        .width = 1918,
++                                        .height = 1080,
++                                        .depth = 1,
++                                    },
++                            }),
++                            EqsVkBufferImageCopy(VkBufferImageCopy{
++                                .bufferOffset = 2073600,
++                                .bufferRowLength = 960,
++                                .bufferImageHeight = 0,
++                                .imageSubresource =
++                                    {
++                                        .aspectMask = VK_IMAGE_ASPECT_PLANE_1_BIT,
++                                        .mipLevel = 0,
++                                        .baseArrayLayer = 0,
++                                        .layerCount = 1,
++                                    },
++                                .imageOffset =
++                                    {
++                                        .x = 0,
++                                        .y = 0,
++                                        .z = 0,
++                                    },
++                                .imageExtent =
++                                    {
++                                        .width = 959,
++                                        .height = 540,
++                                        .depth = 1,
++                                    },
++                            }),
++                            EqsVkBufferImageCopy(VkBufferImageCopy{
++                                .bufferOffset = 2592000,
++                                .bufferRowLength = 960,
++                                .bufferImageHeight = 0,
++                                .imageSubresource =
++                                    {
++                                        .aspectMask = VK_IMAGE_ASPECT_PLANE_2_BIT,
++                                        .mipLevel = 0,
++                                        .baseArrayLayer = 0,
++                                        .layerCount = 1,
++                                    },
++                                .imageOffset =
++                                    {
++                                        .x = 0,
++                                        .y = 0,
++                                        .z = 0,
++                                    },
++                                .imageExtent =
++                                    {
++                                        .width = 959,
++                                        .height = 540,
+                                         .depth = 1,
+                                     },
+                             })));
+ }
+ 
++TEST(VkFormatUtilsTest, GetTransferInfoYV12MinigbmVsGoldfish720) {
++    const VkFormat format = VK_FORMAT_G8_B8_R8_3PLANE_420_UNORM;
++    const uint32_t width = 720;
++    const uint32_t height = 1280;
++    const GrallocImplementation prevGralloc = get_gfxstream_guest_android_gralloc();
++
++    set_gfxstream_guest_android_gralloc(MINIGBM);
++    TransferInfo minigbmInfo;
++    ASSERT_THAT(getFormatTransferInfo(format, {width, height, 1}, &minigbmInfo), IsTrue());
++    EXPECT_THAT(minigbmInfo.stagingBufferCopySize, Eq(1413120));
++    ASSERT_THAT(minigbmInfo.bufferImageCopies,
++                ElementsAre(EqsVkBufferImageCopy(VkBufferImageCopy{
++                                .bufferOffset = 0,
++                                .bufferRowLength = 736,
++                                .bufferImageHeight = 0,
++                                .imageSubresource =
++                                    {
++                                        .aspectMask = VK_IMAGE_ASPECT_PLANE_0_BIT,
++                                        .mipLevel = 0,
++                                        .baseArrayLayer = 0,
++                                        .layerCount = 1,
++                                    },
++                                .imageOffset = {0, 0, 0},
++                                .imageExtent = {720, 1280, 1},
++                            }),
++                            EqsVkBufferImageCopy(VkBufferImageCopy{
++                                .bufferOffset = 942080,
++                                .bufferRowLength = 368,
++                                .bufferImageHeight = 0,
++                                .imageSubresource =
++                                    {
++                                        .aspectMask = VK_IMAGE_ASPECT_PLANE_1_BIT,
++                                        .mipLevel = 0,
++                                        .baseArrayLayer = 0,
++                                        .layerCount = 1,
++                                    },
++                                .imageOffset = {0, 0, 0},
++                                .imageExtent = {360, 640, 1},
++                            }),
++                            EqsVkBufferImageCopy(VkBufferImageCopy{
++                                .bufferOffset = 1177600,
++                                .bufferRowLength = 368,
++                                .bufferImageHeight = 0,
++                                .imageSubresource =
++                                    {
++                                        .aspectMask = VK_IMAGE_ASPECT_PLANE_2_BIT,
++                                        .mipLevel = 0,
++                                        .baseArrayLayer = 0,
++                                        .layerCount = 1,
++                                    },
++                                .imageOffset = {0, 0, 0},
++                                .imageExtent = {360, 640, 1},
++                            })));
++
++    set_gfxstream_guest_android_gralloc(GOLDFISH_GRALLOC);
++    TransferInfo goldfishInfo;
++    ASSERT_THAT(getFormatTransferInfo(format, {width, height, 1}, &goldfishInfo), IsTrue());
++    EXPECT_THAT(goldfishInfo.stagingBufferCopySize, Eq(1392640));
++    ASSERT_THAT(goldfishInfo.bufferImageCopies,
++                ElementsAre(EqsVkBufferImageCopy(VkBufferImageCopy{
++                                .bufferOffset = 0,
++                                .bufferRowLength = 720,
++                                .bufferImageHeight = 0,
++                                .imageSubresource =
++                                    {
++                                        .aspectMask = VK_IMAGE_ASPECT_PLANE_0_BIT,
++                                        .mipLevel = 0,
++                                        .baseArrayLayer = 0,
++                                        .layerCount = 1,
++                                    },
++                                .imageOffset = {0, 0, 0},
++                                .imageExtent = {720, 1280, 1},
++                            }),
++                            EqsVkBufferImageCopy(VkBufferImageCopy{
++                                .bufferOffset = 921600,
++                                .bufferRowLength = 368,
++                                .bufferImageHeight = 0,
++                                .imageSubresource =
++                                    {
++                                        .aspectMask = VK_IMAGE_ASPECT_PLANE_1_BIT,
++                                        .mipLevel = 0,
++                                        .baseArrayLayer = 0,
++                                        .layerCount = 1,
++                                    },
++                                .imageOffset = {0, 0, 0},
++                                .imageExtent = {360, 640, 1},
++                            }),
++                            EqsVkBufferImageCopy(VkBufferImageCopy{
++                                .bufferOffset = 1157120,
++                                .bufferRowLength = 368,
++                                .bufferImageHeight = 0,
++                                .imageSubresource =
++                                    {
++                                        .aspectMask = VK_IMAGE_ASPECT_PLANE_2_BIT,
++                                        .mipLevel = 0,
++                                        .baseArrayLayer = 0,
++                                        .layerCount = 1,
++                                    },
++                                .imageOffset = {0, 0, 0},
++                                .imageExtent = {360, 640, 1},
++                            })));
++
++    set_gfxstream_guest_android_gralloc(prevGralloc);
++}
++
+ TEST(VkFormatUtilsTest, GetTransferInfoDepthStencilWithDepth) {
+     const VkFormat format = VK_FORMAT_D16_UNORM_S8_UINT;
+     const uint32_t width = 16;
