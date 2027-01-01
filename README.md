@@ -2,10 +2,10 @@
   <img src="branding/svg/avo-icon-macos.svg" width="128" alt="Avo">
 </p>
 
-<h1 align="center">Avo</h1>
+<h1 align="center">Avo: Android emulator for Mac</h1>
 
 <p align="center">Android apps and games on your Mac, each in its own window.<br>
-Free and open source, for Macs with Apple silicon.</p>
+Free and open source, for Macs with Apple silicon, M1 and newer.</p>
 
 <p align="center">
   <a href="https://github.com/nizwar/avo/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/nizwar/avo?include_prereleases&filter=v*&label=release&color=7FA85C"></a>
@@ -23,10 +23,16 @@ Free and open source, for Macs with Apple silicon.</p>
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
+<p align="center">
+  <img src="website/src/assets/img/screens/library-1080.jpg" width="820" alt="Avo's library on a Mac: a game to continue, the installed Android games and apps, and a button to install more">
+</p>
+
 ---
 
-Avo runs a small Android system in the background and shows every Android
-app as a regular Mac app: its own window and Dock icon, Launchpad and
+Avo is a lightweight [Android emulator for Mac](https://avodroid.com): the app
+is a download of about 30 MB, and the Android system it runs is fetched once,
+at the first start. It keeps that system in the background and shows every
+Android app as a regular Mac app: its own window and Dock icon, Launchpad and
 Spotlight entries, ⌘Tab, notifications in Notification Center, a shared
 clipboard, links that open in your Mac's browser, and drag and drop from
 Finder. Games get keyboard, mouse and controller support, including a
@@ -36,11 +42,15 @@ Under the hood Avo boots an unmodified AOSP image (Android 17, Cuttlefish)
 in its own virtual machine on Apple's Hypervisor.framework, and draws it on
 your Mac's GPU through gfxstream and Metal.
 
-> **Avo 1.0 is out.** Its releases on
-> [GitHub Releases](https://github.com/nizwar/avo/releases) are signed with a
-> Developer ID and notarized, and from 1.0 on they update themselves. Avo is
-> still under active development: please [report problems](#reporting-problems)
-> you run into.
+Releases on [GitHub Releases](https://github.com/nizwar/avo/releases) are
+signed with a Developer ID, notarized by Apple, and update themselves. Avo is
+under active development: please [report problems](#reporting-problems) you run
+into.
+
+New to this? The website answers the common questions:
+[a light Android emulator for Mac](https://avodroid.com/lightweight-android-emulator-mac/),
+[Avo next to BlueStacks Air and MuMuPlayer Pro](https://avodroid.com/bluestacks-alternative-mac/), and
+[how to run Android apps on a Mac](https://avodroid.com/run-android-apps-on-mac/).
 
 ## Features
 
@@ -67,6 +77,9 @@ your Mac's GPU through gfxstream and Metal.
   shooters, MOBAs and racing games; profiles can be shared. Modes switch the
   layout with the game (on foot, in a vehicle), and one key may press several
   buttons.
+
+  <img src="website/src/assets/img/screens/game-keys-1309.jpg" width="720" alt="Key mapping in Avo: keyboard keys laid over a shooter's touch buttons">
+
 - Shooter mode with mouse-look, and full game controller support with a
   visual controller editor.
 - Native keyboard and mouse for games that support them themselves: held
@@ -105,6 +118,11 @@ Avo Hub is a separate app, and its releases are published in this repository
 too: look for **Avo Hub** in
 [Releases](https://github.com/nizwar/avo/releases). Avo's updates and Avo
 Hub's don't touch each other.
+
+More on the website:
+[control an Android phone from a Mac](https://avodroid.com/hub/control-android-from-mac/),
+[scrcpy on a Mac](https://avodroid.com/hub/scrcpy-mac/), and
+[Android notifications and messages on a Mac](https://avodroid.com/hub/android-notifications-on-mac/).
 
 ## Requirements
 
