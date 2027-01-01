@@ -29,6 +29,7 @@
             "Account: your email address, a name if you give one, and how you sign in (a passkey’s public key, or the Google or Apple account you chose).",
             "Devices: for each device on your account, its device key (a public key), its type and model, the name you gave it, its app version and the day it was last seen.",
             "Subscription: your PayPal subscription ID, your plan, its status and number of devices, the period paid for, and the ID, amount and date of each payment. Your PayPal sign-in and your card or bank details stay with PayPal and never reach us.",
+            "Support: what you write to us, your email address, and the diagnostics you choose to send with a problem report: app and system versions, phone models, how your devices are connected and recent kinds of problems, never your messages, files or numbers.",
             "Usage: how much internet data each device used each month, to see that Pro stays within fair use. Only the amount, never what it was.",
             "Access logs: the IP address, time and path of each request to our servers, without the rest of the address."
           ]
@@ -75,6 +76,7 @@
             "account, devices and subscription: while your account exists, and up to {purgeDays} days after you close it;",
             "monthly usage amounts: {usageMonths} months;",
             "access logs: {logDays} days;",
+            "messages to support: 2 years after we close them;",
             "payment records: kept by us and by PayPal for as long as tax law requires."
           ]
         ]
@@ -82,7 +84,7 @@
       {
         "heading": "Your rights",
         "body": [
-          "You can ask to see, download, correct or delete your data, or object to how we use it. Write to {email} from your account’s email address; we answer within 30 days. Closing your account deletes its data within {purgeDays} days.",
+          "You can download your data and delete your account yourself, on your account page at auth.avodroid.com, under Your data. Deleting your account deletes its data within {purgeDays} days. To correct your data, or to object to how we use it, write to {email} from your account’s email address; we answer within 30 days. You can also write to us if you can’t sign in.",
           "These rights come from Indonesia’s Personal Data Protection Law (UU PDP) and, if you’re in the European Union or the UK, the GDPR. You can also complain to your data protection authority."
         ]
       },
@@ -142,6 +144,7 @@
             "Akun: alamat email, nama bila Anda memberikannya, dan cara Anda masuk (kunci publik passkey, atau akun Google atau Apple yang Anda pilih).",
             "Perangkat: untuk setiap perangkat di akun Anda, kunci perangkatnya (kunci publik), jenis dan modelnya, nama yang Anda berikan, versi app, dan hari terakhir terlihat.",
             "Langganan: ID langganan PayPal, paket, status dan jumlah perangkatnya, periode yang sudah dibayar, serta ID, jumlah, dan tanggal setiap pembayaran. Data masuk PayPal serta data kartu atau bank Anda tetap di PayPal dan tidak pernah sampai ke kami.",
+            "Support: yang Anda tulis kepada kami, alamat email Anda, dan diagnostik yang Anda pilih untuk dikirim bersama laporan masalah: versi app dan sistem, model ponsel, cara perangkat Anda tersambung, dan jenis masalah terakhir, tidak pernah pesan, file, atau nomor Anda.",
             "Pemakaian: jumlah data internet yang dipakai tiap perangkat per bulan, untuk melihat apakah Pro masih dalam pemakaian wajar. Hanya jumlahnya, tidak pernah isinya.",
             "Log akses: alamat IP, waktu, dan path setiap permintaan ke server kami, tanpa sisa alamatnya."
           ]
@@ -188,6 +191,7 @@
             "akun, perangkat, dan langganan: selama akun Anda ada, dan paling lama {purgeDays} hari setelah Anda menutupnya;",
             "jumlah pemakaian bulanan: {usageMonths} bulan;",
             "log akses: {logDays} hari;",
+            "pesan ke support: 2 tahun setelah kami tutup;",
             "catatan pembayaran: disimpan kami dan PayPal selama diwajibkan hukum pajak."
           ]
         ]
@@ -195,7 +199,7 @@
       {
         "heading": "Hak Anda",
         "body": [
-          "Anda bisa meminta untuk melihat, mengunduh, memperbaiki, atau menghapus data Anda, atau menolak cara kami memakainya. Kirim email ke {email} dari alamat email akun Anda; kami menjawab dalam 30 hari. Menutup akun menghapus datanya dalam {purgeDays} hari.",
+          "Anda bisa mengunduh data dan menghapus akun sendiri, di halaman akun Anda di auth.avodroid.com, bagian Data Anda. Menghapus akun menghapus datanya dalam {purgeDays} hari. Untuk memperbaiki data, atau menolak cara kami memakainya, kirim email ke {email} dari alamat email akun Anda; kami menjawab dalam 30 hari. Anda juga bisa mengirim email bila tidak bisa masuk.",
           "Hak ini berasal dari Undang-Undang Pelindungan Data Pribadi (UU PDP) dan, bila Anda berada di Uni Eropa atau Inggris, GDPR. Anda juga bisa mengadu ke otoritas pelindungan data di tempat Anda."
         ]
       },

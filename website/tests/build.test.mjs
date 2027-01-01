@@ -716,7 +716,7 @@ test('the policies say all of their text, in both languages, with their links wo
   assert.match(read('hub/refunds/index.html'), /Full refund within 14 days/);
   assert.match(read('hub/privacy/index.html'), /up to 30 days after you close it/);
   // Their structured data: when they last changed.
-  assert.equal(ofType(jsonLd(terms), 'WebPage')[0].dateModified, '2026-12-30');
+  assert.equal(ofType(jsonLd(terms), 'WebPage')[0].dateModified, '2027-01-02');
   assert.equal(ofType(jsonLd(terms), 'SoftwareApplication').length, 0);
   // One name for the web app that reaches the Mac, as Avo Hub's own pages say it.
   assert.doesNotMatch(terms, /Avo Remote Web/);

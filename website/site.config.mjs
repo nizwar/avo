@@ -62,7 +62,7 @@ export default {
       // Billing, privacy and refund questions.
       email: 'support@avodroid.com',
       // When the policies last changed (shown on each page).
-      updated: '2026-12-30',
+      updated: '2027-01-02',
       plan: {
         trialDays: 14,
         trialDevices: 5,
