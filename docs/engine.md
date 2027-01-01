@@ -203,18 +203,23 @@ GLES 3.2 and Vulkan 1.3.
   Khronos Vulkan loader 1.4.365 and MoltenVK 1.4.0 (the release binary), in
   the emulator's layout (`lib64/`, `lib64/vulkan/`), its `source.properties`
   saying `Pkg.Desc=Avo GPU renderer…` and `Pkg.Revision=avo.N`, which keys
-  the shader cache. Avo's build carries two patches
+  the shader cache. Avo's build carries four patches
   (`scripts/gfxstream-patches`, tested by their `tests/run.sh`): a sequence
-  gate that keeps a guest process's commands in order, and can let go of
+  gate (0001) that keeps a guest process's commands in order, and can let go of
   numbers guest threads took but never sent (`AVO_GFXSTREAM_SEQNO_SKIP_MS`,
   0 by default, which never skips: Avo's guest layer keeps that deadlock
   away, and a host too busy to take a sent number in time would run commands
   out of order; 150 ms for a Generic System Image, where that layer cannot be
-  installed); and one that hides the linear ASTC sampling avo-vmm's layer
-  reports (below) from the guest. A development build passes it unless
-  `defaults write com.avodroid.daemon AvoAndroidEmulator <dir>` names another,
-  with an Android Emulator 37 or later (`~/Library/Android/sdk/emulator`) as
-  the fallback; a release (Developer ID) loads only its own renderer and
+  installed); one that hides the linear ASTC sampling avo-vmm's layer
+  reports (below) from the guest (0002); the frame readback (0003, "Frames"
+  below); and one that reads YV12 video buffers with the row lengths the
+  guest's gralloc gives them (0004: luma rows padded to 32 bytes with minigbm,
+  16 with goldfish's gralloc, chroma rows to 16, while the picture copied
+  keeps its real size), without which a software-decoded video whose width is
+  no multiple of 32 came out slanted and striped. A development build passes
+  it unless `defaults write com.avodroid.daemon AvoAndroidEmulator <dir>`
+  names another, with an Android Emulator 37 or later
+  (`~/Library/Android/sdk/emulator`) as the fallback; a release (Developer ID) loads only its own renderer and
   Bluetooth controller, as avo-vmm loads the renderer without library
   validation and holds Avo's permissions (`SigningIdentity.isDeveloperID`). avo-vmm loads `lib64/libgfxstream_backend.dylib` at run time by
   absolute path, an emulator's after the ten libraries it needs (Avo never

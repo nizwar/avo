@@ -14,6 +14,8 @@ named "Preview N".
   old picture, blurred at the edges once its size changed: the app went on
   and took every click, but nothing new showed until the window was covered
   again or closed.
+- Videos whose width is not a multiple of 32 pixels (1918×1080, 720×1280)
+  were slanted and striped in some apps (#45). Thanks to @yoyooyooo (#46).
 
 ## 1.3.0 (build 133)
 
