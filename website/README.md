@@ -232,7 +232,8 @@ with the two typefaces. The 404 page is `noindex` and names no address.
 
 A guide answers one thing people search for, on a page of its own: a light
 Android emulator, an alternative to BlueStacks and MuMuPlayer, running Android
-apps, and for Avo Hub controlling the phone, scrcpy and notifications. Every
+apps, and for Avo Hub controlling the phone, an Android tablet as the Mac's
+second monitor, scrcpy and notifications. Every
 page's footer lists them all, and each names the others.
 
 - Its address, app and token are in `PAGES` in `tools/build.mjs`; its words are
@@ -250,9 +251,12 @@ page's footer lists them all, and each names the others.
   `{hubVersion}`, and Pro's price in force (`{proFirstMonth}`…), so a release or
   a price change needs no edit here.
 - Everything about another product carries its source in a `note` right under
-  it, and a table the day it was checked. Nothing unmeasured is claimed, and a
-  new guide needs a question of its own: two pages for one question compete
-  with each other.
+  it, and a table the day it was checked. A new guide needs a question of its
+  own: two pages for one question compete with each other.
+- A guide sells: short, benefits first, sure of itself. What can't be claimed is
+  left out, without a remark that it wasn't tested or measured, and no guide
+  recommends another app.
+- `hub-display` is drawn from `tools/display-scene.html`.
 
 ## Deploy
 

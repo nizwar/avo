@@ -134,7 +134,7 @@
     "questions": [
       {
         "q": "What is the lightest Android emulator for Mac?",
-        "a": "Avo is one of the smallest to download: a {size} app made for Apple silicon. Setup adds Android, about 1 GB."
+        "a": "Avo is made to be light: a {size} app that runs directly on the Apple chip and pauses itself when you stop using it. Setup adds Android, about 1 GB."
       },
       {
         "q": "Does it run on a MacBook Air with 8 GB of memory?",
@@ -278,7 +278,7 @@
     "questions": [
       {
         "q": "Emulator Android apa yang paling ringan untuk Mac?",
-        "a": "Avo salah satu yang unduhannya paling kecil: aplikasi {size} yang dibuat untuk chip Apple. Penyiapan menambahkan Android, sekitar 1 GB."
+        "a": "Avo memang dibuat ringan: aplikasi {size} yang berjalan langsung di chip Apple dan menjeda diri saat tidak dipakai. Penyiapan menambahkan Android, sekitar 1 GB."
       },
       {
         "q": "Bisa jalan di MacBook Air dengan memori 8 GB?",
