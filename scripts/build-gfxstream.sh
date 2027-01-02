@@ -5,7 +5,7 @@
 #   lib64/libgfxstream_backend.dylib    gfxstream's host renderer (AOSP), the
 #                                       snapshot the Android Emulator 37.1 has
 #   lib64/vulkan/libvulkan.dylib        the Khronos Vulkan loader
-#   lib64/vulkan/libMoltenVK.dylib      MoltenVK (Khronos release binary)
+#   lib64/vulkan/libMoltenVK.dylib      MoltenVK (Khronos), Vulkan on Metal
 #   lib64/vulkan/MoltenVK_icd.json
 #   source.properties                   what this is (Pkg.Desc), its revision
 #   licenses/                           the licences of what it contains
@@ -34,6 +34,17 @@
 #                                       keeping VkBufferImageCopy.imageExtent
 #                                       at the unpadded subresource bounds
 #
+# MoltenVK gets the ones in scripts/moltenvk-patches, and SPIRV-Cross, which
+# writes its Metal shaders, those in spirv-cross there:
+#
+#   0001-pipeline-cache-uuid            apps drop the shaders another build of
+#                                       MoltenVK left in their caches
+#   spirv-cross/
+#   0001-follow-invariance-through-locals
+#                                       leaves and grass that games draw twice
+#                                       (depth, then colour where the depth is
+#                                       equal) have no black holes
+#
 # With them and avo-vmm's Vulkan layer (engine/hvf/vmm/layer), a guest could
 # run without Avo's guest layer; source.properties says so
 # (Avo.HostGfxsync=1). The daemon does not read it yet and still gives the
@@ -50,24 +61,27 @@
 # name other folders for both (a build beside the one Xcode copies). The
 # Xcode build copies build/gfxstream into Avo.app/Contents/Resources/gfxstream;
 # scripts/build-dmg.sh runs this first.
-# Needs git, cmake, ninja and Xcode's command line tools.
+# Needs git, cmake, ninja and Xcode (MoltenVK builds with xcodebuild).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${GFXSTREAM_OUT:-$ROOT/build/gfxstream}"
 SRC="${GFXSTREAM_SRC:-$ROOT/build/gfxstream-src}"
 PATCHES="$ROOT/scripts/gfxstream-patches"
+MOLTENVK_PATCHES="$ROOT/scripts/moltenvk-patches"
 
 # gfxstream, emu-main-dev: "Snap for 15813814 ... to emu-37-1-release".
 GFXSTREAM_COMMIT=ec3143b4ac345af198b3f5690bfc79c728128704
 VULKAN_VERSION=v1.4.365
 MOLTENVK_VERSION=v1.4.0
-MOLTENVK_SHA256=f4feaf6a4988352de8e6d49874ccc1cd6a45021e3cb476e8531bef7ecc73e93a
+MOLTENVK_COMMIT=458870543b9bcf6b0edd6f90aaa776707b310d96
 # Bump with any change above or below: it keys avo-vmm's GPU shader cache.
-REVISION=avo.4
+REVISION=avo.5
 
-PATCH_SUM="$(cat "$PATCHES"/*.patch | shasum -a 256 | cut -c 1-12)"
-STAMP="$REVISION $GFXSTREAM_COMMIT $VULKAN_VERSION $MOLTENVK_VERSION $PATCH_SUM"
+PATCH_SUM="$(cat "$PATCHES"/*.patch "$MOLTENVK_PATCHES"/*.patch "$MOLTENVK_PATCHES"/spirv-cross/*.patch | shasum -a 256 | cut -c 1-12)"
+# Names MoltenVK's patches in its pipeline cache UUID (its 0001).
+MOLTENVK_PATCH_SUM="$(cat "$MOLTENVK_PATCHES"/*.patch "$MOLTENVK_PATCHES"/spirv-cross/*.patch | shasum -a 256 | cut -c 1-8)"
+STAMP="$REVISION $GFXSTREAM_COMMIT $VULKAN_VERSION $MOLTENVK_COMMIT $PATCH_SUM"
 if [[ "${1:-}" != "--force" && -f "$OUT/.stamp" && "$(cat "$OUT/.stamp")" == "$STAMP" ]]; then
   echo "${OUT#"$ROOT"/} is up to date ($REVISION)"
   exit 0
@@ -75,6 +89,7 @@ fi
 for tool in git cmake ninja; do
   command -v "$tool" >/dev/null || { echo "$tool is needed (brew install $tool)" >&2; exit 1; }
 done
+xcodebuild -version >/dev/null 2>&1 || { echo "Xcode is needed (its command line tools alone have no xcodebuild)" >&2; exit 1; }
 mkdir -p "$SRC"
 CMAKE_COMMON=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0)
 
@@ -115,16 +130,44 @@ cmake --build "$SRC/loader-build" > "$SRC/loader-build.log" \
   || { grep -E "error:" "$SRC/loader-build.log" | head -20; exit 1; }
 
 echo "== MoltenVK $MOLTENVK_VERSION"
-TAR="$SRC/MoltenVK-$MOLTENVK_VERSION-macos.tar"
-if [[ ! -f "$TAR" ]]; then
-  curl -fsSL -o "$TAR.part" "https://github.com/KhronosGroup/MoltenVK/releases/download/$MOLTENVK_VERSION/MoltenVK-macos.tar"
-  mv "$TAR.part" "$TAR"
+MVK_SRC="$SRC/moltenvk-src"
+fetch "$MVK_SRC" https://github.com/KhronosGroup/MoltenVK "$MOLTENVK_COMMIT"
+git -C "$MVK_SRC" clean -fdq
+for patch in "$MOLTENVK_PATCHES"/*.patch; do
+  git -C "$MVK_SRC" apply --whitespace=nowarn "$patch" || { echo "$patch does not apply" >&2; exit 1; }
+done
+# What it is built from, at the commits it names: fetchDependencies takes
+# those that are there, and would clone each one's whole history.
+revision() { cat "$MVK_SRC/ExternalRevisions/$1_repo_revision"; }
+dependency() { fetch "$MVK_SRC/External/$1" "$2" "$(revision "$(basename "${3:-$1}")")"; }
+mkdir -p "$MVK_SRC/External"
+dependency cereal https://github.com/USCiLab/cereal
+dependency Vulkan-Headers https://github.com/KhronosGroup/Vulkan-Headers
+dependency SPIRV-Tools https://github.com/KhronosGroup/SPIRV-Tools
+dependency SPIRV-Tools/external/spirv-headers https://github.com/KhronosGroup/SPIRV-Headers SPIRV-Headers
+dependency Vulkan-Tools https://github.com/KhronosGroup/Vulkan-Tools
+dependency Volk https://github.com/zeux/Volk
+# In a folder of its own: fetchDependencies would undo the patches.
+fetch "$SRC/spirv-cross" https://github.com/KhronosGroup/SPIRV-Cross "$(revision SPIRV-Cross)"
+for patch in "$MOLTENVK_PATCHES"/spirv-cross/*.patch; do
+  git -C "$SRC/spirv-cross" apply --whitespace=nowarn "$patch" || { echo "$patch does not apply" >&2; exit 1; }
+done
+# Its projects build for Intel too, and for a macOS that new Xcodes refuse.
+printf 'ARCHS = arm64\nONLY_ACTIVE_ARCH = NO\nMACOSX_DEPLOYMENT_TARGET = 15.0\n' > "$SRC/moltenvk.xcconfig"
+export XCODE_XCCONFIG_FILE="$SRC/moltenvk.xcconfig"
+DEPENDENCIES="$MOLTENVK_COMMIT $MOLTENVK_PATCH_SUM"
+if [[ "$(cat "$MVK_SRC/External/.avo-built" 2>/dev/null)" != "$DEPENDENCIES" ]]; then
+  (cd "$MVK_SRC" && ./fetchDependencies --macos --spirv-cross-root "$SRC/spirv-cross") > "$SRC/moltenvk-dependencies.log" 2>&1 \
+    || { grep -E "error:" "$SRC/moltenvk-dependencies.log" | head -20; exit 1; }
+  echo "$DEPENDENCIES" > "$MVK_SRC/External/.avo-built"
 fi
-[[ "$(shasum -a 256 "$TAR" | cut -d ' ' -f 1)" == "$MOLTENVK_SHA256" ]] || { echo "$TAR is not the MoltenVK $MOLTENVK_VERSION release" >&2; exit 1; }
-rm -rf "$SRC/moltenvk"
-mkdir -p "$SRC/moltenvk"
-tar -xf "$TAR" -C "$SRC/moltenvk"
-MVK="$SRC/moltenvk/MoltenVK/MoltenVK/dynamic/dylib/macOS"
+rm -rf "$MVK_SRC/Package"
+xcodebuild build -quiet -project "$MVK_SRC/MoltenVKPackaging.xcodeproj" -scheme "MoltenVK Package (macOS only)" \
+  -destination "generic/platform=macOS" -derivedDataPath "$SRC/moltenvk-build" \
+  GCC_PREPROCESSOR_DEFINITIONS="\${inherited} AVO_MVK_PATCHES=0x$MOLTENVK_PATCH_SUM" > "$SRC/moltenvk-build.log" 2>&1 \
+  || { grep -E "error:" "$SRC/moltenvk-build.log" | head -20; exit 1; }
+unset XCODE_XCCONFIG_FILE
+MVK="$MVK_SRC/Package/Release/MoltenVK/dynamic/dylib/macOS"
 
 echo "== ${OUT#"$ROOT"/}"
 rm -rf "$OUT.new"
@@ -132,11 +175,9 @@ mkdir -p "$OUT.new/lib64/vulkan" "$OUT.new/licenses/gfxstream"
 cp "$SRC/gfxstream-build/libgfxstream_backend.dylib" "$OUT.new/lib64/"
 # Avo runs on Apple silicon only.
 cp "$(readlink -f "$SRC/loader-build/loader/libvulkan.dylib")" "$OUT.new/lib64/vulkan/libvulkan.dylib"
-lipo "$MVK/libMoltenVK.dylib" -thin arm64 -output "$OUT.new/lib64/vulkan/libMoltenVK.dylib" 2>/dev/null \
-  || cp "$MVK/libMoltenVK.dylib" "$OUT.new/lib64/vulkan/libMoltenVK.dylib"
-cp "$MVK/MoltenVK_icd.json" "$OUT.new/lib64/vulkan/"
-strip -x "$OUT.new/lib64/libgfxstream_backend.dylib" "$OUT.new/lib64/vulkan/libvulkan.dylib"
-# Stripping and thinning drop the linker's signature; Xcode's build and
+cp "$MVK/libMoltenVK.dylib" "$MVK/MoltenVK_icd.json" "$OUT.new/lib64/vulkan/"
+strip -x "$OUT.new/lib64/libgfxstream_backend.dylib" "$OUT.new"/lib64/vulkan/*.dylib
+# Stripping drops the linker's signature; Xcode's build and
 # build-dmg.sh sign them again with Avo's identity.
 for lib in "$OUT.new"/lib64/*.dylib "$OUT.new"/lib64/vulkan/*.dylib; do codesign --force --sign - "$lib" 2>/dev/null; done
 cp "$SRC/gfxstream/LICENSE" "$OUT.new/licenses/gfxstream/LICENSE"
@@ -144,7 +185,8 @@ for dep in drm glm opengl renderdoc stb vulkan x11 xcb; do
   [[ -f "$SRC/gfxstream/third_party/$dep/LICENSE" ]] && cp "$SRC/gfxstream/third_party/$dep/LICENSE" "$OUT.new/licenses/gfxstream/third_party-$dep-LICENSE"
 done
 cp "$SRC/Vulkan-Loader/LICENSE.txt" "$OUT.new/licenses/Vulkan-Loader-LICENSE.txt"
-cp "$SRC/moltenvk/MoltenVK/LICENSE" "$OUT.new/licenses/MoltenVK-LICENSE"
+cp "$MVK_SRC/LICENSE" "$OUT.new/licenses/MoltenVK-LICENSE"
+for dep in cereal SPIRV-Cross SPIRV-Tools; do cp "$MVK_SRC/External/$dep/LICENSE" "$OUT.new/licenses/$dep-LICENSE"; done
 cat > "$OUT.new/source.properties" <<EOF
 Pkg.Desc=Avo GPU renderer: gfxstream, the Vulkan loader and MoltenVK, built from source
 Pkg.Revision=$REVISION

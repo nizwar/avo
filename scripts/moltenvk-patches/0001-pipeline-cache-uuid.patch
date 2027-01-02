@@ -1,0 +1,27 @@
+Name Avo's patches in the pipeline cache's UUID
+
+Android apps keep MoltenVK's MSL in their own shader caches, with the
+device's pipelineCacheUUID saying which driver wrote it. That UUID holds
+MoltenVK's Git revision, which a patched build shares with Khronos' own: an
+app would go on using the MSL from before a patch.
+
+diff --git a/MoltenVK/MoltenVK/GPUObjects/MVKDevice.mm b/MoltenVK/MoltenVK/GPUObjects/MVKDevice.mm
+index f87bdb8..1fe18c9 100644
+--- a/MoltenVK/MoltenVK/GPUObjects/MVKDevice.mm
++++ b/MoltenVK/MoltenVK/GPUObjects/MVKDevice.mm
+@@ -3644,6 +3644,15 @@ static uint32_t mvkGetEntryProperty(io_registry_entry_t entry, CFStringRef prope
+ 	mtlFeatures |= _isUsingMetalArgumentBuffers << 0;
+ 	*(uint32_t*)&_properties.pipelineCacheUUID[uuidComponentOffset] = NSSwapHostIntToBig(mtlFeatures);
+ 	uuidComponentOffset += sizeof(mtlFeatures);
++
++	// Avo: the last 4 bytes name Avo's patches (scripts/build-gfxstream.sh gives
++	// their checksum). They change the MSL, and the Git revision stays Khronos'.
++#ifndef AVO_MVK_PATCHES
++#	error "AVO_MVK_PATCHES is not set: apps would keep the MSL another build cached"
++#endif
++	uint32_t avoPatches = AVO_MVK_PATCHES;
++	*(uint32_t*)&_properties.pipelineCacheUUID[uuidComponentOffset] = NSSwapHostIntToBig(avoPatches);
++	uuidComponentOffset += sizeof(avoPatches);
+ }
+ 
+ // Combine OS major (8 bits), OS minor (8 bits), Mac GPU family (8 bits), and

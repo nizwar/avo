@@ -16,6 +16,11 @@ named "Preview N".
   again or closed.
 - Videos whose width is not a multiple of 32 pixels (1918×1080, 720×1280)
   were slanted and striped in some apps (#45). Thanks to @yoyooyooo (#46).
+- Black holes that flicker in leaves and grass as they sway: the GPU drew
+  the same leaf in two slightly different places, in games that draw its
+  depth first (Unreal Engine 4 games do). Each game prepares its shaders
+  once more after this update, so its first minutes can stutter. Thanks to
+  @ohaiibuzzle, whose Mini found the cause.
 
 ## 1.3.0 (build 133)
 
