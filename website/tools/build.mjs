@@ -203,11 +203,18 @@ function checkLegal(name, doc) {
   }
 }
 
+/** A command as HTML. A line may end between its words, never inside one: `--stay-awake` would read as two dashes apart. */
+const commandHtml = (command) =>
+  `<code>${command
+    .split(' ')
+    .map((word) => `<span>${escapeHtml(word)}</span>`)
+    .join(' ')}</code>`;
+
 /** A guide's line as HTML: `code` between backticks, then links and addresses as in a policy. */
 export const guideHtml = (text) =>
   text
     .split(/(`[^`]+`)/)
-    .map((part) => (/^`[^`]+`$/.test(part) ? `<code>${escapeHtml(part.slice(1, -1))}</code>` : inlineHtml(part)))
+    .map((part) => (/^`[^`]+`$/.test(part) ? commandHtml(part.slice(1, -1)) : inlineHtml(part)))
     .join('');
 
 /**

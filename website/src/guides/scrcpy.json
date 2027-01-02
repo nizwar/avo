@@ -49,7 +49,7 @@
             "`scrcpy --turn-screen-off --stay-awake` keeps the phone's own screen dark while you use it, and the phone awake while it's plugged in.",
             "`scrcpy --record=file.mp4` records the screen and sound to a file.",
             "`scrcpy --no-audio` leaves the sound on the phone.",
-            "`scrcpy --new-display --start-app=org.mozilla.firefox` opens one app on a separate screen. `scrcpy --list-apps` shows the names to use."
+            "`scrcpy --new-display --start-app=com.whatsapp` opens one app on a separate screen. `scrcpy --list-apps` shows the names to use."
           ],
           {
             "note": "From scrcpy's pages on [video](https://github.com/Genymobile/scrcpy/blob/master/doc/video.md), the [device](https://github.com/Genymobile/scrcpy/blob/master/doc/device.md), [recording](https://github.com/Genymobile/scrcpy/blob/master/doc/recording.md), [audio](https://github.com/Genymobile/scrcpy/blob/master/doc/audio.md) and [extra displays](https://github.com/Genymobile/scrcpy/blob/master/doc/virtual-display.md). Sound needs Android 11 or newer."
@@ -234,7 +234,7 @@
             "`scrcpy --turn-screen-off --stay-awake` membuat layar HP tetap gelap selama dipakai dari Mac, dan HP tidak tidur selama dicolokkan.",
             "`scrcpy --record=file.mp4` merekam layar dan suara ke file.",
             "`scrcpy --no-audio` membiarkan suara tetap di HP.",
-            "`scrcpy --new-display --start-app=org.mozilla.firefox` membuka satu aplikasi di layar terpisah. Nama yang dipakai bisa dilihat dengan `scrcpy --list-apps`."
+            "`scrcpy --new-display --start-app=com.whatsapp` membuka satu aplikasi di layar terpisah. Nama yang dipakai bisa dilihat dengan `scrcpy --list-apps`."
           ],
           {
             "note": "Dari halaman scrcpy tentang [video](https://github.com/Genymobile/scrcpy/blob/master/doc/video.md), [perangkat](https://github.com/Genymobile/scrcpy/blob/master/doc/device.md), [perekaman](https://github.com/Genymobile/scrcpy/blob/master/doc/recording.md), [audio](https://github.com/Genymobile/scrcpy/blob/master/doc/audio.md), dan [layar tambahan](https://github.com/Genymobile/scrcpy/blob/master/doc/virtual-display.md). Suara butuh Android 11 ke atas."

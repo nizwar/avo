@@ -527,6 +527,13 @@ test('the page has no ornaments: no gradients, no blur, no WebGL haze', () => {
   assert.ok(!existsSync(path.join(out, 'assets/js/haze-field.js')));
 });
 
+test('a command is shown the way it is typed: two hyphens stay two, and no line ends inside a word', () => {
+  assert.match(read('assets/css/site.css'), /(^|\})\s*code\s*\{[^}]*font-variant-ligatures:\s*none/, 'the typeface would join -- into one dash');
+  const commands = GUIDE.flatMap((page) => [...read(page).matchAll(/<code>([\s\S]*?)<\/code>/g)].map(([, inside]) => inside));
+  assert.ok(commands.some((inside) => inside.includes('<span>--turn-screen-off</span> <span>--stay-awake</span>')));
+  for (const inside of commands) assert.match(inside, /^<span>[^<\s]{1,25}<\/span>( <span>[^<\s]{1,25}<\/span>)*$/, `${inside}: a word longer than the narrowest phone's line`);
+});
+
 test('only the chosen typeface set is published, each family with its license', async () => {
   const families = readdirSync(path.join(out, 'assets/fonts')).sort();
   assert.deepEqual(families, ['hubot-sans', 'mona-sans', 'mona-sans-mono']);

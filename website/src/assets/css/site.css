@@ -162,10 +162,21 @@ input {
 
 code {
   font: 0.92em/1.4 var(--font-mono);
+  /* The typeface joins two hyphens into one dash, and a command is typed as it reads. */
+  font-variant-ligatures: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   padding: 0.12em 0.4em;
   border-radius: 6px;
   background: var(--tone-2);
   color: var(--ink);
+}
+
+/* One word of a command: whole on its line, unless the line is shorter than the word. */
+code > span {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 kbd {
@@ -2958,15 +2969,26 @@ p {
 
 .guide-copy {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 }
 
 .guide-crumbs ol {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: 10px;
   color: var(--ink-2);
   font-size: var(--fs-small);
+}
+
+/* The title says it again right below: on a narrow phone the page's name ends early. */
+.guide-crumbs li {
+  white-space: nowrap;
+}
+
+.guide-crumbs li + li {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .guide-crumbs li + li::before {
@@ -3082,6 +3104,8 @@ p {
 
 .guide-figures .figure {
   font-size: clamp(34px, 3.1vw, 54px);
+  /* Tabular figures bring a slashed zero, which reads as another sign at this size. */
+  font-variant-numeric: lining-nums;
 }
 
 .guide-figures dd {
