@@ -128,6 +128,15 @@ public struct ShimBuilder: Sendable {
         return trimmed.isEmpty ? "Android App" : String(trimmed.prefix(200))
     }
 
+    /// What makes macOS take the app for a game: in full screen it turns on
+    /// its own Game Mode (not Avo's, which is the key mapping's). macOS 26
+    /// and later read LSSupportsGameMode, macOS 14 and 15 GCSupportsGameMode.
+    static let gameInfo: [String: any Sendable] = [
+        "LSApplicationCategoryType": "public.app-category.games",
+        "LSSupportsGameMode": true,
+        "GCSupportsGameMode": true,
+    ]
+
     private func writeInfoPlist(for app: AppRecord, in bundle: URL) throws {
         let url = bundle.appending(path: "Contents/Info.plist")
         let data = try Data(contentsOf: url)
@@ -143,6 +152,7 @@ public struct ShimBuilder: Sendable {
         info["CFBundleVersion"] = String(app.versionCode)
         info[AvoIdentifiers.shimPackageInfoKey] = app.package
         info[AvoIdentifiers.shimHostAppInfoKey] = hostApplication.path
+        if app.isGame == true { info.merge(Self.gameInfo) { $1 } }
         let output = try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
         try output.write(to: url)
     }

@@ -26,7 +26,7 @@ public actor AppRegistry {
 
     /// Updates a record from the guest's description, keeping host-side state.
     @discardableResult
-    public func apply(_ info: Avo_V1_AppInfo) -> (record: AppRecord, iconChanged: Bool, labelChanged: Bool) {
+    public func apply(_ info: Avo_V1_AppInfo) -> (record: AppRecord, iconChanged: Bool, labelChanged: Bool, gameChanged: Bool) {
         let previous = apps[info.package]
         var record = previous ?? AppRecord(package: info.package, label: info.label)
         let labelChanged = previous == nil || previous?.label != info.label
@@ -61,7 +61,8 @@ public actor AppRegistry {
         }
         apps[info.package] = record
         save()
-        return (record, iconChanged, labelChanged)
+        let gameChanged = (previous?.isGame == true) != (record.isGame == true)
+        return (record, iconChanged, labelChanged, gameChanged)
     }
 
     public func update(_ record: AppRecord) {

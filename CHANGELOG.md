@@ -8,6 +8,12 @@ named "Preview N".
 
 ## Unreleased
 
+### New
+
+- **macOS Game Mode for Android games.** An app that Android calls a game is
+  now a game to macOS too: put it in full screen and macOS turns on its own
+  Game Mode. The games also show up under Games in the Mac's app lists.
+
 ### Fixed
 
 - A window that was covered and shown again at the same moment could keep an

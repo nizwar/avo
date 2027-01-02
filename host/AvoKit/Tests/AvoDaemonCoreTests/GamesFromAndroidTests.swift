@@ -1,5 +1,6 @@
 import AvoKit
 import AvoProtocol
+import AvoShimKit
 import AvoTestSupport
 import Foundation
 import Testing
@@ -43,8 +44,11 @@ import Testing
         info.package = "com.nekki.shadowfight3"
         info.label = "Shadow Fight 3"
         #expect(await registry.apply(info).record.isGame == nil)
+        #expect(await !registry.apply(info).gameChanged)
         info.game = true
         info.orientation = .landscape
+        #expect(await registry.apply(info).gameChanged, "its Mac app is made again, as a game")
+        #expect(await !registry.apply(info).gameChanged)
         #expect(await registry.apply(info).record.isGame == true)
         #expect(await registry.apply(info).record.orientation == .landscape)
         info.clearGame()
@@ -52,8 +56,32 @@ import Testing
         #expect(await registry.apply(info).record.isGame == true)
         #expect(await registry.apply(info).record.orientation == .landscape)
         info.game = false
+        #expect(await registry.apply(info).gameChanged, "its Mac app is made again, no game any more")
         #expect(await registry.apply(info).record.isGame == false)
         #expect(await registry.apply(info).record.orientation == nil)
+    }
+
+    /// Android says an app is a game after its shim was made (an APK read on
+    /// the Mac cannot tell): the shim is made again, as a game for macOS.
+    @Test func aShimIsMadeAgainOnceAndroidCallsItsAppAGame() async throws {
+        let harness = try Harness(apps: [])
+        defer { harness.cleanUp() }
+        await harness.core.start()
+        let core = harness.core
+        func category(game: Bool?) async throws -> String? {
+            var installed = Avo_V1_AppInstalled()
+            installed.app = FakeBridgeAgent.app("com.nekki.shadowfight3", label: "Shadow Fight 3")
+            if let game { installed.app.game = game }
+            await core.handleGuest(.appInstalled(installed))
+            let app = try #require(await core.apps().first)
+            let shim = URL(filePath: try #require(app.shortcuts.shimPath))
+            #expect(ShimBuilder.cdhash(of: shim) == app.shortcuts.shimCDHash, "the daemon lets the new shim in")
+            return NSDictionary(contentsOf: shim.appending(path: "Contents/Info.plist"))?["LSApplicationCategoryType"] as? String
+        }
+        #expect(try await category(game: nil) == nil)
+        #expect(try await category(game: true) == "public.app-category.games")
+        #expect(try await category(game: nil) == "public.app-category.games", "a bare listing keeps it")
+        #expect(try await category(game: false) == nil)
     }
 
     /// App Shims learn which apps are games from the configuration snapshot.

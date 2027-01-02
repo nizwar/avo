@@ -134,6 +134,27 @@ private func solidImage(size: Int, argb: UInt32, insetTransparent: Int = 0) -> C
         #expect(builder.existingShims() == ["org.fdroid.fdroid": result.bundleURL])
     }
 
+    /// macOS turns its Game Mode on for apps that say they are games; every
+    /// other Android app keeps out of it, also one that stops being a game.
+    @Test func onlyGamesAskForTheMacsGameMode() throws {
+        defer { cleanUp() }
+        func info(_ app: AppRecord) throws -> [String: Any] {
+            let shim = try builder.install(app, icns: icns, existing: builder.existingShims()[app.package])
+            #expect(ShimBuilder.cdhash(of: shim.bundleURL) == shim.cdhash)
+            return try #require(NSDictionary(contentsOf: shim.bundleURL.appending(path: "Contents/Info.plist")) as? [String: Any])
+        }
+        var app = AppRecord(package: "com.nekki.shadowfight3", label: "Shadow Fight 3", isGame: true)
+        let game = try info(app)
+        #expect(game["LSApplicationCategoryType"] as? String == "public.app-category.games")
+        #expect(game["LSSupportsGameMode"] as? Bool == true)
+        #expect(game["GCSupportsGameMode"] as? Bool == true)
+        for other in [false, nil] {
+            app.isGame = other
+            let info = try info(app)
+            for key in ShimBuilder.gameInfo.keys { #expect(info[key] == nil) }
+        }
+    }
+
     @Test func distinctLabelsCollideSafelyAndRenamesFollowUpdates() throws {
         defer { cleanUp() }
         let first = try builder.install(AppRecord(package: "com.a.notes", label: "Notes"), icns: icns)
