@@ -79,10 +79,12 @@ scripts/build-dmg.sh --version 0.4.0 --build 125 \
   zip and staples the ticket to it, then makes the disk image, signs it,
   notarizes and staples it too. Gatekeeper then calls the app "Notarized
   Developer ID", even offline.
-- **Credentials:** the Apple ID comes from `APPLE_ID` and an app-specific
-  password (appleid.apple.com › Sign-In and Security) from
-  `APPLE_APP_SPECIFIC_PASSWORD`, both from the release Mac's environment;
-  the script never prints them. The team is the identity's.
+- **Credentials:** an App Store Connect key, in `ASC_KEY_PATH`, `ASC_KEY_ID`
+  and `ASC_ISSUER_ID`; or the Apple ID in `APPLE_ID` and an app-specific
+  password (appleid.apple.com › Sign-In and Security) in
+  `APPLE_APP_SPECIFIC_PASSWORD`. All from the release Mac's environment; the
+  script never prints them, and asks Apple whether it takes them before it
+  builds. The team is the identity's.
 - **A rejection** leaves the notary service's log in `notary-<build>.json`
   next to the disk image.
 

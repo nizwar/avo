@@ -13,9 +13,11 @@
 #                  "Developer ID Application: Name (TEAMID)": then every piece
 #                  gets the hardened runtime and a secure timestamp
 #     --notarize   with a Developer ID: notarizes the app and staples it, then
-#                  the signed disk image too. Apple ID and app-specific
-#                  password from APPLE_ID and APPLE_APP_SPECIFIC_PASSWORD
-#                  (never printed); the team from the identity. Last, it
+#                  the signed disk image too. With an App Store Connect key
+#                  (ASC_KEY_PATH, ASC_KEY_ID and ASC_ISSUER_ID), or else the
+#                  Apple ID and app-specific password in APPLE_ID and
+#                  APPLE_APP_SPECIFIC_PASSWORD (none of them printed); the
+#                  team from the identity. Last, it
 #                  makes the release's update feed, appcast.xml next to the
 #                  disk image, with Sparkle's generate_appcast, which signs
 #                  the image with Avo's update key (the login Keychain's)
@@ -57,7 +59,7 @@ while [[ $# -gt 0 ]]; do
     --identity) IDENTITY="$2"; shift 2 ;;
     --notarize) NOTARIZE=1; shift ;;
     --tag) TAG="$2"; shift 2 ;;
-    -h|--help) sed -n '2,32p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,34p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -72,8 +74,17 @@ fi
 TEAM="$(printf '%s' "$IDENTITY" | sed -nE 's/.*\(([A-Z0-9]{10})\)$/\1/p')"
 if [[ "$NOTARIZE" == 1 ]]; then
   [[ -n "$TEAM" ]] || { echo "--notarize needs a Developer ID identity with its team: \"Developer ID Application: Name (TEAMID)\"" >&2; exit 2; }
-  [[ -n "${APPLE_ID:-}" && -n "${APPLE_APP_SPECIFIC_PASSWORD:-}" ]] \
-    || { echo "--notarize needs APPLE_ID and APPLE_APP_SPECIFIC_PASSWORD in the environment" >&2; exit 2; }
+  if [[ -f "${ASC_KEY_PATH:-}" && -n "${ASC_KEY_ID:-}" && -n "${ASC_ISSUER_ID:-}" ]]; then
+    NOTARY=(--key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID")
+  elif [[ -n "${APPLE_ID:-}" && -n "${APPLE_APP_SPECIFIC_PASSWORD:-}" ]]; then
+    NOTARY=(--apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$TEAM")
+  else
+    echo "--notarize needs ASC_KEY_PATH, ASC_KEY_ID and ASC_ISSUER_ID, or APPLE_ID and APPLE_APP_SPECIFIC_PASSWORD, in the environment" >&2
+    exit 2
+  fi
+  # Before building: does Apple take these credentials?
+  xcrun notarytool history "${NOTARY[@]}" --output-format json > /dev/null \
+    || { echo "Apple's notary service does not take these credentials" >&2; exit 1; }
 fi
 
 DERIVED="$ROOT/build/DerivedData-release"
@@ -172,15 +183,15 @@ echo "signed: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "
 # says why (notary-<build>.json next to the disk image).
 notarize() {
   local result status id
-  result="$(xcrun notarytool submit "$1" --apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" \
-    --team-id "$TEAM" --wait --timeout 1h --output-format json 2>/dev/null)" || true
+  result="$(xcrun notarytool submit "$1" "${NOTARY[@]}" \
+    --wait --timeout 1h --output-format json)" || true
   status="$(printf '%s' "$result" | python3 -I -c 'import json, sys; print(json.load(sys.stdin).get("status", ""))' 2>/dev/null || true)"
   id="$(printf '%s' "$result" | python3 -I -c 'import json, sys; print(json.load(sys.stdin).get("id", ""))' 2>/dev/null || true)"
   echo "   $(basename "$1"): ${status:-no answer} ${id:+($id)}"
   if [[ "$status" != "Accepted" ]]; then
     if [[ -n "$id" ]]; then
-      xcrun notarytool log "$id" --apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" \
-        --team-id "$TEAM" "$OUT/notary-$BUILD.json" >/dev/null 2>&1 && echo "   log: $OUT/notary-$BUILD.json"
+      xcrun notarytool log "$id" "${NOTARY[@]}" \
+        "$OUT/notary-$BUILD.json" >/dev/null 2>&1 && echo "   log: $OUT/notary-$BUILD.json"
     fi
     exit 1
   fi
