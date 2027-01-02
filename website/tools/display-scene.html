@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- The picture of the extra display (src/assets/img/screens/hub-display-*): Avo's library and
+     Avo Hub's notifications, the apps' own windows, on a drawn Mac and an Android tablet. 1600 x 900. -->
+<meta charset="utf-8">
+<style>
+  html { background: #14210f; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; height: 900px; overflow: hidden; background: #1a2b13; position: relative; }
+  .desk { position: absolute; inset: 760px 0 0; background: #14210f; }
+  .screen { position: absolute; background: #050805; }
+  .screen > div { position: absolute; inset: 0; overflow: hidden; background: #35522a; }
+  .mac { left: 70px; top: 120px; width: 960px; height: 626px; border-radius: 26px 26px 0 0; padding: 16px; }
+  .mac > div { inset: 18px 16px 20px; border-radius: 10px 10px 0 0; }
+  .base { position: absolute; left: 20px; top: 746px; width: 1060px; height: 30px; border-radius: 4px 4px 22px 22px; background: #aab0a6; }
+  .base::after { content: ''; position: absolute; left: 450px; top: 0; width: 160px; height: 10px; border-radius: 0 0 10px 10px; background: #868d82; }
+  .tablet { left: 980px; top: 330px; width: 590px; height: 446px; border-radius: 30px; border: 4px solid #6f776b; }
+  .tablet > div { inset: 18px; border-radius: 12px; }
+  .bar { position: absolute; inset: 0 0 auto; height: 24px; background: #101a0c; }
+  .window { position: absolute; overflow: hidden; border-radius: 10px; }
+  img { display: block; width: 100%; }
+</style>
+<div class="desk"></div>
+<div class="mac screen"><div><span class="bar"></span><div class="window" style="left:84px;top:46px;width:760px"><img src="../src/assets/img/screens/library-1080.jpg"></div></div></div>
+<div class="base"></div>
+<div class="tablet screen"><div><span class="bar"></span><div class="window" style="left:32px;top:46px;width:482px;height:300px"><img src="../src/assets/img/screens/hub-notifications-936.jpg"></div></div></div>

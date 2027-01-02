@@ -4,22 +4,25 @@
   "picture": "hub-overview",
   "en": {
     "name": "Control an Android phone from a Mac",
-    "blurb": "Over a cable, Wi-Fi or the internet, and the Mac from the phone too.",
+    "blurb": "Mouse and keyboard, over a cable, Wi-Fi or the internet.",
     "title": "Control Android from Mac, by Cable or Wi-Fi | Avo Hub",
-    "description": "How to control an Android phone from a Mac with mouse and keyboard: set-up, cable, Wi-Fi and internet, and how to control the Mac from the phone.",
+    "description": "Control your Android phone from your Mac with mouse and keyboard, over a cable, Wi-Fi or the internet. Avo Hub is free at home, and no root is needed.",
     "heading": "Control an Android phone from your Mac.",
-    "lead": "Avo Hub shows your Android phone's screen in a Mac window, and you tap, scroll and type with the Mac's mouse, trackpad and keyboard. It's free over a cable or the same Wi-Fi. The other direction works too: your Mac, controlled from the phone.",
+    "lead": "Avo Hub puts your Android phone in a window on your Mac. Tap, scroll and type with your mouse, trackpad and keyboard, over a cable, Wi-Fi or the internet.",
     "pictureAlt": "Avo Hub's window on a Mac: a Pixel 9 connected over USB with its battery at 82%, labelled Full control, an Open Screen button, and recent notifications and messages.",
     "sections": [
       {
-        "heading": "What you can do from the Mac",
+        "heading": "Your whole phone, on your Mac",
         "body": [
-          "Avo Hub is made for phones and tablets of any brand with Android 11 or newer, and for Macs with Apple silicon and macOS 15 or newer. The phone doesn't have to be rooted.",
           [
-            "Copy on one and paste on the other while the phone's screen is open.",
-            "Open a phone app from Avo Hub's Library, in a window of its own if you like.",
-            "Answer a text or find a photo without opening the screen: messages, calls, files and [notifications]({notificationsGuide}) have their own pages."
-          ]
+            "Open any phone app in a window of its own.",
+            "Hear the phone's sound on the Mac.",
+            "Copy on one, paste on the other.",
+            "Answer messages, find photos and move files while the phone stays in your pocket.",
+            "See every [Android notification on your Mac]({notificationsGuide}).",
+            "Turn a tablet into [a second monitor]({displayGuide})."
+          ],
+          "It works with phones and tablets of any brand, from Android 11. No root."
         ]
       },
       {
@@ -27,56 +30,40 @@
         "body": [
           {
             "steps": [
-              "[Download Avo Hub]({hubDownload}), drag it into Applications and open it. Its Setup Assistant guides you from here. Signing in is optional.",
-              "On the phone, open Settings › About phone and tap Build number seven times. Then turn on USB debugging in Settings › System › Developer options. Some brands keep these in other places.",
-              "Connect the phone with a USB cable that carries data. If the Mac lacks Android's USB tool, click Download and Avo Hub gets it from Google. Then tap Allow on the phone.",
-              "Click Install Avo Hub on the Mac. The phone app goes on over the cable.",
-              "Open Avo Hub on the phone and scan the code on the Mac. If both screens show the same six digits, choose The Codes Match on both.",
-              "Click Open Screen on the Mac."
+              "[Download Avo Hub]({hubDownload}), drag it into Applications and open it.",
+              "On the phone, tap Build number seven times in Settings › About phone, then turn on USB debugging in Developer options.",
+              "Plug the phone in, tap Allow on it, and choose Install Avo Hub on the Mac.",
+              "Scan the Mac's code with Avo Hub on the phone, and choose The Codes Match on both.",
+              "Click Open Screen."
             ]
           },
-          "After that the phone connects by itself, and everyday use needs no cable."
+          "From then on, the phone connects by itself."
         ]
       },
       {
-        "heading": "Cable, Wi-Fi or internet: what each costs",
+        "heading": "Free at home, Pro anywhere",
         "body": [
           [
             "Cable: free.",
-            "Same Wi-Fi: free, for as many phones as you like, with or without an account.",
-            "Internet, when the phone is somewhere else: needs Pro and an account. That's {proFirstMonth} a month for the first device and {proExtraMonth} for each one after, or {proFirstYear} and {proExtraYear} a year. You can try it for 14 days without a card."
+            "Same Wi-Fi: free, for as many phones as you like.",
+            "Internet: Pro, from {proFirstMonth} a month. Try it for 14 days without a card."
           ],
-          "Avo Hub switches between the three by itself. More on [Avo Hub's prices]({hubPricing})."
+          "Avo Hub switches between them by itself. See [the prices]({hubPricing})."
         ]
       },
       {
-        "heading": "Full control, and what a restart changes",
+        "heading": "And your Mac from your phone",
         "body": [
-          "Full control lets the Mac show the whole screen, tap and type. It also gives you app windows, the phone's sound and copying from the phone. Avo Hub turns it on when a paired phone is plugged in. Without it, the phone asks before it shows its screen, and tapping needs Avo Hub's accessibility service.",
-          "It stops when the phone restarts. To get it back, do one of these:",
           [
-            "Plug the cable in again.",
-            "Turn on Wireless debugging on the phone, after pairing it with Avo Hub once.",
-            "In Avo Hub's settings on the phone, switch on “Turn on Wireless debugging after a restart”. Full control then returns by itself, on Wi-Fi where you allowed Wireless debugging."
-          ],
-          "Xiaomi phones often need one more switch, USB debugging (Security settings), which asks for a Mi Account and a SIM card."
-        ]
-      },
-      {
-        "heading": "Control the Mac from your Android phone",
-        "body": [
-          "Start Remote Screen or Joystick in Avo Hub on the phone. The first time, over a cable or the same Wi-Fi, a notification on the Mac asks you: choose Allow Once or Always Allow, then try again on the phone. macOS also has to permit Accessibility and, except for Joystick, Screen Recording.",
-          "Over the internet the Mac refuses until you open Phone Settings… there and set Control this Mac to Allow under Internet. Remote Screen, Game Link and Joystick are free over a cable or the same Wi-Fi, and need Pro over the internet.",
-          [
-            "Remote Screen: the Mac's screen on the phone, with your finger as the trackpad.",
-            "Game Link: Remote Screen with touch controls on top, for playing a Mac game on the phone.",
-            "Joystick: only the controls on the phone, while the game stays on the Mac's screen.",
-            "Avo Remote: the Mac in a web browser. Always needs Pro and an account."
+            "Remote Screen: your Mac's screen on the phone, with your finger as the trackpad.",
+            "Game Link: play a Mac game on the phone, with touch controls over it.",
+            "Joystick: the phone becomes the controller for the game on your Mac's screen.",
+            "Avo Remote: your Mac in any web browser."
           ],
           {
             "picture": "hub-game-link",
             "alt": "Game Link on an Android phone held sideways: a rally game from the Mac, with arrow buttons on the left and Drift, Brake and Gas buttons on the right.",
-            "caption": "Game Link's controls work as the Mac's keyboard and mouse, so a game that only accepts a gamepad won't react."
+            "caption": "Game Link: a Mac game on the phone, with your own buttons."
           }
         ]
       },
@@ -94,27 +81,6 @@
                 "AirDroid Personal"
               ],
               "rows": [
-                [
-                  "Price",
-                  "Free, Pro for the internet",
-                  "Free, open source",
-                  "Free, Pro for extras",
-                  "Free, or $3.99 a month"
-                ],
-                [
-                  "Mouse and keyboard",
-                  "Yes",
-                  "Yes",
-                  "Yes",
-                  "Yes"
-                ],
-                [
-                  "Cable",
-                  "Yes",
-                  "Yes",
-                  "Yes",
-                  "Not stated"
-                ],
                 [
                   "Same Wi-Fi",
                   "Free",
@@ -142,61 +108,63 @@
                   "A command in Terminal",
                   "Mac app or browser",
                   "Mac app or browser, signed in"
+                ],
+                [
+                  "Price",
+                  "Free, Pro for the internet",
+                  "Free, open source",
+                  "Free, Pro for extras",
+                  "Free, or $3.99 a month"
                 ]
               ]
             }
           },
           {
-            "note": "Sources: [scrcpy's page](https://github.com/Genymobile/scrcpy) and its notes on [connecting from afar](https://github.com/Genymobile/scrcpy/blob/master/doc/tunnels.md), [Vysor](https://www.vysor.io/), which names no amount for Pro, and its [manual](https://docs.vysor.io/), and AirDroid's [prices](https://www.airdroid.com/pricing/airdroid-personal/), [remote control](https://www.airdroid.com/personal/remote-control-android-devices/) and [overview](https://www.airdroid.com/personal/)."
-          },
-          "If you like Terminal or write scripts, read [how to use scrcpy on a Mac]({scrcpyGuide})."
-        ]
-      },
-      {
-        "heading": "What it can't do",
-        "body": [
-          [
-            "Apps that protect their screen, such as some banking and streaming apps, show black.",
-            "You can answer and dial from the Mac, but the sound of calls stays on the phone.",
-            "iPhones can't be controlled, which Vysor does offer. Intel Macs aren't supported; scrcpy runs on those.",
-            "Some phones put Avo Hub to sleep to save battery. Its Readiness page shows what to change."
-          ]
+            "note": "Sources: [scrcpy](https://github.com/Genymobile/scrcpy) and its [tunnels](https://github.com/Genymobile/scrcpy/blob/master/doc/tunnels.md), Vysor's [site](https://www.vysor.io/) and [manual](https://docs.vysor.io/), and AirDroid's [prices](https://www.airdroid.com/pricing/airdroid-personal/) and [remote control](https://www.airdroid.com/personal/remote-control-android-devices/)."
+          }
         ]
       }
     ],
     "questions": [
       {
-        "q": "Can I control the phone without ever using a cable?",
-        "a": "Plan on one for the first set-up, when Avo Hub puts its app on the phone. Afterwards you can stay on Wi-Fi, and start full control on the phone with Wireless debugging."
+        "q": "Can I go without the cable?",
+        "a": "Yes, after the first set-up. Turn on Wireless debugging on the phone, and full control runs over Wi-Fi too."
       },
       {
         "q": "Is there a delay?",
-        "a": "A small one. On the one phone we measured, over a cable in October 2026, the picture took about 50 milliseconds to reach the Mac. We have no figures yet for Wi-Fi or the internet."
+        "a": "You'll hardly notice: over a cable, we measured about 50 milliseconds from the phone to the Mac."
       },
       {
-        "q": "Can I run Android apps on the Mac without a phone?",
-        "a": "Yes, that's what our other app, [Avo]({avo}), is for."
+        "q": "Why is one app black?",
+        "a": "Banking and streaming apps can protect their screen, and Android keeps them private in every mirror."
+      },
+      {
+        "q": "Can I run Android apps without a phone?",
+        "a": "Yes, with [Avo]({avo}), our free Android emulator for Mac."
       }
     ]
   },
   "id": {
     "name": "Kontrol HP Android dari Mac",
-    "blurb": "Lewat kabel, Wi-Fi, atau internet, juga Mac dari HP.",
+    "blurb": "Pakai mouse dan keyboard, lewat kabel, Wi-Fi, atau internet.",
     "title": "Kontrol HP Android dari Mac: Kabel, Wi-Fi | Avo Hub",
-    "description": "Cara kontrol HP Android dari Mac dengan mouse dan keyboard: penyiapan, lewat kabel, Wi-Fi, atau internet, juga cara kontrol Mac dari HP Android.",
+    "description": "Kontrol HP Android dari Mac pakai mouse dan keyboard, lewat kabel, Wi-Fi, atau internet. Avo Hub gratis dipakai di rumah, dan HP tidak perlu di-root.",
     "heading": "Kontrol HP Android dari Mac.",
-    "lead": "Avo Hub menampilkan layar HP Android di jendela Mac. Kamu tinggal ketuk, gulir, dan ketik pakai mouse, trackpad, dan keyboard Mac. Gratis lewat kabel atau Wi-Fi yang sama. Arah sebaliknya juga bisa: Mac dikontrol dari HP.",
+    "lead": "Avo Hub menampilkan HP Android kamu di jendela Mac. Ketuk, gulir, dan ketik pakai mouse, trackpad, dan keyboard, lewat kabel, Wi-Fi, atau internet.",
     "pictureAlt": "Jendela Avo Hub di Mac: Pixel 9 tersambung lewat USB dengan baterai 82% dan label Full control, tombol Open Screen, serta notifikasi dan pesan terbaru.",
     "sections": [
       {
-        "heading": "Yang bisa kamu lakukan dari Mac",
+        "heading": "Seisi HP kamu, di Mac",
         "body": [
-          "Avo Hub dibuat untuk HP dan tablet merek apa pun dengan Android 11 ke atas, dan untuk Mac dengan chip Apple dan macOS 15 ke atas. HP tidak perlu di-root.",
           [
-            "Salin di satu sisi, tempel di sisi lain, selama layar HP terbuka.",
-            "Buka aplikasi HP dari Pustaka di Avo Hub, bisa di jendelanya sendiri.",
-            "Balas SMS atau cari foto tanpa membuka layar HP: pesan, panggilan, file, dan [notifikasi]({notificationsGuide}) punya halaman sendiri."
-          ]
+            "Buka aplikasi HP apa saja di jendelanya sendiri.",
+            "Dengarkan suara HP dari Mac.",
+            "Salin di satu sisi, tempel di sisi lain.",
+            "Balas pesan, cari foto, dan pindahkan file selagi HP tetap di saku.",
+            "Lihat semua [notifikasi Android di Mac]({notificationsGuide}).",
+            "Jadikan tablet [monitor kedua]({displayGuide})."
+          ],
+          "Bisa untuk HP dan tablet merek apa pun, mulai Android 11. Tanpa root."
         ]
       },
       {
@@ -204,56 +172,40 @@
         "body": [
           {
             "steps": [
-              "[Unduh Avo Hub]({hubDownload}), seret ke Applications, lalu buka. Asisten Pengaturan memandu langkah berikutnya. Tidak harus masuk ke akun.",
-              "Di HP, buka Setelan › Tentang ponsel dan ketuk Nomor build tujuh kali. Lalu nyalakan Proses debug USB (USB debugging) di Setelan › Sistem › Opsi developer. Di beberapa merek letaknya berbeda.",
-              "Sambungkan HP dengan kabel USB yang bisa membawa data. Kalau Mac kamu belum punya alat USB Android, klik Unduh dan Avo Hub mengambilnya dari Google. Setelah itu ketuk Izinkan di HP.",
-              "Klik Pasang Avo Hub di Mac. Aplikasinya masuk ke HP lewat kabel.",
-              "Buka Avo Hub di HP dan pindai kode di Mac. Kalau kedua layar menampilkan enam angka yang sama, pilih Kodenya Sama di keduanya.",
-              "Klik Buka Layar di Mac."
+              "[Unduh Avo Hub]({hubDownload}), seret ke Applications, lalu buka.",
+              "Di HP, ketuk Nomor build tujuh kali di Setelan › Tentang ponsel, lalu aktifkan Proses debug USB di Opsi developer.",
+              "Colokkan HP, ketuk Izinkan di HP, lalu pilih Pasang Avo Hub di Mac.",
+              "Pindai kode di Mac dengan Avo Hub di HP, lalu pilih Kodenya Sama di keduanya.",
+              "Klik Buka Layar."
             ]
           },
-          "Setelah itu HP tersambung sendiri, dan sehari-hari kamu tidak wajib pakai kabel."
+          "Setelah itu, HP tersambung sendiri."
         ]
       },
       {
-        "heading": "Kabel, Wi-Fi, atau internet: berapa biayanya",
+        "heading": "Gratis di rumah, Pro di mana saja",
         "body": [
           [
             "Kabel: gratis.",
-            "Wi-Fi yang sama: gratis, untuk HP sebanyak apa pun, dengan atau tanpa akun.",
-            "Internet, saat HP ada di tempat lain: butuh Pro dan akun. Pro {proFirstMonth} per bulan untuk perangkat pertama dan {proExtraMonth} untuk setiap perangkat berikutnya, atau {proFirstYear} dan {proExtraYear} per tahun. Bisa dicoba 14 hari tanpa kartu."
+            "Wi-Fi yang sama: gratis, untuk HP sebanyak apa pun.",
+            "Internet: Pro, mulai {proFirstMonth} per bulan. Coba 14 hari tanpa kartu."
           ],
-          "Avo Hub berpindah di antara ketiganya sendiri. Rinciannya ada di [harga Avo Hub]({hubPricing})."
+          "Avo Hub berpindah jalur sendiri. Lihat [harganya]({hubPricing})."
         ]
       },
       {
-        "heading": "Kontrol penuh, dan kalau HP dimulai ulang",
+        "heading": "Mac kamu juga bisa dikontrol dari HP",
         "body": [
-          "Dengan kontrol penuh, Mac bisa menampilkan seluruh layar, mengetuk, dan mengetik. Jendela per aplikasi, suara HP, dan menyalin dari HP juga butuh ini. Kontrol penuh menyala sendiri saat HP yang sudah dipasangkan dicolokkan. Tanpa itu, HP bertanya dulu sebelum menampilkan layarnya, dan untuk mengetuk perlu layanan aksesibilitas Avo Hub.",
-          "Kontrol penuh berhenti saat HP dimulai ulang. Untuk menyalakannya lagi, pilih salah satu:",
-          [
-            "Colokkan kabelnya lagi.",
-            "Nyalakan Proses debug nirkabel di HP, setelah sekali disambungkan dengan Avo Hub.",
-            "Di setelan Avo Hub di HP, aktifkan “Nyalakan Proses debug nirkabel setelah ponsel dimulai ulang”. Kontrol penuh lalu kembali sendiri, di Wi-Fi tempat kamu mengizinkan Proses debug nirkabel."
-          ],
-          "HP Xiaomi sering butuh satu sakelar lagi, USB debugging (Security settings), yang meminta akun Mi dan kartu SIM."
-        ]
-      },
-      {
-        "heading": "Kontrol Mac dari HP Android",
-        "body": [
-          "Mulai Remote Screen atau Joystick dari Avo Hub di HP. Pertama kali, lewat kabel atau Wi-Fi yang sama, muncul notifikasi di Mac: pilih Izinkan Sekali atau Selalu Izinkan, lalu coba lagi di HP. Di macOS, Avo Hub juga perlu izin Aksesibilitas dan, kecuali untuk Joystick, Perekaman Layar.",
-          "Lewat internet, Mac menolak sampai kamu membuka Pengaturan Ponsel… di Mac dan menyetel Mengontrol Mac ini ke Izinkan di kolom Internet. Remote Screen, Game Link, dan Joystick gratis lewat kabel atau Wi-Fi yang sama, dan butuh Pro lewat internet.",
           [
             "Remote Screen: layar Mac tampil di HP, jarimu jadi trackpad.",
-            "Game Link: Remote Screen dengan tombol sentuh di atasnya, untuk main game Mac di HP.",
-            "Joystick: HP hanya menampilkan tombolnya, game tetap di layar Mac.",
-            "Avo Remote: Mac di browser. Selalu butuh Pro dan akun."
+            "Game Link: main game Mac di HP, dengan tombol sentuh di atasnya.",
+            "Joystick: HP jadi kontroler untuk game di layar Mac.",
+            "Avo Remote: Mac kamu di browser mana pun."
           ],
           {
             "picture": "hub-game-link",
             "alt": "Game Link di HP Android yang dipegang mendatar: game reli dari Mac, dengan tombol panah di kiri serta tombol Drift, Brake, dan Gas di kanan.",
-            "caption": "Tombol Game Link bekerja sebagai keyboard dan mouse Mac, jadi game yang hanya menerima gamepad tidak merespons."
+            "caption": "Game Link: game Mac di HP, dengan tombol buatanmu sendiri."
           }
         ]
       },
@@ -271,27 +223,6 @@
                 "AirDroid Personal"
               ],
               "rows": [
-                [
-                  "Harga",
-                  "Gratis, Pro untuk internet",
-                  "Gratis, open source",
-                  "Gratis, Pro untuk tambahan",
-                  "Gratis, atau $3,99 per bulan"
-                ],
-                [
-                  "Mouse dan keyboard",
-                  "Ya",
-                  "Ya",
-                  "Ya",
-                  "Ya"
-                ],
-                [
-                  "Kabel",
-                  "Ya",
-                  "Ya",
-                  "Ya",
-                  "Tidak disebut"
-                ],
                 [
                   "Wi-Fi yang sama",
                   "Gratis",
@@ -319,40 +250,39 @@
                   "Perintah di Terminal",
                   "Aplikasi Mac atau browser",
                   "Aplikasi Mac atau browser, dengan akun"
+                ],
+                [
+                  "Harga",
+                  "Gratis, Pro untuk internet",
+                  "Gratis, open source",
+                  "Gratis, Pro untuk tambahan",
+                  "Gratis, atau $3,99 per bulan"
                 ]
               ]
             }
           },
           {
-            "note": "Sumber: [halaman scrcpy](https://github.com/Genymobile/scrcpy) dan catatannya soal [sambungan jarak jauh](https://github.com/Genymobile/scrcpy/blob/master/doc/tunnels.md), [Vysor](https://www.vysor.io/), yang tidak mencantumkan harga Pro, dan [panduannya](https://docs.vysor.io/), serta [harga](https://www.airdroid.com/pricing/airdroid-personal/), [kontrol jarak jauh](https://www.airdroid.com/personal/remote-control-android-devices/), dan [ringkasan](https://www.airdroid.com/personal/) AirDroid."
-          },
-          "scrcpy cocok kalau kamu terbiasa dengan Terminal atau suka membuat skrip: [cara memakai scrcpy di Mac]({scrcpyGuide})."
-        ]
-      },
-      {
-        "heading": "Yang tidak bisa",
-        "body": [
-          [
-            "Aplikasi yang melindungi layarnya, seperti beberapa aplikasi bank dan streaming, tampil hitam.",
-            "Telepon bisa diangkat dan dimulai dari Mac, tapi suaranya tetap di HP.",
-            "iPhone tidak bisa dikontrol, sedangkan Vysor bisa. Mac dengan chip Intel tidak didukung; di sana kamu bisa pakai scrcpy.",
-            "Beberapa HP menidurkan Avo Hub demi hemat baterai. Halaman Kesiapan menunjukkan setelan mana yang perlu diubah."
-          ]
+            "note": "Sumber: [scrcpy](https://github.com/Genymobile/scrcpy) dan [tunnel](https://github.com/Genymobile/scrcpy/blob/master/doc/tunnels.md)-nya, [situs](https://www.vysor.io/) dan [panduan](https://docs.vysor.io/) Vysor, serta [harga](https://www.airdroid.com/pricing/airdroid-personal/) dan [kontrol jarak jauh](https://www.airdroid.com/personal/remote-control-android-devices/) AirDroid."
+          }
         ]
       }
     ],
     "questions": [
       {
-        "q": "Bisa tanpa kabel sama sekali?",
-        "a": "Siapkan kabel untuk penyiapan pertama, karena lewat situ Avo Hub memasang aplikasinya di HP. Setelah itu kamu bisa terus pakai Wi-Fi, dan menyalakan kontrol penuh dari HP dengan Proses debug nirkabel."
+        "q": "Bisa tanpa kabel?",
+        "a": "Bisa, setelah penyiapan pertama. Nyalakan Proses debug nirkabel di HP, dan kontrol penuh jalan lewat Wi-Fi juga."
       },
       {
-        "q": "Ada jeda?",
-        "a": "Ada, tapi kecil. Di satu HP yang kami ukur, lewat kabel pada Oktober 2026, gambar sampai di Mac dalam sekitar 50 milidetik. Untuk Wi-Fi dan internet kami belum punya angkanya."
+        "q": "Ada jeda gambarnya?",
+        "a": "Hampir tidak terasa: lewat kabel, kami mengukur sekitar 50 milidetik dari HP ke Mac."
       },
       {
-        "q": "Bisa menjalankan aplikasi Android di Mac tanpa HP?",
-        "a": "Bisa, tapi dengan aplikasi kami yang lain, [Avo]({avo})."
+        "q": "Kenapa ada aplikasi yang hitam?",
+        "a": "Aplikasi bank dan streaming bisa melindungi layarnya, dan Android menjaganya tetap privat di mirror mana pun."
+      },
+      {
+        "q": "Bisa menjalankan aplikasi Android tanpa HP?",
+        "a": "Bisa, pakai [Avo]({avo}), emulator Android gratis kami untuk Mac."
       }
     ]
   }

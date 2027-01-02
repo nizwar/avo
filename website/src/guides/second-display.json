@@ -1,0 +1,147 @@
+{
+  "published": "2027-01-02",
+  "updated": "2027-01-02",
+  "picture": "hub-display",
+  "en": {
+    "name": "Android tablet as a Mac monitor",
+    "blurb": "More room for your windows, from a tablet you already have.",
+    "title": "Use an Android Tablet as a Mac Monitor | Avo Hub",
+    "description": "Turn an Android tablet or phone into a second monitor for your Mac, over USB or Wi-Fi. Touch works, the Mac's sound comes along, and it's free.",
+    "heading": "Use your Android tablet as a Mac monitor.",
+    "lead": "Avo Hub turns an Android tablet or phone into a second monitor for your Mac, over a cable or Wi-Fi. Drag windows across, touch them, and hear the Mac's sound there. It's free.",
+    "pictureAlt": "A MacBook with Avo's library open, and beside it an Android tablet used as its second display, showing a window with the phone's notifications.",
+    "sections": [
+      {
+        "heading": "A second screen you already own",
+        "body": [
+          [
+            "Extend your Mac for more room, or show the same picture on both.",
+            "Tap and scroll your Mac's windows with your fingers.",
+            "The Mac's sound plays on the tablet, if you like.",
+            "Hold it upright for chats and documents, or sideways for video and timelines.",
+            "Running a Mac mini without a monitor? The tablet can be its screen."
+          ]
+        ]
+      },
+      {
+        "heading": "Set up your tablet as a monitor",
+        "body": [
+          {
+            "steps": [
+              "[Download Avo Hub]({hubDownload}) and [connect your tablet]({controlGuide}) once with a cable.",
+              "On the Mac, choose Use as Display on the tablet's page.",
+              "Pick Extend This Mac, or Same as Mac Screen.",
+              "Drag a window over. Place the screen left, right or above in System Settings › Displays."
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Cable or Wi-Fi, both free",
+        "body": [
+          [
+            "USB cable: steady, and the tablet charges while you work.",
+            "Same Wi-Fi: put the tablet anywhere on your desk.",
+            "[Avo Hub Pro]({hubPricing}): several displays at once, up to 120 Hz, and over the internet, from {proFirstMonth} a month."
+          ]
+        ]
+      },
+      {
+        "heading": "Like Sidecar, for Android",
+        "body": [
+          "Apple's [Sidecar](https://support.apple.com/en-us/102597) turns an iPad into a Mac display. Avo Hub does it with Android tablets and phones of any brand, from Android 11.",
+          "The same app also shows [your phone's notifications]({notificationsGuide}), messages and files on the Mac."
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "q": "Can I use an old Android tablet?",
+        "a": "Yes, if it runs Android 11 or newer. It's a good second life for one."
+      },
+      {
+        "q": "Does a phone work too?",
+        "a": "Yes. A phone makes a handy small screen for chat, music or a timer."
+      },
+      {
+        "q": "Is it free?",
+        "a": "Yes, over a cable and the same Wi-Fi. Pro adds several displays, 120 Hz and the internet."
+      },
+      {
+        "q": "Which Macs work?",
+        "a": "Every Mac with Apple silicon, M1 or newer, with macOS 15 or newer."
+      }
+    ]
+  },
+  "id": {
+    "name": "Tablet Android jadi monitor Mac",
+    "blurb": "Ruang lebih luas untuk jendelamu, dari tablet yang sudah ada.",
+    "title": "Tablet Android Jadi Monitor Kedua Mac | Avo Hub",
+    "description": "Gunakan tablet atau HP Android sebagai monitor kedua Mac, lewat kabel USB atau Wi-Fi. Layarnya bisa disentuh, suara Mac ikut pindah, dan gratis.",
+    "heading": "Jadikan tablet Android monitor kedua Mac.",
+    "lead": "Avo Hub menjadikan tablet atau HP Android monitor kedua untuk Mac, lewat kabel atau Wi-Fi. Seret jendela ke sana, sentuh langsung, dan dengarkan suara Mac dari tablet. Gratis.",
+    "pictureAlt": "MacBook dengan pustaka Avo terbuka, dan di sampingnya tablet Android sebagai layar kedua yang menampilkan jendela notifikasi HP.",
+    "sections": [
+      {
+        "heading": "Layar kedua yang sudah kamu punya",
+        "body": [
+          [
+            "Perluas layar Mac supaya lebih lega, atau tampilkan gambar yang sama di keduanya.",
+            "Ketuk dan gulir jendela Mac langsung dengan jari.",
+            "Suara Mac bisa keluar dari tablet.",
+            "Pegang tegak untuk chat dan dokumen, atau mendatar untuk video dan timeline.",
+            "Punya Mac mini tanpa monitor? Tablet bisa jadi layarnya."
+          ]
+        ]
+      },
+      {
+        "heading": "Cara memasang tablet jadi monitor",
+        "body": [
+          {
+            "steps": [
+              "[Unduh Avo Hub]({hubDownload}) dan [sambungkan tablet]({controlGuide}) sekali dengan kabel.",
+              "Di Mac, pilih Jadikan Layar Mac di halaman tablet itu.",
+              "Pilih Perluas Mac Ini, atau Sama dengan Layar Mac.",
+              "Seret jendela ke sana. Atur posisi layarnya di Pengaturan Sistem › Layar."
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Kabel atau Wi-Fi, dua-duanya gratis",
+        "body": [
+          [
+            "Kabel USB: stabil, dan tablet terisi dayanya selagi kamu kerja.",
+            "Wi-Fi yang sama: taruh tablet di mana saja di meja.",
+            "[Avo Hub Pro]({hubPricing}): beberapa layar sekaligus, sampai 120 Hz, dan lewat internet, mulai {proFirstMonth} per bulan."
+          ]
+        ]
+      },
+      {
+        "heading": "Seperti Sidecar, untuk Android",
+        "body": [
+          "[Sidecar](https://support.apple.com/en-us/102597) dari Apple menjadikan iPad layar Mac. Avo Hub melakukannya dengan tablet dan HP Android merek apa pun, mulai Android 11.",
+          "Aplikasi yang sama juga menampilkan [notifikasi HP]({notificationsGuide}), pesan, dan file kamu di Mac."
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "q": "Bisa pakai tablet Android lama?",
+        "a": "Bisa, asal memakai Android 11 atau lebih baru. Cocok supaya tablet lama terpakai lagi."
+      },
+      {
+        "q": "HP juga bisa?",
+        "a": "Bisa. HP pas jadi layar kecil untuk chat, musik, atau timer."
+      },
+      {
+        "q": "Apakah gratis?",
+        "a": "Ya, lewat kabel dan Wi-Fi yang sama. Pro menambahkan beberapa layar, 120 Hz, dan internet."
+      },
+      {
+        "q": "Mac apa saja yang bisa?",
+        "a": "Semua Mac dengan chip Apple, M1 atau lebih baru, dengan macOS 15 atau lebih baru."
+      }
+    ]
+  }
+}

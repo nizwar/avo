@@ -75,6 +75,8 @@ const PAGES = [
     og: 'og', ogAlt: 'meta.ogAlt' },
   { id: 'guide-control', guide: 'hub', text: 'control-android', token: 'controlGuide', template: 'guide.html', paths: { en: 'hub/control-android-from-mac/', id: 'id/hub/kontrol-hp-android-dari-mac/' },
     og: 'og-hub', ogAlt: 'meta.hubOgAlt' },
+  { id: 'guide-display', guide: 'hub', text: 'second-display', token: 'displayGuide', template: 'guide.html', paths: { en: 'hub/android-tablet-as-mac-monitor/', id: 'id/hub/tablet-android-jadi-monitor-mac/' },
+    og: 'og-hub', ogAlt: 'meta.hubOgAlt' },
   { id: 'guide-scrcpy', guide: 'hub', text: 'scrcpy', token: 'scrcpyGuide', template: 'guide.html', paths: { en: 'hub/scrcpy-mac/', id: 'id/hub/scrcpy-di-mac/' },
     og: 'og-hub', ogAlt: 'meta.hubOgAlt' },
   { id: 'guide-notifications', guide: 'hub', text: 'android-notifications', token: 'notificationsGuide', template: 'guide.html', paths: { en: 'hub/android-notifications-on-mac/', id: 'id/hub/notifikasi-android-di-mac/' },
@@ -124,6 +126,8 @@ export const PICTURES = {
   'hub-readiness': { widths: [640, 1200], width: 1200, height: 724 },
   'hub-menubar': { widths: [320], width: 320, height: 318 },
   // Game Link and Joystick, the phone app's own rendering over a drawn game (tools/game-scene.html).
+  // Avo Hub's own windows on a drawn Mac and tablet (tools/display-scene.html).
+  'hub-display': { widths: [640, 1600], width: 1600, height: 900 },
   'hub-game-link': { widths: [640, 1600], width: 1600, height: 720 },
   'hub-game-mac': { widths: [640, 1280], width: 1280, height: 720 },
   'hub-joystick': { widths: [640, 1200], width: 1200, height: 540 },

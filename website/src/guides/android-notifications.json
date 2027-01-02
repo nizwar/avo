@@ -4,79 +4,58 @@
   "picture": "hub-notifications",
   "en": {
     "name": "Android notifications on a Mac",
-    "blurb": "Replies, codes, SMS and calls from your phone, step by step.",
+    "blurb": "Reply, copy codes, send SMS and pick up calls.",
     "title": "Android Notifications on Mac, SMS and Calls | Avo Hub",
     "description": "Get Android notifications on your Mac: reply to chats, copy one-time codes, send SMS and answer calls with Avo Hub. Free over a cable and the same Wi-Fi.",
     "heading": "Android notifications on your Mac.",
-    "lead": "Avo Hub shows your Android phone's notifications in the Mac's Notification Center, where you can reply or copy a one-time code. It also sends SMS and answers calls, free over a cable or the same Wi-Fi. Microsoft's Phone Link is for Windows PCs.",
+    "lead": "See your Android phone's notifications on your Mac. Reply to chats, copy one-time codes, send SMS and pick up calls, free over a cable or the same Wi-Fi.",
     "pictureAlt": "Avo Hub's Notifications on a Mac: a WhatsApp chat with Open, Reply and Mark as read, a bank's verification code, a Gmail summary and one marked Locked on the phone.",
     "sections": [
       {
-        "heading": "Reply, copy codes, text and take calls",
+        "heading": "Leave the phone where it is",
         "body": [
           [
-            "Notifications appear in Notification Center and in Avo Hub's own list. Dismiss one on the Mac and it goes on the phone too.",
-            "If an app's notification has a reply field on the phone, as WhatsApp's does, you can reply from the Mac.",
-            "A one-time code gets a Copy Code button.",
-            "Messages shows your SMS conversations and sends new ones from the SIM you choose. The phone asks for your OK first.",
-            "Calls shows who is ringing, with Answer and Decline, and has a keypad."
+            "Reply to WhatsApp and other chats right from the notification.",
+            "Copy a one-time code with one click.",
+            "Read and send SMS, from the SIM you choose.",
+            "See who's calling, answer or decline, and dial from the Mac. You talk on the phone.",
+            "Dismiss it on the Mac, and it's gone from the phone too."
           ],
-          "The sound of a call stays on the phone, so you talk there.",
           {
             "picture": "hub-calls",
             "alt": "Avo Hub's Calls on a Mac: recent calls at the left, an incoming call from Rani with Decline and Answer, and a keypad with a note that the sound stays on the phone.",
-            "caption": "An incoming call in Avo Hub, with example names and numbers."
+            "caption": "An incoming call in Avo Hub, with example names."
           }
         ]
       },
       {
-        "heading": "Set it up with a cable, once",
+        "heading": "Set it up once",
         "body": [
-          "You need a phone with Android 11 or newer, a Mac with Apple silicon and macOS 15 or newer, and a USB data cable.",
           {
             "steps": [
-              "[Download Avo Hub]({hubDownload}), drag it into Applications and open it. An account is optional: Continue goes on without one.",
-              "Under “Let this Mac work with your phone”, allow Notifications and Local Network.",
-              "On the phone, tap Build number seven times in Settings › About phone, then turn on USB debugging in Developer options. Plug it in, allow the Mac on the phone, and choose Install Avo Hub. If the Mac needs Android's USB tool first, choose Download.",
-              "Open Avo Hub on the phone and scan the code on the Mac. If both show the same six digits, choose The Codes Match on both. Then choose Use Recommended on the phone: until you do, the Mac sees nothing.",
-              "The phone now offers to link with your Mac: allow it. Android 15 and newer hide one-time codes from apps that aren't linked.",
-              "On the phone, open Readiness. Turn on Notification access, then tap Allow All Access for SMS, calls and contacts."
+              "[Download Avo Hub]({hubDownload}) and open it. The Setup Assistant guides you.",
+              "[Connect your phone]({controlGuide}) with a cable, scan the code and choose Use Recommended.",
+              "Link the phone with your Mac when it asks, so one-time codes come through on Android 15 and newer.",
+              "In Readiness on the phone, turn on Notification access and tap Allow All Access."
             ]
           },
-          "After that, the phone connects by itself on the same Wi-Fi.",
-          {
-            "note": "Why codes are hidden: [Android 15's changes](https://developer.android.com/about/versions/15/behavior-changes-all), under OTP Redaction."
-          }
+          "From then on, the phone connects by itself on the same Wi-Fi."
         ]
       },
       {
-        "heading": "When notifications arrive late or stop",
-        "body": [
-          "Many phones stop background apps to save battery. Readiness shows the steps for your brand, under Battery optimization and Stays running. The main ones:",
-          [
-            "Samsung: add Avo Hub to Never Sleeping Apps.",
-            "Xiaomi, Redmi, POCO: turn on Autostart, and set Battery saver to No Restrictions.",
-            "OPPO, realme, OnePlus: allow Auto-launch and background activity.",
-            "vivo, iQOO: turn on Autostart, and allow high background power use.",
-            "Infinix, Tecno, itel: turn on Auto-start, lock Avo Hub in the recent apps and don't swipe it away."
-          ],
-          "Avo Hub has been tried on few phones so far, and yours may name these differently."
-        ]
-      },
-      {
-        "heading": "Choose which apps show, and what stays private",
+        "heading": "You decide what shows up",
         "body": [
           [
-            "The Mac app's settings have a switch for each phone app that has posted a notification. Turned off, it no longer reaches the Mac.",
-            "Silent notifications, and ones that stay up, such as a running download, stay on the phone.",
-            "Over Wi-Fi and the internet, everything is encrypted between your own devices, so our servers can't read it."
+            "Turn off any app you don't want to see on the Mac.",
+            "Silent notifications stay on the phone.",
+            "Over Wi-Fi and the internet, everything is encrypted between your own devices."
           ]
         ]
       },
       {
-        "heading": "Phone Link for Mac, and the free choices",
+        "heading": "Phone Link for Mac, and more",
         "body": [
-          "Microsoft asks for a PC with Windows 10 or 11. On a Mac, these do a similar job:",
+          "Microsoft's Phone Link is for Windows. On a Mac, Avo Hub brings your notifications, messages and calls together in one app.",
           {
             "table": {
               "caption": "Android notifications and messages on a Mac, checked on January 2, 2027",
@@ -103,13 +82,6 @@
                   "Yes"
                 ],
                 [
-                  "Runs as",
-                  "Mac app, macOS 15 or newer",
-                  "Page in Chrome, Firefox, Safari or Edge",
-                  "Mac app",
-                  "Mac app, macOS 14.5 or newer"
-                ],
-                [
                   "Connects over",
                   "Cable, same Wi-Fi, internet with Pro",
                   "Internet on both the phone and the Mac",
@@ -119,7 +91,7 @@
                 [
                   "Price",
                   "Free, Pro for the internet",
-                  "Not stated, your carrier's SMS rates apply",
+                  "Not stated",
                   "Free, open source",
                   "Free for notifications, paid AirSync+"
                 ]
@@ -127,117 +99,84 @@
             }
           },
           {
-            "note": "Sources: [Phone Link's requirements](https://support.microsoft.com/en-us/topic/phone-link-requirements-and-setup-cd2a1ee7-75a7-66a6-9d4e-bf22e735f9e3), [Google Messages for web](https://support.google.com/messages/answer/7611075?hl=en), KDE Connect's [site](https://kdeconnect.kde.org/), [downloads](https://kdeconnect.kde.org/download.html) and [help](https://userbase.kde.org/KDEConnect), and AirSync's [site](https://www.sameerasw.com/airsync) and [Mac app](https://github.com/sameerasw/airsync-mac)."
-          },
-          "If you only want SMS, Google Messages needs nothing installed on the Mac. For WhatsApp alone, [its own Mac app](https://www.whatsapp.com/download/mac) has chats and calls."
-        ]
-      },
-      {
-        "heading": "Away from home, and other limits",
-        "body": [
-          [
-            "Over the internet you need an account and [Avo Hub Pro]({hubPricing}), from {proFirstMonth} a month if you start by {launchEnds}. The 14-day trial needs no card. A phone set up as above sends only its notifications that way: allow replies, SMS and calls on the phone first.",
-            "RCS and chat apps appear as notifications, not under Messages.",
-            "To see a whole chat or the phone's screen, [control the phone from your Mac]({controlGuide}).",
-            "Intel Macs and iPhones aren't supported."
-          ]
+            "note": "Sources: [Phone Link](https://support.microsoft.com/en-us/topic/phone-link-requirements-and-setup-cd2a1ee7-75a7-66a6-9d4e-bf22e735f9e3), [Google Messages](https://support.google.com/messages/answer/7611075?hl=en), KDE Connect's [site](https://kdeconnect.kde.org/) and [help](https://userbase.kde.org/KDEConnect), and [AirSync](https://www.sameerasw.com/airsync)."
+          }
         ]
       }
     ],
     "questions": [
       {
-        "q": "Can I start a WhatsApp chat from a notification?",
-        "a": "No, a notification only lets you answer what came in. Open the phone's screen in Avo Hub, or use WhatsApp's Mac app."
+        "q": "Does it work away from home?",
+        "a": "Yes, over the internet with [Avo Hub Pro]({hubPricing}), from {proFirstMonth} a month. Try it for 14 days without a card."
       },
       {
-        "q": "Why does it say “Content hidden by Android”?",
-        "a": "Android took the text out, usually because it holds a one-time code. Link the phone under One-time codes in its Readiness, with the Mac nearby and Bluetooth on. A few phones can't be linked."
+        "q": "Why do notifications arrive late?",
+        "a": "Some brands stop background apps to save battery. Avo Hub's Readiness page shows you the switch to change on your phone."
       },
       {
         "q": "Do I need to root the phone?",
-        "a": "No. Android's own notification access is enough, and you can turn it off at any time."
+        "a": "No. Android's own notification access is enough."
       },
       {
-        "q": "Can one Mac show two phones?",
-        "a": "Yes, as many as you like, free over a cable and the same Wi-Fi."
+        "q": "Can one Mac show several phones?",
+        "a": "Yes, as many as you like."
       }
     ]
   },
   "id": {
     "name": "Notifikasi Android di Mac",
-    "blurb": "Balas chat, salin kode, SMS, dan telepon dari HP, langkah demi langkah.",
+    "blurb": "Balas chat, salin kode, kirim SMS, dan jawab telepon.",
     "title": "Notifikasi Android di Mac, SMS & Telepon | Avo Hub",
     "description": "Terima notifikasi Android di Mac: balas WhatsApp, salin kode OTP, kirim SMS, dan jawab telepon dengan Avo Hub. Gratis lewat kabel dan Wi-Fi yang sama.",
     "heading": "Notifikasi Android di Mac kamu.",
-    "lead": "Avo Hub menampilkan notifikasi HP Android di Pusat Notifikasi Mac. Chat bisa dibalas dan kode OTP disalin dari sana. Avo Hub juga bisa mengirim SMS dan menjawab telepon, gratis lewat kabel atau Wi-Fi yang sama. Phone Link dari Microsoft hanya untuk PC Windows.",
+    "lead": "Lihat notifikasi HP Android di Mac. Balas chat, salin kode OTP, kirim SMS, dan jawab telepon, gratis lewat kabel atau Wi-Fi yang sama.",
     "pictureAlt": "Notifikasi di Avo Hub pada Mac: chat WhatsApp dengan tombol buka, balas, dan tandai dibaca, kode verifikasi bank, ringkasan Gmail, dan satu yang terkunci di HP.",
     "sections": [
       {
-        "heading": "Balas chat, salin kode, SMS, dan telepon",
+        "heading": "HP tidak perlu dipegang lagi",
         "body": [
           [
-            "Notifikasi muncul di Pusat Notifikasi dan di daftar Avo Hub sendiri. Yang kamu tutup di Mac ikut hilang di HP.",
-            "Kalau sebuah aplikasi bisa dibalas dari notifikasinya di HP, seperti WhatsApp, balasannya bisa kamu ketik di Mac.",
-            "Kode OTP dapat tombol Salin Kode.",
-            "Pesan berisi percakapan SMS kamu dan bisa mengirim yang baru. Kalau HP-nya dua SIM, kamu pilih SIM pengirimnya. HP minta izinmu dulu sebelum mengirim.",
-            "Panggilan menunjukkan siapa yang menelepon, dengan tombol Jawab dan Tolak, plus tombol angka untuk menelepon."
+            "Balas WhatsApp dan chat lain langsung dari notifikasinya.",
+            "Salin kode OTP dengan satu klik.",
+            "Baca dan kirim SMS, dari SIM yang kamu pilih.",
+            "Lihat siapa yang menelepon, jawab atau tolak, dan telepon dari Mac. Kamu bicara di HP.",
+            "Tutup di Mac, dan notifikasinya ikut hilang di HP."
           ],
-          "Suara telepon tetap di HP. Kamu menjawab dari Mac, tapi bicara dan mendengarnya di HP.",
           {
             "picture": "hub-calls",
             "alt": "Panggilan di Avo Hub pada Mac: daftar panggilan terbaru di kiri, telepon masuk dari Rani dengan tombol tolak dan jawab, dan tombol angka untuk menelepon.",
-            "caption": "Telepon masuk di Avo Hub. Nama dan nomornya hanya contoh."
+            "caption": "Telepon masuk di Avo Hub, dengan nama contoh."
           }
         ]
       },
       {
-        "heading": "Cukup sekali disiapkan dengan kabel",
+        "heading": "Cukup disiapkan sekali",
         "body": [
-          "Kamu butuh HP dengan Android 11 atau lebih baru, Mac dengan chip Apple dan macOS 15 atau lebih baru, dan kabel USB yang bisa membawa data.",
           {
             "steps": [
-              "[Unduh Avo Hub]({hubDownload}), seret ke Applications, lalu buka. Akun tidak wajib: pilih saja Lanjutkan.",
-              "Di “Siapkan Mac ini untuk ponsel Anda”, izinkan Notifikasi dan Jaringan Lokal.",
-              "Di HP, ketuk Nomor build tujuh kali di Setelan › Tentang ponsel, lalu aktifkan Proses debug USB di Opsi developer. Colokkan HP, izinkan Mac ini di layar HP, lalu pilih Pasang Avo Hub. Kalau Mac butuh alat USB Android dulu, pilih Unduh.",
-              "Buka Avo Hub di HP dan pindai kode di Mac. Kalau enam angkanya sama, pilih Kodenya Sama di keduanya. Lalu pilih Pakai Rekomendasi di HP. Sebelum itu, Mac belum bisa melihat apa pun.",
-              "HP lalu menawarkan untuk ditautkan dengan Mac: izinkan. Sejak Android 15, kode OTP disembunyikan dari aplikasi yang belum ditautkan seperti ini.",
-              "Di HP, buka Kesiapan. Nyalakan Akses notifikasi, lalu ketuk Izinkan Semua Akses untuk SMS, telepon, dan kontak."
+              "[Unduh Avo Hub]({hubDownload}) dan buka. Asisten Pengaturan memandu kamu.",
+              "[Sambungkan HP]({controlGuide}) dengan kabel, pindai kodenya, dan pilih Pakai Rekomendasi.",
+              "Tautkan HP dengan Mac saat diminta, supaya kode OTP tetap masuk di Android 15 ke atas.",
+              "Di Kesiapan pada HP, nyalakan Akses notifikasi dan ketuk Izinkan Semua Akses."
             ]
           },
-          "Setelah itu, HP tersambung sendiri di Wi-Fi yang sama.",
-          {
-            "note": "Kenapa kodenya disembunyikan: [perubahan di Android 15](https://developer.android.com/about/versions/15/behavior-changes-all), bagian OTP Redaction."
-          }
+          "Setelah itu, HP tersambung sendiri di Wi-Fi yang sama."
         ]
       },
       {
-        "heading": "Kalau notifikasi terlambat atau berhenti",
-        "body": [
-          "Banyak HP menghentikan aplikasi di latar belakang untuk menghemat baterai. Kesiapan menunjukkan langkah untuk merek HP kamu, di Pengoptimalan baterai dan Tetap berjalan. Yang utama:",
-          [
-            "Samsung: tambahkan Avo Hub ke Aplikasi Tidak Pernah Tidur.",
-            "Xiaomi, Redmi, POCO: nyalakan Autostart, dan atur Penghemat baterai ke Tanpa Batasan.",
-            "OPPO, realme, OnePlus: izinkan Auto-launch dan aktivitas latar.",
-            "vivo, iQOO: nyalakan Autostart, dan izinkan konsumsi daya latar tinggi.",
-            "Infinix, Tecno, itel: nyalakan Mulai otomatis, kunci Avo Hub di layar terkini, dan jangan digeser tutup."
-          ],
-          "Avo Hub baru dicoba di sedikit HP, dan di HP kamu namanya bisa berbeda."
-        ]
-      },
-      {
-        "heading": "Pilih aplikasinya, dan yang tetap privat",
+        "heading": "Kamu yang pilih apa yang tampil",
         "body": [
           [
-            "Pengaturan aplikasi Mac punya sakelar untuk tiap aplikasi HP yang pernah mengirim notifikasi. Yang dimatikan tidak lagi sampai ke Mac.",
-            "Notifikasi senyap dan yang terus tampil, misalnya unduhan yang sedang berjalan, tetap di HP.",
-            "Lewat Wi-Fi dan internet, semuanya terenkripsi di antara perangkatmu sendiri, jadi server kami tidak bisa membacanya."
+            "Matikan aplikasi yang tidak ingin kamu lihat di Mac.",
+            "Notifikasi senyap tetap di HP.",
+            "Lewat Wi-Fi dan internet, semuanya terenkripsi di antara perangkatmu sendiri."
           ]
         ]
       },
       {
-        "heading": "Phone Link untuk Mac, dan pilihan gratisnya",
+        "heading": "Phone Link untuk Mac, dan lainnya",
         "body": [
-          "Microsoft meminta PC dengan Windows 10 atau 11. Di Mac, pilihan berikut punya fungsi yang mirip:",
+          "Phone Link dari Microsoft dibuat untuk Windows. Di Mac, Avo Hub menyatukan notifikasi, pesan, dan panggilan dalam satu aplikasi.",
           {
             "table": {
               "caption": "Notifikasi dan pesan Android di Mac, diperiksa 2 Januari 2027",
@@ -264,13 +203,6 @@
                   "Ya"
                 ],
                 [
-                  "Bentuknya",
-                  "Aplikasi Mac, macOS 15 atau lebih baru",
-                  "Halaman di Chrome, Firefox, Safari, atau Edge",
-                  "Aplikasi Mac",
-                  "Aplikasi Mac, macOS 14.5 atau lebih baru"
-                ],
-                [
                   "Tersambung lewat",
                   "Kabel, Wi-Fi yang sama, internet dengan Pro",
                   "Internet di HP dan di Mac",
@@ -280,7 +212,7 @@
                 [
                   "Harga",
                   "Gratis, Pro untuk internet",
-                  "Tidak disebut, tarif SMS operator berlaku",
+                  "Tidak disebut",
                   "Gratis, open source",
                   "Gratis untuk notifikasi, AirSync+ berbayar"
                 ]
@@ -288,39 +220,27 @@
             }
           },
           {
-            "note": "Sumber: [syarat Phone Link](https://support.microsoft.com/en-us/topic/phone-link-requirements-and-setup-cd2a1ee7-75a7-66a6-9d4e-bf22e735f9e3), [Google Messages di web](https://support.google.com/messages/answer/7611075?hl=en), [situs](https://kdeconnect.kde.org/), [unduhan](https://kdeconnect.kde.org/download.html), dan [bantuan](https://userbase.kde.org/KDEConnect) KDE Connect, serta [situs](https://www.sameerasw.com/airsync) dan [aplikasi Mac](https://github.com/sameerasw/airsync-mac) AirSync."
-          },
-          "Kalau cuma butuh SMS, Google Messages tidak perlu memasang apa-apa di Mac. Kalau cuma WhatsApp, [aplikasi Mac-nya sendiri](https://www.whatsapp.com/download/mac) punya chat dan panggilan."
-        ]
-      },
-      {
-        "heading": "Di luar rumah, dan batasan lainnya",
-        "body": [
-          [
-            "Lewat internet kamu butuh akun dan [Avo Hub Pro]({hubPricing}), mulai {proFirstMonth} per bulan kalau berlangganan paling lambat {launchEnds}. Bisa dicoba 14 hari tanpa kartu. HP yang disiapkan seperti di atas hanya mengirim notifikasinya lewat internet. Balasan, SMS, dan panggilan perlu kamu izinkan dulu di HP.",
-            "RCS dan aplikasi chat muncul sebagai notifikasi, bukan di Pesan.",
-            "Untuk melihat seluruh chat atau layar HP, [kontrol HP dari Mac]({controlGuide}).",
-            "Mac dengan chip Intel dan iPhone tidak didukung."
-          ]
+            "note": "Sumber: [Phone Link](https://support.microsoft.com/en-us/topic/phone-link-requirements-and-setup-cd2a1ee7-75a7-66a6-9d4e-bf22e735f9e3), [Google Messages](https://support.google.com/messages/answer/7611075?hl=en), [situs](https://kdeconnect.kde.org/) dan [bantuan](https://userbase.kde.org/KDEConnect) KDE Connect, serta [AirSync](https://www.sameerasw.com/airsync)."
+          }
         ]
       }
     ],
     "questions": [
       {
-        "q": "Bisa memulai chat WhatsApp dari notifikasi?",
-        "a": "Tidak, notifikasi hanya untuk membalas pesan yang masuk. Buka layar HP di Avo Hub, atau pakai aplikasi WhatsApp untuk Mac."
+        "q": "Bisa dipakai di luar rumah?",
+        "a": "Bisa, lewat internet dengan [Avo Hub Pro]({hubPricing}), mulai {proFirstMonth} per bulan. Coba 14 hari tanpa kartu."
       },
       {
-        "q": "Kenapa tertulis “Isi disembunyikan oleh Android”?",
-        "a": "Android menghapus teksnya, biasanya karena ada kode OTP di dalamnya. Di HP, buka Kesiapan, pilih Kode sekali pakai, lalu tautkan HP dengan Mac di dekatnya dan Bluetooth menyala. Beberapa HP tidak bisa ditautkan."
+        "q": "Kenapa notifikasi datang terlambat?",
+        "a": "Beberapa merek menghentikan aplikasi di latar belakang untuk menghemat baterai. Halaman Kesiapan di Avo Hub menunjukkan pengaturan yang perlu diubah di HP kamu."
       },
       {
         "q": "HP-nya harus di-root?",
-        "a": "Tidak. Akses notifikasi bawaan Android sudah cukup, dan bisa kamu matikan kapan saja."
+        "a": "Tidak. Akses notifikasi bawaan Android sudah cukup."
       },
       {
-        "q": "Bisa dua HP di satu Mac?",
-        "a": "Bisa. Lewat kabel dan Wi-Fi yang sama, kamu bebas memasangkan berapa pun HP tanpa bayar."
+        "q": "Bisa beberapa HP di satu Mac?",
+        "a": "Bisa, sebanyak yang kamu mau."
       }
     ]
   }

@@ -4,23 +4,23 @@
   "picture": "game-play",
   "en": {
     "name": "BlueStacks alternative for Mac",
-    "blurb": "Avo, BlueStacks Air and MuMuPlayer compared, and how to switch.",
+    "blurb": "Free, no ads, and a Mac window for every app.",
     "title": "BlueStacks Alternative for Mac: Free, No Ads | Avo",
     "description": "Looking for a BlueStacks or MuMuPlayer alternative on a Mac? Avo is a free Android emulator with no ads and no account. See how the three compare.",
     "heading": "A BlueStacks alternative for Mac.",
-    "lead": "Avo is a free, open source Android emulator for Macs with Apple silicon. It has no ads and no account, and every Android app gets its own Mac window. For some games, BlueStacks Air or MuMuPlayer is still the better choice, and this page says when.",
+    "lead": "Avo is a free, open source Android emulator made for Apple silicon. No ads, no account, and every Android app gets its own Mac window.",
     "pictureAlt": "Garena Delta Force in its own Mac window in Avo, with key labels such as W, A, S, D, Q and E on the game's touch buttons and a small frame counter in the corner.",
     "sections": [
       {
-        "heading": "What Avo does differently",
+        "heading": "What you get with Avo",
         "body": [
           [
-            "Every Android app opens in its own Mac window, with its own Dock icon.",
-            "It's free, without a paid version, ads or an Avo account, and the source code is [on GitHub]({github}).",
-            "It runs Android 17 directly on the Mac's Apple chip, with an engine of its own.",
-            "It has no game store. You add Google Play yourself, or install app files."
-          ],
-          "For its download size, its memory and the settings for a Mac with 8 GB, see [Avo as a lightweight emulator]({lightGuide})."
+            "Every feature is free. No ads and no subscription.",
+            "Every app has its own window, Dock icon and notifications on the Mac.",
+            "Android 17 runs directly on your Mac's Apple chip.",
+            "Your keys and mouse work on a game's touch controls, with layouts for shooters, MOBAs and racing games.",
+            "The source code is open, [on GitHub]({github})."
+          ]
         ]
       },
       {
@@ -44,33 +44,15 @@
                 ],
                 [
                   "Account",
-                  "None; a Google account only for Google Play",
-                  "A Google account for Google Play",
-                  "A MuMu account, by email or Google"
+                  "None; Google only for Google Play",
+                  "Google, for Google Play",
+                  "A MuMu account"
                 ],
                 [
                   "Android version",
                   "17",
-                  "13, says Tech Insider",
-                  "12, says Tech Insider"
-                ],
-                [
-                  "Mac and macOS",
-                  "M1 or newer, macOS 15 or later",
-                  "M1 to M4 listed, macOS 11 or later",
-                  "M1 to M6 listed, macOS 11 or later"
-                ],
-                [
-                  "Memory",
-                  "4 GB goes to Android by default",
-                  "8 GB, 16 GB recommended",
-                  "4 GB, 8 GB recommended"
-                ],
-                [
-                  "Free space",
-                  "10 GB",
-                  "12 GB",
-                  "5 GB"
+                  "13",
+                  "12"
                 ],
                 [
                   "Windows",
@@ -79,14 +61,14 @@
                   "One for each Android device"
                 ],
                 [
-                  "Several Androids at once",
-                  "No",
-                  "Yes",
-                  "Yes"
+                  "Free space",
+                  "10 GB",
+                  "12 GB",
+                  "5 GB"
                 ],
                 [
                   "Source code",
-                  "Public, on GitHub",
+                  "Open, on GitHub",
                   "Not stated",
                   "Not stated"
                 ]
@@ -94,103 +76,82 @@
             }
           },
           {
-            "note": "BlueStacks: [chips and memory](https://www.bluestacks.com/blog/bluestacks-exclusives/best-android-emulator-mac-bluestacks-air-en.html), [Prime](https://www.bluestacks.com/blog/bluestacks-exclusives/bluestacks-prime-en.html), [Google sign-in](https://www.bluestacks.com/blog/game-guides/pokemon-champions/how-to-play-pkcs-on-pc-mac-en.html), [several Androids](https://www.bluestacks.com/blog/bluestacks-exclusives/bluestacks-air-launch-en.html); macOS and free space from [Tech Insider](https://tech-insider.org/bluestacks-air-vs-mumu-vs-noxplayer-mac-2026/), August 2026. MuMuPlayer: [trial and account](https://www.mumuplayer.com/help/mac/free-trial-and-membership.html), Mac requirements [on its Minecraft page](https://www.mumuplayer.com/games/minecraft-on-pc.html), [devices and windows](https://www.mumuplayer.com/help/mac/multi-instance.html). Its [home page](https://www.mumuplayer.com/mac/) advertises Android 15 for the player in general, while Tech Insider lists 12 for the Mac."
+            "note": "Sources: BlueStacks's [Prime](https://www.bluestacks.com/blog/bluestacks-exclusives/bluestacks-prime-en.html) and [Google sign-in](https://www.bluestacks.com/blog/game-guides/pokemon-champions/how-to-play-pkcs-on-pc-mac-en.html), MuMuPlayer's [trial and account](https://www.mumuplayer.com/help/mac/free-trial-and-membership.html), [windows](https://www.mumuplayer.com/help/mac/multi-instance.html) and [requirements](https://www.mumuplayer.com/games/minecraft-on-pc.html), and [Tech Insider](https://tech-insider.org/bluestacks-air-vs-mumu-vs-noxplayer-mac-2026/) for the Android versions and BlueStacks's free space."
           }
         ]
       },
       {
-        "heading": "What MuMuPlayer costs after 7 days",
+        "heading": "MuMuPlayer is free for 7 days. Avo is free.",
         "body": [
-          "On a Mac that hasn't used it before, MuMuPlayer is free for 7 days once you log in. After that, the Mac version needs a membership. MuMu lists $10 for 30 days, $27 for 90 days or $72 for a year. These are promotional prices; the standard ones are $12, $36 and $144.",
+          "On a Mac, MuMuPlayer needs a membership after its trial: $10 for 30 days, $27 for 90 days or $72 for a year at its promotional prices. Avo has nothing to buy.",
           {
-            "note": "Source: [MuMuPlayer's membership page](https://www.mumuplayer.com/help/win/membership-benefits.html), dated September 15, 2026. The Mac needs the SVIP membership, and the final price shows before you pay."
-          }
-        ]
-      },
-      {
-        "heading": "When BlueStacks or MuMuPlayer fits better",
-        "body": [
-          [
-            "You play several accounts at once: both run several Androids side by side. Avo runs one.",
-            "Your Mac is on macOS 11 to 14: Avo needs macOS 15. On an Intel Mac, none of the three will do.",
-            "You want Google Play from the start: in BlueStacks Air you only sign in, and MuMuPlayer comes with it too. In Avo you add it and register the device with Google.",
-            "Your game runs well there. BlueStacks names Genshin Impact among the games it plays, while games in Avo are still being tested."
-          ],
-          {
-            "note": "Sources: [BlueStacks Air's launch post](https://www.bluestacks.com/blog/bluestacks-exclusives/bluestacks-air-launch-en.html), November 12, 2026, [its steps for the Mac](https://www.bluestacks.com/blog/game-guides/pokemon-champions/how-to-play-pkcs-on-pc-mac-en.html) and [MuMuPlayer's Mac guide](https://www.mumuplayer.com/help/mac/play-android-games-on-macbook-with-mumuplayer-pro.html)."
+            "note": "Source: [MuMuPlayer's membership page](https://www.mumuplayer.com/help/win/membership-benefits.html)."
           }
         ]
       },
       {
         "heading": "NoxPlayer and LDPlayer on a Mac",
         "body": [
-          "We found no emulator from either that is made for Apple silicon. NoxPlayer's support page says it doesn't support the M1 chip, and the last Mac version on Homebrew, from December 2021, was built for Intel Macs. LDPlayer's home page offers its emulator only for Windows.",
+          "NoxPlayer's support page says it doesn't support the M1 chip, and LDPlayer offers its emulator for Windows. Avo is made for Apple silicon.",
           {
-            "note": "Sources: [NoxPlayer's support page](https://support.bignox.com/en/mac-often/mac-error), [Homebrew's NoxPlayer page](https://formulae.brew.sh/cask/noxappplayer), which marks it as disabled, and [LDPlayer](https://www.ldplayer.net/)."
+            "note": "Sources: [NoxPlayer](https://support.bignox.com/en/mac-often/mac-error) and [LDPlayer](https://www.ldplayer.net/)."
           }
         ]
       },
       {
-        "heading": "Move your games to Avo",
+        "heading": "Bring your games to Avo",
         "body": [
           {
             "steps": [
-              "In your old emulator, link each game to an account: Google, Facebook or the game maker's own. Progress saved only on that device won't come along.",
-              "[Download Avo]({download}), drag it into Applications and open it. Setup fetches Android, about 1 GB.",
-              "For Google Play, open Google Apps in Avo's settings, click Install and confirm. A few minutes later, click Copy ID and Register…, paste the ID on Google's page, wait a few more minutes and sign in to the Play Store. Or drop the game's APK or XAPK on Avo.",
-              "Open the game and sign in with the same game account.",
-              "In the game's window, open Game Controls, choose Create Key Mapping… (Edit Key Mapping… if the game already has one) and pick a layout under Templates, for example for shooters, MOBAs or racing games. Drag the keys onto the game's buttons and click Done. The keys work right away, and ⌘G turns them off and on."
+              "In your old emulator, link each game to its account: Google, Facebook or the game maker's own.",
+              "[Download Avo]({download}), drag it into Applications and open it.",
+              "Add your game from [Google Play]({appsGuide}), or drop its APK or XAPK on Avo.",
+              "Sign in with the same game account and carry on where you left off.",
+              "Choose Create Key Mapping… under Game Controls and start from a template."
             ]
           },
           {
             "picture": "game-keys",
             "alt": "Avo's key editor over the lobby of Garena Delta Force, with Add Control, Templates, Cancel and Done at the top and round key labels placed over the game.",
-            "caption": "A template is a starting point: you move each key to its place."
-          },
-          "Keep the old emulator until you've played a few rounds. More on adding apps: [how to run Android apps on a Mac]({appsGuide})."
-        ]
-      },
-      {
-        "heading": "Online games that block emulators",
-        "body": [
-          "Some online games refuse to run in an emulator, and some may ban accounts for it, as MuMu [warns its own customers](https://www.mumuplayer.com/help/mac/notice-of-membership-purchase.html). Avo doesn't hide from games or try to get around a block, so check the game's rules before you use your main account. If a game only accepts a real phone, [Avo Hub]({hub}) shows and controls your own Android phone on the Mac."
+            "caption": "Drag each key onto the game's button, and play."
+          }
         ]
       }
     ],
     "questions": [
       {
         "q": "Is there a free Android emulator for Mac without ads?",
-        "a": "Yes, Avo. You can support its developer if you like, but no feature depends on it. Apps and games you install can still show their own ads."
+        "a": "Yes, Avo: no ads, no subscription and no account. Every feature is free."
       },
       {
         "q": "Is Avo faster than BlueStacks or MuMuPlayer?",
-        "a": "We haven't measured them side by side, so we don't claim it. All three are free to try: play the same game in each, with the same graphics settings."
+        "a": "Avo runs Android directly on the Apple chip and draws games with your Mac's graphics chip, at up to 120 frames per second. It's free, so see for yourself with your own game."
       },
       {
-        "q": "Can I bring my key layouts from BlueStacks or MuMuPlayer?",
-        "a": "No, Avo only imports its own. Take a screenshot of the old layout and place the keys again, starting from a template."
+        "q": "What if a game only accepts a real phone?",
+        "a": "Use your own: [Avo Hub]({hub}) shows and controls your Android phone on the Mac."
       }
     ]
   },
   "id": {
     "name": "Alternatif BlueStacks untuk Mac",
-    "blurb": "Avo, BlueStacks Air, dan MuMuPlayer dibandingkan, plus cara pindah.",
+    "blurb": "Gratis, tanpa iklan, dan tiap aplikasi punya jendela Mac sendiri.",
     "title": "Alternatif BlueStacks untuk Mac, Gratis | Avo",
     "description": "Cari alternatif BlueStacks atau pengganti MuMuPlayer di Mac? Avo adalah emulator Android gratis, tanpa iklan dan tanpa akun. Lihat perbandingan ketiganya.",
     "heading": "Alternatif BlueStacks untuk Mac.",
-    "lead": "Avo adalah emulator Android gratis dan open source untuk Mac dengan chip Apple. Tanpa iklan, tanpa akun, dan tiap aplikasi dapat jendela Mac sendiri. Untuk beberapa game, BlueStacks Air atau MuMuPlayer tetap lebih cocok, dan di sini dijelaskan kapan.",
+    "lead": "Avo adalah emulator Android gratis dan open source yang dibuat untuk chip Apple. Tanpa iklan, tanpa akun, dan tiap aplikasi Android dapat jendela Mac sendiri.",
     "pictureAlt": "Garena Delta Force di jendela Mac-nya sendiri di Avo, dengan label tombol seperti W, A, S, D, Q, dan E di atas tombol sentuh game dan penghitung frame kecil di pojok.",
     "sections": [
       {
-        "heading": "Yang berbeda di Avo",
+        "heading": "Yang kamu dapat di Avo",
         "body": [
           [
-            "Setiap aplikasi Android terbuka di jendela Mac sendiri, dengan ikon Dock sendiri.",
-            "Gratis, tanpa versi berbayar, iklan, atau akun Avo, dan kode sumbernya ada [di GitHub]({github}).",
-            "Android 17 berjalan langsung di chip Apple di Mac kamu, dengan mesin buatan Avo sendiri.",
-            "Tidak ada toko game bawaan. Google Play kamu tambahkan sendiri, atau pasang dari file aplikasi."
-          ],
-          "Soal ukuran unduhan, memori, dan pengaturan untuk Mac 8 GB, baca [Avo sebagai emulator ringan]({lightGuide})."
+            "Semua fiturnya gratis. Tanpa iklan dan tanpa langganan.",
+            "Tiap aplikasi punya jendela, ikon Dock, dan notifikasi sendiri di Mac.",
+            "Android 17 berjalan langsung di chip Apple di Mac kamu.",
+            "Keyboard dan mouse bekerja di kontrol sentuh game, dengan tata letak untuk game tembak-tembakan, MOBA, dan balap.",
+            "Kode sumbernya terbuka, [di GitHub]({github})."
+          ]
         ]
       },
       {
@@ -214,33 +175,15 @@
                 ],
                 [
                   "Akun",
-                  "Tidak perlu; akun Google hanya untuk Google Play",
-                  "Akun Google untuk Google Play",
-                  "Akun MuMu, lewat email atau Google"
+                  "Tidak perlu; Google hanya untuk Google Play",
+                  "Google, untuk Google Play",
+                  "Akun MuMu"
                 ],
                 [
                   "Versi Android",
                   "17",
-                  "13, menurut Tech Insider",
-                  "12, menurut Tech Insider"
-                ],
-                [
-                  "Mac dan macOS",
-                  "M1 ke atas, macOS 15 ke atas",
-                  "Tertulis M1 sampai M4, macOS 11 ke atas",
-                  "Tertulis M1 sampai M6, macOS 11 ke atas"
-                ],
-                [
-                  "Memori",
-                  "Bawaannya 4 GB dipakai Android",
-                  "8 GB, disarankan 16 GB",
-                  "4 GB, disarankan 8 GB"
-                ],
-                [
-                  "Ruang kosong",
-                  "10 GB",
-                  "12 GB",
-                  "5 GB"
+                  "13",
+                  "12"
                 ],
                 [
                   "Jendela",
@@ -249,10 +192,10 @@
                   "Satu untuk tiap perangkat Android"
                 ],
                 [
-                  "Beberapa Android sekaligus",
-                  "Tidak",
-                  "Ya",
-                  "Ya"
+                  "Ruang kosong",
+                  "10 GB",
+                  "12 GB",
+                  "5 GB"
                 ],
                 [
                   "Kode sumber",
@@ -264,81 +207,60 @@
             }
           },
           {
-            "note": "BlueStacks: [chip dan memori](https://www.bluestacks.com/blog/bluestacks-exclusives/best-android-emulator-mac-bluestacks-air-en.html), [Prime](https://www.bluestacks.com/blog/bluestacks-exclusives/bluestacks-prime-en.html), [masuk ke Google](https://www.bluestacks.com/blog/game-guides/pokemon-champions/how-to-play-pkcs-on-pc-mac-en.html), [beberapa Android](https://www.bluestacks.com/blog/bluestacks-exclusives/bluestacks-air-launch-en.html); macOS dan ruang kosong dari [Tech Insider](https://tech-insider.org/bluestacks-air-vs-mumu-vs-noxplayer-mac-2026/), Agustus 2026. MuMuPlayer: [masa coba dan akun](https://www.mumuplayer.com/help/mac/free-trial-and-membership.html), syarat Mac [di halaman Minecraft-nya](https://www.mumuplayer.com/games/minecraft-on-pc.html), [perangkat dan jendela](https://www.mumuplayer.com/help/mac/multi-instance.html). [Halaman utamanya](https://www.mumuplayer.com/mac/) mengiklankan Android 15 untuk MuMuPlayer secara umum, sedangkan Tech Insider mencatat 12 untuk Mac."
+            "note": "Sumber: [Prime](https://www.bluestacks.com/blog/bluestacks-exclusives/bluestacks-prime-en.html) dan [akun Google](https://www.bluestacks.com/blog/game-guides/pokemon-champions/how-to-play-pkcs-on-pc-mac-en.html) BlueStacks, [masa coba dan akun](https://www.mumuplayer.com/help/mac/free-trial-and-membership.html), [jendela](https://www.mumuplayer.com/help/mac/multi-instance.html), dan [syarat](https://www.mumuplayer.com/games/minecraft-on-pc.html) MuMuPlayer, serta [Tech Insider](https://tech-insider.org/bluestacks-air-vs-mumu-vs-noxplayer-mac-2026/) untuk versi Android dan ruang kosong BlueStacks."
           }
         ]
       },
       {
-        "heading": "Biaya MuMuPlayer setelah 7 hari",
+        "heading": "MuMuPlayer gratis 7 hari. Avo gratis.",
         "body": [
-          "Di Mac yang belum pernah memakainya, MuMuPlayer gratis 7 hari setelah kamu login. Sesudah itu, versi Mac-nya tidak bisa dipakai tanpa keanggotaan. MuMu mencantumkan $10 untuk 30 hari, $27 untuk 90 hari, atau $72 untuk setahun, semuanya harga promo. Harga normalnya $12, $36, dan $144.",
+          "Di Mac, MuMuPlayer butuh keanggotaan setelah masa cobanya habis: $10 untuk 30 hari, $27 untuk 90 hari, atau $72 untuk setahun dengan harga promonya. Di Avo tidak ada yang perlu dibeli.",
           {
-            "note": "Sumber: [halaman keanggotaan MuMuPlayer](https://www.mumuplayer.com/help/win/membership-benefits.html), tertanggal 15 September 2026. Mac butuh keanggotaan SVIP, dan harga akhirnya tampil sebelum kamu membayar."
-          }
-        ]
-      },
-      {
-        "heading": "Kapan BlueStacks atau MuMuPlayer lebih cocok",
-        "body": [
-          [
-            "Kamu main beberapa akun sekaligus: keduanya bisa menjalankan beberapa Android berdampingan. Avo hanya satu.",
-            "Mac kamu masih di macOS 11 sampai 14: Avo butuh macOS 15. Di Mac Intel, ketiganya tidak bisa dipakai.",
-            "Kamu mau Google Play langsung siap: di BlueStacks Air kamu tinggal masuk, dan di MuMuPlayer juga sudah ada. Di Avo, kamu menambahkannya dan mendaftarkan perangkatnya ke Google dulu.",
-            "Game kamu lancar di sana. BlueStacks menyebut Genshin Impact di antara game yang bisa dimainkan, sedangkan game di Avo masih terus diuji."
-          ],
-          {
-            "note": "Sumber: [pengumuman peluncuran BlueStacks Air](https://www.bluestacks.com/blog/bluestacks-exclusives/bluestacks-air-launch-en.html), 12 November 2026, [langkah-langkahnya untuk Mac](https://www.bluestacks.com/blog/game-guides/pokemon-champions/how-to-play-pkcs-on-pc-mac-en.html), dan [panduan Mac MuMuPlayer](https://www.mumuplayer.com/help/mac/play-android-games-on-macbook-with-mumuplayer-pro.html)."
+            "note": "Sumber: [halaman keanggotaan MuMuPlayer](https://www.mumuplayer.com/help/win/membership-benefits.html)."
           }
         ]
       },
       {
         "heading": "NoxPlayer dan LDPlayer di Mac",
         "body": [
-          "Kami tidak menemukan emulator dari keduanya yang dibuat untuk chip Apple. Halaman bantuan NoxPlayer menulis bahwa chip M1 tidak didukung, dan versi Mac terakhir di Homebrew, dari Desember 2021, dibuat untuk Mac Intel. Halaman utama LDPlayer menawarkan emulatornya hanya untuk Windows.",
+          "Halaman bantuan NoxPlayer menyebut chip M1 tidak didukung, dan LDPlayer menawarkan emulatornya untuk Windows. Avo dibuat untuk chip Apple.",
           {
-            "note": "Sumber: [halaman bantuan NoxPlayer](https://support.bignox.com/en/mac-often/mac-error), [halaman NoxPlayer di Homebrew](https://formulae.brew.sh/cask/noxappplayer) yang menandainya nonaktif, dan [LDPlayer](https://www.ldplayer.net/)."
+            "note": "Sumber: [NoxPlayer](https://support.bignox.com/en/mac-often/mac-error) dan [LDPlayer](https://www.ldplayer.net/)."
           }
         ]
       },
       {
-        "heading": "Pindahkan game kamu ke Avo",
+        "heading": "Bawa game kamu ke Avo",
         "body": [
           {
             "steps": [
-              "Di emulator lama, hubungkan tiap game ke akun: Google, Facebook, atau akun dari pembuat game. Progres yang cuma tersimpan di perangkat itu tidak ikut pindah.",
-              "[Unduh Avo]({download}), seret ke Applications, lalu buka. Di awal, Avo mengunduh Android, sekitar 1 GB.",
-              "Untuk Google Play, buka Aplikasi Google di pengaturan Avo, klik Instal, lalu setujui. Beberapa menit kemudian, klik Salin ID dan Daftarkan…, tempel ID-nya di halaman Google, tunggu beberapa menit lagi, lalu masuk di Play Store. Atau jatuhkan file APK atau XAPK game-nya ke Avo.",
-              "Buka game-nya dan masuk dengan akun game yang sama.",
-              "Di jendela game, buka Kontrol Game, pilih Buat Pemetaan Tombol… (Edit Pemetaan Tombol… kalau game-nya sudah punya), lalu ambil tata letak di Templat, misalnya untuk game tembak-tembakan, MOBA, atau balap. Seret tiap tombol ke tombol di game, lalu klik Selesai. Tombolnya langsung berfungsi, dan ⌘G untuk mematikan atau menyalakannya lagi."
+              "Di emulator lama, hubungkan tiap game ke akunnya: Google, Facebook, atau akun dari pembuat game.",
+              "[Unduh Avo]({download}), seret ke Applications, lalu buka.",
+              "Tambahkan game dari [Google Play]({appsGuide}), atau jatuhkan file APK atau XAPK-nya ke Avo.",
+              "Masuk dengan akun game yang sama, dan lanjutkan dari terakhir kali.",
+              "Pilih Buat Pemetaan Tombol… di Kontrol Game, lalu mulai dari templat."
             ]
           },
           {
             "picture": "game-keys",
             "alt": "Editor tombol Avo di atas lobi Garena Delta Force, dengan Add Control, Templates, Cancel, dan Done di atas serta label tombol bulat yang dipasang di atas game.",
-            "caption": "Templat hanya titik awal: kamu yang menaruh tiap tombol di atas tombol game."
-          },
-          "Jangan hapus dulu emulator lama sebelum kamu main beberapa ronde. Soal memasang aplikasi, baca [cara menjalankan aplikasi Android di Mac]({appsGuide})."
-        ]
-      },
-      {
-        "heading": "Game online yang memblokir emulator",
-        "body": [
-          "Beberapa game online tidak mau jalan di emulator, dan ada yang bisa memblokir akun, seperti yang [diperingatkan MuMu](https://www.mumuplayer.com/help/mac/notice-of-membership-purchase.html) ke pelanggannya. Avo tidak menyembunyikan diri dari game dan tidak mencoba mengakali blokir, jadi cek aturan game-nya sebelum memakai akun utama. Kalau game hanya mau jalan di HP sungguhan, [Avo Hub]({hub}) bisa menampilkan dan mengendalikan HP Android kamu sendiri dari Mac."
+            "caption": "Seret tiap tombol ke tombol di game, lalu main."
+          }
         ]
       }
     ],
     "questions": [
       {
-        "q": "Ada emulator Android gratis untuk Mac tanpa iklan?",
-        "a": "Ada, Avo. Kalau mau, kamu bisa mendukung pengembangnya, tapi tidak ada fitur yang bergantung pada itu. Aplikasi dan game yang kamu pasang tetap bisa menampilkan iklannya sendiri."
+        "q": "Adakah emulator Android gratis untuk Mac tanpa iklan?",
+        "a": "Ada, Avo: tanpa iklan, tanpa langganan, dan tanpa akun. Semua fiturnya gratis."
       },
       {
         "q": "Apakah Avo lebih cepat dari BlueStacks atau MuMuPlayer?",
-        "a": "Belum kami ukur berdampingan, jadi kami tidak bilang Avo lebih cepat. Ketiganya bisa dicoba gratis: mainkan game yang sama di masing-masing, dengan pengaturan grafis yang sama."
+        "a": "Avo menjalankan Android langsung di chip Apple dan menggambar game dengan chip grafis Mac, sampai 120 frame per detik. Gratis, jadi buktikan sendiri dengan game kamu."
       },
       {
-        "q": "Bisa bawa tata letak tombol dari BlueStacks atau MuMuPlayer?",
-        "a": "Tidak, Avo hanya mengimpor tata letak buatan Avo. Ambil screenshot tata letak lama kamu, lalu pasang lagi tombolnya mulai dari templat."
+        "q": "Bagaimana kalau game hanya mau jalan di HP sungguhan?",
+        "a": "Pakai HP kamu sendiri: [Avo Hub]({hub}) menampilkan dan mengendalikan HP Android kamu di Mac."
       }
     ]
   }

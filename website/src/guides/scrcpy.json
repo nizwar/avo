@@ -4,11 +4,11 @@
   "picture": "hub-files",
   "en": {
     "name": "scrcpy on a Mac",
-    "blurb": "Install it, the commands you need, and when an app is easier.",
+    "blurb": "Install it, learn the commands, or skip Terminal.",
     "title": "scrcpy on a Mac: Install, Commands, Wi-Fi | Avo Hub",
-    "description": "How to install scrcpy on a Mac with Homebrew, start it over USB or Wi-Fi, and fix the usual errors. Plus when a Mac app like Avo Hub is easier.",
+    "description": "Install scrcpy on a Mac with Homebrew, start it over USB or Wi-Fi and fix the usual errors. Or skip Terminal: Avo Hub does it all in a Mac app.",
     "heading": "How to use scrcpy on a Mac.",
-    "lead": "Install scrcpy with Homebrew, turn on USB debugging on your Android phone, plug it in and type `scrcpy` in Terminal. The phone's screen opens in a window you can click and type in. It's free, open source, and works over Wi-Fi as well.",
+    "lead": "Install scrcpy with Homebrew, plug in your phone and type `scrcpy` in Terminal. Rather skip Terminal? [Avo Hub]({hub}) puts your phone on the Mac with a click.",
     "pictureAlt": "Avo Hub's Files page on a Mac: the Camera folder of a Pixel 9, a list of photos with dates and sizes, a search field and an Upload button.",
     "sections": [
       {
@@ -16,44 +16,38 @@
         "body": [
           {
             "steps": [
-              "If you don't have Homebrew, the free installer for Terminal tools, get it from [brew.sh](https://brew.sh/).",
-              "Open Terminal and run `brew install scrcpy`.",
-              "scrcpy also needs adb, Android's own USB tool. Run `brew install --cask android-platform-tools`."
+              "Get [Homebrew](https://brew.sh/) if you don't have it yet.",
+              "In Terminal, run `brew install scrcpy`.",
+              "Run `brew install --cask android-platform-tools` for Android's USB tool."
             ]
           },
-          "Two other ways: with MacPorts, `sudo port install scrcpy` sets up adb too. Or download the Mac archive, for Apple silicon or Intel, from [scrcpy's releases](https://github.com/Genymobile/scrcpy/releases/latest). scrcpy's GitHub project is the only official source, and it warns against copies on other sites.",
           {
-            "note": "Checked on January 2, 2027, version 5.2: scrcpy's [Mac instructions](https://github.com/Genymobile/scrcpy/blob/master/doc/macos.md) and [main page](https://github.com/Genymobile/scrcpy)."
+            "note": "Version 5.2, from scrcpy's [Mac instructions](https://github.com/Genymobile/scrcpy/blob/master/doc/macos.md)."
           }
         ]
       },
       {
-        "heading": "Turn on USB debugging and start it",
+        "heading": "Connect your phone and start it",
         "body": [
           {
             "steps": [
-              "On the phone, open Settings › About phone and tap Build number seven times. This shows Developer options.",
-              "In Settings › System › Developer options, turn on USB debugging. Some brands keep it elsewhere.",
-              "Connect the phone to the Mac with a cable that carries data.",
-              "Run `scrcpy`. The phone asks whether to allow USB debugging: allow it. If scrcpy has stopped by then, run it again."
+              "On the phone, tap Build number seven times in Settings › About phone.",
+              "Turn on USB debugging in Developer options.",
+              "Plug the phone in, run `scrcpy` and tap Allow on the phone."
             ]
-          },
-          "Click to tap, type with your keyboard, and right-click to go back. Drop an APK file on the window to install it; any other file goes to the phone's Download folder."
+          }
         ]
       },
       {
-        "heading": "Five commands worth knowing",
+        "heading": "Five handy commands",
         "body": [
           [
-            "`scrcpy -m 1024` makes the picture smaller, which helps when it stutters.",
-            "`scrcpy --turn-screen-off --stay-awake` keeps the phone's own screen dark while you use it, and the phone awake while it's plugged in.",
-            "`scrcpy --record=file.mp4` records the screen and sound to a file.",
+            "`scrcpy -m 1024` makes the picture smaller and smoother.",
+            "`scrcpy --turn-screen-off --stay-awake` keeps the phone's own screen dark.",
+            "`scrcpy --record=file.mp4` records screen and sound.",
             "`scrcpy --no-audio` leaves the sound on the phone.",
-            "`scrcpy --new-display --start-app=com.whatsapp` opens one app on a separate screen. `scrcpy --list-apps` shows the names to use."
-          ],
-          {
-            "note": "From scrcpy's pages on [video](https://github.com/Genymobile/scrcpy/blob/master/doc/video.md), the [device](https://github.com/Genymobile/scrcpy/blob/master/doc/device.md), [recording](https://github.com/Genymobile/scrcpy/blob/master/doc/recording.md), [audio](https://github.com/Genymobile/scrcpy/blob/master/doc/audio.md) and [extra displays](https://github.com/Genymobile/scrcpy/blob/master/doc/virtual-display.md). Sound needs Android 11 or newer."
-          }
+            "`scrcpy --new-display --start-app=com.whatsapp` opens one app on a screen of its own."
+          ]
         ]
       },
       {
@@ -61,36 +55,31 @@
         "body": [
           {
             "steps": [
-              "Put the phone and the Mac on the same Wi-Fi, and connect the cable.",
-              "Run `scrcpy --tcpip`. It finds the phone's address, switches it to Wi-Fi and opens the screen.",
-              "Unplug the cable.",
-              "Next time, use the address scrcpy showed, for example `scrcpy --tcpip=192.168.1.1`. If that fails, go back to the first step."
+              "Connect the cable, with phone and Mac on the same Wi-Fi.",
+              "Run `scrcpy --tcpip`.",
+              "Unplug the cable."
             ]
-          },
-          {
-            "note": "Source: scrcpy's page on [connecting](https://github.com/Genymobile/scrcpy/blob/master/doc/connection.md). From another network you have to build a [tunnel](https://github.com/Genymobile/scrcpy/blob/master/doc/tunnels.md) yourself."
           }
         ]
       },
       {
-        "heading": "Device unauthorized, no device, black screen",
+        "heading": "Fix the usual errors",
         "body": [
           [
-            "“Device is unauthorized”: unlock the phone and allow USB debugging in the message there. If none appears, unplug the cable and connect it again.",
-            "“Could not find any ADB device”: check that USB debugging is on, then run `adb devices`. An empty list often means a cable that only charges.",
-            "“Multiple ADB devices”: use `scrcpy -d` for the phone on the cable, or `scrcpy -e` for the one on Wi-Fi.",
-            "You see the screen but can't click: turn on USB debugging (Security settings) in Developer options and restart the phone. This is common on Xiaomi.",
-            "One app is black: it protects its screen, as some banking apps do. Android then keeps it out of mirrors, Avo Hub's too."
+            "“Device is unauthorized”: unlock the phone and allow USB debugging.",
+            "“Could not find any ADB device”: turn on USB debugging, and use a cable that carries data.",
+            "“Multiple ADB devices”: run `scrcpy -d` for the cable or `scrcpy -e` for Wi-Fi.",
+            "You see the screen but can't click: on Xiaomi, turn on USB debugging (Security settings) and restart the phone."
           ],
           {
-            "note": "Sources: scrcpy's [FAQ](https://github.com/Genymobile/scrcpy/blob/master/FAQ.md) and [main page](https://github.com/Genymobile/scrcpy), and Android's [note on protected windows](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#FLAG_SECURE)."
+            "note": "More in scrcpy's [FAQ](https://github.com/Genymobile/scrcpy/blob/master/FAQ.md)."
           }
         ]
       },
       {
-        "heading": "When a Mac app is easier than Terminal",
+        "heading": "Or skip Terminal with Avo Hub",
         "body": [
-          "scrcpy is about the phone's screen, with its sound and copy and paste. [Avo Hub]({hub}), our app, is for people who want the phone around all day. You open it like any Mac app, set it up once, and the phone connects by itself. It also has [Android notifications on the Mac]({notificationsGuide}), SMS, calls, files in both directions and the phone's camera as a webcam.",
+          "Avo Hub is a Mac app for the whole phone. Set it up once, and your phone connects by itself, with its screen, notifications, messages, calls and files.",
           {
             "table": {
               "caption": "scrcpy and Avo Hub on a Mac, checked on January 2, 2027",
@@ -101,39 +90,9 @@
               ],
               "rows": [
                 [
-                  "Price",
-                  "Free",
-                  "Free by cable and same Wi-Fi, Pro for the internet"
-                ],
-                [
-                  "Source code",
-                  "Open source",
-                  "Not open source"
-                ],
-                [
                   "How you start it",
                   "A command in Terminal",
                   "A Mac app"
-                ],
-                [
-                  "On the phone",
-                  "Nothing stays installed",
-                  "Avo Hub's own app"
-                ],
-                [
-                  "Android",
-                  "5 or newer, sound from 11",
-                  "11 or newer"
-                ],
-                [
-                  "Mac",
-                  "Apple silicon or Intel",
-                  "Apple silicon, macOS 15 or newer"
-                ],
-                [
-                  "Recording to a video file",
-                  "Yes",
-                  "No"
                 ],
                 [
                   "Notifications, SMS and calls",
@@ -148,52 +107,45 @@
                 [
                   "Phone as webcam",
                   "On Linux only",
-                  "Yes, once allowed in System Settings"
+                  "Yes"
+                ],
+                [
+                  "Price",
+                  "Free",
+                  "Free by cable and same Wi-Fi, Pro for the internet"
                 ]
               ]
             }
           },
           {
-            "note": "Sources for scrcpy: its [main page](https://github.com/Genymobile/scrcpy), [Mac instructions](https://github.com/Genymobile/scrcpy/blob/master/doc/macos.md) and [control page](https://github.com/Genymobile/scrcpy/blob/master/doc/control.md)."
+            "note": "Source: scrcpy's [main page](https://github.com/Genymobile/scrcpy) and [control page](https://github.com/Genymobile/scrcpy/blob/master/doc/control.md). Avo Hub's screen control builds on scrcpy's open source work, credited in the app."
           },
-          "How that works, step by step: [control an Android phone from a Mac]({controlGuide})."
-        ]
-      },
-      {
-        "heading": "When to stay with scrcpy",
-        "body": [
-          [
-            "You want open source software, or nothing installed on the phone.",
-            "You use it in scripts, or need exact settings for size, format and recording.",
-            "Your Mac has an Intel chip, or the phone runs Android 10 or older.",
-            "You only need the screen now and then."
-          ],
-          "scrcpy is made by Genymobile and its author, Romain Vimont. Avo Hub isn't affiliated with them, but it does build on their work: its full control includes scrcpy's open source phone part, credited in the app."
+          "See how to [control your Android phone from your Mac]({controlGuide})."
         ]
       }
     ],
     "questions": [
       {
         "q": "Is there a scrcpy app with buttons for the Mac?",
-        "a": "scrcpy itself has no settings window; you choose the options in the command and use keyboard shortcuts while it runs. Other people have built apps around the same idea, such as the open source [QtScrcpy](https://github.com/barry-ran/QtScrcpy), which supports macOS."
+        "a": "scrcpy itself is a command. For an app with buttons, notifications and files, try [Avo Hub]({hub})."
       },
       {
         "q": "Does scrcpy need root?",
-        "a": "No, and no account either. USB debugging is enough."
+        "a": "No. USB debugging is enough."
       },
       {
-        "q": "Can scrcpy start when I plug the phone in?",
-        "a": "Not on its own. Its author offers a separate tool, [AutoAdb](https://github.com/rom1v/autoadb), which runs a command of your choice whenever a phone is connected, but you have to build it from its source code. Avo Hub connects to a paired phone by itself; you click Open Screen when you want to see it."
+        "q": "Can it start when I plug the phone in?",
+        "a": "scrcpy starts with a command. Avo Hub connects to your phone by itself."
       }
     ]
   },
   "id": {
     "name": "scrcpy di Mac",
-    "blurb": "Cara install, perintah penting, dan kapan aplikasi lebih praktis.",
+    "blurb": "Cara install, perintahnya, atau tanpa Terminal sama sekali.",
     "title": "scrcpy di Mac: Cara Install dan Perintahnya | Avo Hub",
-    "description": "Cara install scrcpy di Mac dengan Homebrew, menjalankannya lewat USB atau tanpa kabel, dan mengatasi error umum. Juga kapan Avo Hub lebih praktis.",
+    "description": "Cara install scrcpy di Mac lewat Homebrew, menjalankannya lewat USB atau Wi-Fi, dan mengatasi errornya. Atau tanpa Terminal: pakai Avo Hub di Mac.",
     "heading": "Cara memakai scrcpy di Mac.",
-    "lead": "Pasang scrcpy lewat Homebrew, nyalakan USB debugging di HP Android, colokkan kabelnya, lalu ketik `scrcpy` di Terminal. Layar HP muncul di jendela yang bisa kamu klik dan ketik. Gratis, open source, dan bisa juga tanpa kabel.",
+    "lead": "Pasang scrcpy lewat Homebrew, colokkan HP, lalu ketik `scrcpy` di Terminal. Tidak mau pakai Terminal? [Avo Hub]({hub}) menampilkan HP kamu di Mac dengan satu klik.",
     "pictureAlt": "Halaman Files di Avo Hub di Mac: folder Camera di Pixel 9 berisi daftar foto dengan tanggal dan ukurannya, kolom pencarian, dan tombol Upload.",
     "sections": [
       {
@@ -201,44 +153,38 @@
         "body": [
           {
             "steps": [
-              "Kalau belum punya Homebrew, pemasang gratis untuk alat-alat Terminal, ambil di [brew.sh](https://brew.sh/).",
-              "Buka Terminal dan jalankan `brew install scrcpy`.",
-              "scrcpy juga butuh adb, alat USB dari Android. Jalankan `brew install --cask android-platform-tools`."
+              "Pasang [Homebrew](https://brew.sh/) kalau belum punya.",
+              "Di Terminal, jalankan `brew install scrcpy`.",
+              "Jalankan `brew install --cask android-platform-tools` untuk alat USB dari Android."
             ]
           },
-          "Ada dua cara lain. Dengan MacPorts, `sudo port install scrcpy` sekalian menyiapkan adb. Atau unduh arsip untuk Mac, chip Apple atau Intel, dari [rilis scrcpy](https://github.com/Genymobile/scrcpy/releases/latest). Proyek GitHub scrcpy satu-satunya sumber resmi, dan di sana ada peringatan agar tidak mengunduh dari situs lain.",
           {
-            "note": "Diperiksa 2 Januari 2027, versi 5.2: [petunjuk scrcpy untuk Mac](https://github.com/Genymobile/scrcpy/blob/master/doc/macos.md) dan [halaman utamanya](https://github.com/Genymobile/scrcpy)."
+            "note": "Versi 5.2, dari [petunjuk scrcpy untuk Mac](https://github.com/Genymobile/scrcpy/blob/master/doc/macos.md)."
           }
         ]
       },
       {
-        "heading": "Nyalakan USB debugging, lalu jalankan",
+        "heading": "Sambungkan HP, lalu jalankan",
         "body": [
           {
             "steps": [
-              "Di HP, buka Setelan › Tentang ponsel dan ketuk Nomor build tujuh kali. Opsi developer akan muncul.",
-              "Di Setelan › Sistem › Opsi developer, nyalakan Proses debug USB (USB debugging). Di beberapa merek letaknya berbeda.",
-              "Sambungkan HP ke Mac dengan kabel yang bisa membawa data.",
-              "Jalankan `scrcpy`. HP bertanya apakah proses debug USB diizinkan: izinkan. Kalau scrcpy keburu berhenti, jalankan sekali lagi."
+              "Di HP, ketuk Nomor build tujuh kali di Setelan › Tentang ponsel.",
+              "Nyalakan Proses debug USB (USB debugging) di Opsi developer.",
+              "Colokkan HP, jalankan `scrcpy`, lalu ketuk Izinkan di HP."
             ]
-          },
-          "Klik untuk mengetuk, ketik dengan keyboard, dan klik kanan untuk kembali. Jatuhkan file APK ke jendelanya untuk memasang aplikasi; file lain masuk ke folder Download di HP."
+          }
         ]
       },
       {
         "heading": "Lima perintah yang berguna",
         "body": [
           [
-            "`scrcpy -m 1024` mengecilkan gambar, membantu kalau tampilannya tersendat.",
-            "`scrcpy --turn-screen-off --stay-awake` membuat layar HP tetap gelap selama dipakai dari Mac, dan HP tidak tidur selama dicolokkan.",
-            "`scrcpy --record=file.mp4` merekam layar dan suara ke file.",
+            "`scrcpy -m 1024` membuat gambar lebih kecil dan lancar.",
+            "`scrcpy --turn-screen-off --stay-awake` membuat layar HP tetap gelap.",
+            "`scrcpy --record=file.mp4` merekam layar dan suara.",
             "`scrcpy --no-audio` membiarkan suara tetap di HP.",
-            "`scrcpy --new-display --start-app=com.whatsapp` membuka satu aplikasi di layar terpisah. Nama yang dipakai bisa dilihat dengan `scrcpy --list-apps`."
-          ],
-          {
-            "note": "Dari halaman scrcpy tentang [video](https://github.com/Genymobile/scrcpy/blob/master/doc/video.md), [perangkat](https://github.com/Genymobile/scrcpy/blob/master/doc/device.md), [perekaman](https://github.com/Genymobile/scrcpy/blob/master/doc/recording.md), [audio](https://github.com/Genymobile/scrcpy/blob/master/doc/audio.md), dan [layar tambahan](https://github.com/Genymobile/scrcpy/blob/master/doc/virtual-display.md). Suara butuh Android 11 ke atas."
-          }
+            "`scrcpy --new-display --start-app=com.whatsapp` membuka satu aplikasi di layarnya sendiri."
+          ]
         ]
       },
       {
@@ -246,36 +192,31 @@
         "body": [
           {
             "steps": [
-              "Sambungkan HP dan Mac ke Wi-Fi yang sama, lalu colokkan kabelnya.",
-              "Jalankan `scrcpy --tcpip`. scrcpy mencari alamat HP, memindahkannya ke Wi-Fi, lalu membuka layarnya.",
-              "Cabut kabelnya.",
-              "Lain kali, pakai alamat yang ditampilkan scrcpy, misalnya `scrcpy --tcpip=192.168.1.1`. Kalau gagal, ulangi dari langkah pertama."
+              "Sambungkan kabel, dengan HP dan Mac di Wi-Fi yang sama.",
+              "Jalankan `scrcpy --tcpip`.",
+              "Cabut kabelnya."
             ]
-          },
-          {
-            "note": "Sumber: halaman scrcpy tentang [sambungan](https://github.com/Genymobile/scrcpy/blob/master/doc/connection.md). Dari jaringan lain, kamu harus membuat [tunnel](https://github.com/Genymobile/scrcpy/blob/master/doc/tunnels.md) sendiri."
           }
         ]
       },
       {
-        "heading": "Unauthorized, HP tidak terdeteksi, layar hitam",
+        "heading": "Mengatasi error yang sering muncul",
         "body": [
           [
-            "“Device is unauthorized”: buka kunci HP dan izinkan proses debug USB di pesan yang muncul. Kalau tidak muncul, cabut kabel lalu colokkan lagi.",
-            "“Could not find any ADB device”: pastikan USB debugging menyala, lalu jalankan `adb devices`. Kalau daftarnya kosong, sering kali kabelnya hanya bisa untuk mengisi daya.",
-            "“Multiple ADB devices”: pakai `scrcpy -d` untuk HP di kabel, atau `scrcpy -e` untuk yang lewat Wi-Fi.",
-            "Layar tampil tapi tidak bisa diklik: nyalakan USB debugging (Security settings) di Opsi developer, lalu mulai ulang HP. Ini sering terjadi di Xiaomi.",
-            "Satu aplikasi hitam: aplikasi itu melindungi layarnya, seperti beberapa aplikasi bank. Android menyembunyikannya saat layar HP ditampilkan di Mac, termasuk lewat Avo Hub."
+            "“Device is unauthorized”: buka kunci HP dan izinkan proses debug USB.",
+            "“Could not find any ADB device”: nyalakan USB debugging, dan pakai kabel yang bisa membawa data.",
+            "“Multiple ADB devices”: jalankan `scrcpy -d` untuk kabel atau `scrcpy -e` untuk Wi-Fi.",
+            "Layar tampil tapi tidak bisa diklik: di Xiaomi, nyalakan USB debugging (Security settings) lalu mulai ulang HP."
           ],
           {
-            "note": "Sumber: [FAQ](https://github.com/Genymobile/scrcpy/blob/master/FAQ.md) dan [halaman utama](https://github.com/Genymobile/scrcpy) scrcpy, serta [catatan Android soal jendela yang dilindungi](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#FLAG_SECURE)."
+            "note": "Selengkapnya di [FAQ scrcpy](https://github.com/Genymobile/scrcpy/blob/master/FAQ.md)."
           }
         ]
       },
       {
-        "heading": "Kapan aplikasi Mac lebih praktis",
+        "heading": "Atau tanpa Terminal, pakai Avo Hub",
         "body": [
-          "scrcpy berfokus pada layar HP, lengkap dengan suara dan salin-tempel. [Avo Hub]({hub}), aplikasi kami, dibuat untuk yang ingin HP-nya selalu terhubung seharian. Kamu membukanya seperti aplikasi Mac biasa, menyiapkannya sekali, lalu HP tersambung sendiri. Ada juga [notifikasi Android di Mac]({notificationsGuide}), SMS, panggilan, file dua arah, dan kamera HP sebagai webcam.",
+          "Avo Hub adalah aplikasi Mac untuk seisi HP kamu. Siapkan sekali, lalu HP tersambung sendiri, lengkap dengan layar, notifikasi, pesan, panggilan, dan file.",
           {
             "table": {
               "caption": "scrcpy dan Avo Hub di Mac, diperiksa 2 Januari 2027",
@@ -286,39 +227,9 @@
               ],
               "rows": [
                 [
-                  "Harga",
-                  "Gratis",
-                  "Gratis lewat kabel dan Wi-Fi yang sama, Pro untuk internet"
-                ],
-                [
-                  "Kode sumber",
-                  "Open source",
-                  "Bukan open source"
-                ],
-                [
                   "Cara memulainya",
                   "Perintah di Terminal",
                   "Aplikasi Mac"
-                ],
-                [
-                  "Di HP",
-                  "Tidak ada yang tertinggal",
-                  "Aplikasi Avo Hub"
-                ],
-                [
-                  "Android",
-                  "5 ke atas, suara mulai 11",
-                  "11 ke atas"
-                ],
-                [
-                  "Mac",
-                  "Chip Apple atau Intel",
-                  "Chip Apple, macOS 15 ke atas"
-                ],
-                [
-                  "Rekam ke file video",
-                  "Ya",
-                  "Tidak"
                 ],
                 [
                   "Notifikasi, SMS, dan panggilan",
@@ -333,42 +244,35 @@
                 [
                   "HP sebagai webcam",
                   "Hanya di Linux",
-                  "Ya, setelah diizinkan di Pengaturan Sistem"
+                  "Ya"
+                ],
+                [
+                  "Harga",
+                  "Gratis",
+                  "Gratis lewat kabel dan Wi-Fi yang sama, Pro untuk internet"
                 ]
               ]
             }
           },
           {
-            "note": "Sumber untuk scrcpy: [halaman utamanya](https://github.com/Genymobile/scrcpy), [petunjuk untuk Mac](https://github.com/Genymobile/scrcpy/blob/master/doc/macos.md), dan [halaman kontrol](https://github.com/Genymobile/scrcpy/blob/master/doc/control.md)."
+            "note": "Sumber: [halaman utama](https://github.com/Genymobile/scrcpy) dan [halaman kontrol](https://github.com/Genymobile/scrcpy/blob/master/doc/control.md) scrcpy. Kontrol layar Avo Hub dibangun di atas karya open source scrcpy, yang dicantumkan di aplikasinya."
           },
-          "Langkah-langkahnya ada di [cara kontrol HP Android dari Mac]({controlGuide})."
-        ]
-      },
-      {
-        "heading": "Kapan tetap pakai scrcpy",
-        "body": [
-          [
-            "Kamu mau perangkat lunak open source, atau tidak mau memasang apa pun di HP.",
-            "Kamu memakainya di skrip, atau perlu mengatur ukuran, format, dan rekaman dengan persis.",
-            "Mac kamu memakai chip Intel, atau HP-nya masih Android 10 ke bawah.",
-            "Kamu cuma sesekali butuh layar HP."
-          ],
-          "scrcpy dibuat oleh Genymobile dan penulisnya, Romain Vimont. Avo Hub tidak berafiliasi dengan mereka, tapi memang memakai hasil kerja mereka: kontrol penuhnya menyertakan bagian scrcpy yang berjalan di HP, yang open source dan disebutkan di aplikasinya."
+          "Lihat [cara kontrol HP Android dari Mac]({controlGuide})."
         ]
       }
     ],
     "questions": [
       {
-        "q": "Ada scrcpy versi aplikasi dengan tombol untuk Mac?",
-        "a": "scrcpy sendiri tidak punya jendela pengaturan; opsinya ditulis di perintah, dan selama berjalan ada pintasan keyboard. Orang lain membuat aplikasi dengan ide yang sama, misalnya [QtScrcpy](https://github.com/barry-ran/QtScrcpy) yang open source dan mendukung macOS."
+        "q": "Ada aplikasi scrcpy dengan tombol untuk Mac?",
+        "a": "scrcpy sendiri berupa perintah. Untuk aplikasi dengan tombol, notifikasi, dan file, coba [Avo Hub]({hub})."
       },
       {
-        "q": "Apakah scrcpy perlu root?",
-        "a": "Tidak, dan tidak perlu akun juga. USB debugging sudah cukup."
+        "q": "Apakah scrcpy butuh root?",
+        "a": "Tidak. USB debugging sudah cukup."
       },
       {
-        "q": "Bisakah scrcpy jalan sendiri saat HP dicolokkan?",
-        "a": "Tidak dengan sendirinya. Penulisnya punya alat terpisah, [AutoAdb](https://github.com/rom1v/autoadb), yang menjalankan perintah pilihanmu setiap kali ada HP tersambung, tapi kamu harus membangunnya sendiri dari kode sumbernya. Avo Hub menyambung sendiri ke HP yang sudah dipasangkan; kamu tinggal klik Buka Layar saat ingin melihatnya."
+        "q": "Bisa jalan sendiri saat HP dicolokkan?",
+        "a": "scrcpy dimulai dengan perintah. Avo Hub tersambung sendiri ke HP kamu."
       }
     ]
   }

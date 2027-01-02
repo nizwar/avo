@@ -6,129 +6,69 @@
     "name": "Run Android apps on a Mac",
     "blurb": "APK files, Google Play and games, each in a Mac window.",
     "title": "Run Android Apps on Mac: APK and Google Play | Avo",
-    "description": "How to run Android apps on a Mac with Apple silicon: set up Avo, open an APK with a double-click or add Google Play, and see which apps won't run.",
+    "description": "Run Android apps and games on your Mac with Avo: double-click an APK or turn on Google Play, and each app opens in its own window. Free, with no ads.",
     "heading": "Run Android apps on your Mac.",
-    "lead": "Install Avo, a free app for Macs with Apple silicon, and let it set up Android. Then double-click an APK file or add Google Play, and each app opens in its own Mac window. Most banking apps and some online games won't run.",
+    "lead": "Avo runs Android apps and games on your Mac, each in its own window. Double-click an APK or turn on Google Play, and use your keyboard, mouse or trackpad. It's free.",
     "pictureAlt": "Avo's settings on a Mac, open at Google Apps: the Play Store and Play services are installed, the Android ID is blurred, and a button says Copy ID and Register.",
     "sections": [
       {
-        "heading": "From nothing to your first Android app",
+        "heading": "Set up in a few minutes",
         "body": [
-          "You need a Mac with an M1 chip or newer, macOS 15 or newer, and 10 GB of free space.",
           {
             "steps": [
-              "[Download Avo]({download}), open the disk image and drag Avo into Applications.",
-              "Open Avo and choose Get Started. Keep the Android version marked Recommended, a download of about 1 GB.",
-              "Choose whether Android apps may send notifications and use the microphone and location. All are optional.",
-              "Skip Google Apps for now and wait for “Android is ready”. After the download, the first start takes a minute or two.",
-              "Add an app as shown below, then click it in Avo's library."
+              "[Download Avo]({download}) and drag it into Applications.",
+              "Open Avo and choose Get Started. It gets Android for you, about 1 GB.",
+              "Add an app, then open it from Avo's library, Spotlight or the Dock."
             ]
-          }
+          },
+          "Avo works on every Mac with an M1 or newer, with macOS 15 and 10 GB of free space."
         ]
       },
       {
         "heading": "Open an APK file on a Mac",
         "body": [
-          "An APK is an Android app in a single file. macOS can't run it, but with Avo installed you can open it from Finder:",
           {
             "steps": [
-              "Double-click the file, drop it on Avo's window, or use the Install App button there.",
-              "Check the app's name, version and permissions. If it can't run on your Mac's chip, Avo says so here.",
+              "Double-click the file, or drop it on Avo.",
+              "Check its name, version and permissions.",
               "Choose Install, then Open."
             ]
           },
-          "Large apps and games often come as an XAPK, APKM or APKS file, with several parts packed together. They open the same way, game data included.",
-          "Get APK files from the app's maker or a store you trust."
+          "XAPK, APKM and APKS files open the same way, game data included."
         ]
       },
       {
-        "heading": "Add Google Play, or use another store",
+        "heading": "Get Google Play on your Mac",
         "body": [
-          "Avo doesn't include Google Play, and most apps work without it. To add it:",
           {
             "steps": [
-              "With Android running, open Google Apps in Avo's settings and choose Install on the package listed. It comes from a separate project, MindTheGapps. Android restarts up to three times.",
-              "After a few minutes an Android ID appears. Choose Copy ID and Register…, sign in on the Google page that opens, and register the ID there. Google asks for this because Avo isn't a certified device.",
-              "Wait a few more minutes, then sign in to the Play Store."
+              "In Avo's settings, open Google Apps and choose Install.",
+              "A few minutes later, choose Copy ID and Register… and paste the ID on the Google page that opens.",
+              "Give Google a few minutes, then sign in to the Play Store."
             ]
           },
-          "If you change the Android version, Google Play stops working until you reset Android, which erases its apps and data, and install it again.",
-          "Without Google, [F-Droid](https://f-droid.org/en/) is a store for free and open source apps. Open its APK in Avo, and what you install from it shows up in Avo's library too."
+          "Other stores, like [F-Droid](https://f-droid.org/en/), work too."
         ]
       },
       {
-        "heading": "What an Android app is like on the Mac",
+        "heading": "Android apps that feel at home",
         "body": [
           [
-            "It has its own window, and a Dock icon while it's open.",
-            "You can start it from Avo's library, Spotlight, or its alias on the Desktop.",
-            "Its notifications appear in Notification Center if you allow them, with Reply where the app offers it.",
-            "A file you drop on its window goes to Android's Downloads folder and to the app.",
-            "What you copy in Android you can paste on the Mac, and the other way round."
-          ],
-          "After 15 minutes with no Avo window open, its library included, Avo pauses Android, and notifications wait until you open an app again. [Our guide to a light emulator]({lightGuide}) has the memory figures."
+            "Each app has its own window and Dock icon.",
+            "Notifications arrive in Notification Center, with Reply.",
+            "Drop a file on an app's window to hand it over.",
+            "Copy in Android and paste on the Mac, or the other way round."
+          ]
         ]
       },
       {
-        "heading": "Play Android games with keys and a mouse",
+        "heading": "Play with your keys, mouse or controller",
         "body": [
-          "In the game's window, choose Create Key Mapping… under Game Controls. Put keys or mouse buttons on the game's own buttons, or start from a template for shooters, MOBAs, racing games or platformers.",
+          "Put keys and mouse buttons right on the game's touch controls, or start from a template for shooters, MOBAs, racing games and platformers.",
           {
             "picture": "game-keys",
             "alt": "A shooter's lobby in a Mac window with Avo's key editor on top: W, A, S and D on a round pad, more keys and mouse clicks in green circles, and a bar with Templates.",
-            "caption": "The key editor lies over the game: drag each key to where the game has its button."
-          },
-          "Not every game runs, so try yours before you count on it."
-        ]
-      },
-      {
-        "heading": "Android apps that don't run, and what to do",
-        "body": [
-          {
-            "table": {
-              "caption": "Apps that usually don't run in Avo",
-              "head": [
-                "",
-                "Why",
-                "What to do instead"
-              ],
-              "rows": [
-                [
-                  "Most banking apps",
-                  "They want proof of a real, certified phone",
-                  "Use the bank's website or your phone"
-                ],
-                [
-                  "Some apps with protected video",
-                  "They ask for the same proof",
-                  "Use the service's website"
-                ],
-                [
-                  "Some online games",
-                  "They block emulators, and Avo doesn't get around that",
-                  "Play on your phone, or look for a Mac version"
-                ],
-                [
-                  "Apps made only for 32-bit or Intel chips",
-                  "Apple's chips can't run them",
-                  "Ask for a 64-bit ARM version"
-                ]
-              ]
-            }
-          },
-          {
-            "note": "One such check, explained by Google: [Play Integrity](https://developer.android.com/google/play/integrity/verdicts)."
-          },
-          "If the app works on your Android phone, [Avo Hub]({hub}) can show that phone on the Mac: see [how to control an Android phone from a Mac]({controlGuide}). Some banking and streaming apps protect their screen and stay black there."
-        ]
-      },
-      {
-        "heading": "Android Studio and BlueStacks Air",
-        "body": [
-          "Android Studio, Google's tool for developers, has an emulator for testing your own app on many phones and Android versions. You drag an APK onto it. Google asks for 16 GB of memory and 16 GB of free space.",
-          "BlueStacks Air is free and made for Android games, with key mapping and gamepad support. It asks for 8 GB of memory. [The BlueStacks guide]({bluestacksGuide}) compares it with Avo.",
-          {
-            "note": "Checked on January 2, 2027: [Android Emulator](https://developer.android.com/studio/run/emulator), [installing an APK on it](https://developer.android.com/studio/run/emulator-install-add-files), [Android Studio's requirements](https://developer.android.com/studio/install), [BlueStacks Air](https://www.bluestacks.com/mac) and [its requirements](https://www.bluestacks.com/blog/bluestacks-exclusives/best-android-emulator-mac-bluestacks-air-en.html)."
+            "caption": "Drag each key onto the game's button, and play."
           }
         ]
       }
@@ -139,16 +79,16 @@
         "a": "Only for Google Play. APK files and F-Droid work without one."
       },
       {
-        "q": "Can an Android app see the files on my Mac?",
-        "a": "Only the ones you drop on it, and those in the shared folder if you turn that on in Avo."
+        "q": "Can I use my banking app?",
+        "a": "Most banking apps ask for a real phone. [Avo Hub]({controlGuide}) lets you control yours from the Mac."
       },
       {
-        "q": "Can I run Android apps on an Intel Mac?",
-        "a": "Not with Avo. Android Studio still lists Intel Macs, but Google is phasing them out."
+        "q": "Avo or Android Studio?",
+        "a": "[Android Studio](https://developer.android.com/studio/install)'s emulator is a developer's tool and asks for 16 GB of memory. Avo is made for using apps and playing games."
       },
       {
-        "q": "How do I remove an Android app?",
-        "a": "In Avo's library, right-click it and choose Uninstall… to remove it with its data and shortcut."
+        "q": "Which Macs work?",
+        "a": "Every Mac with Apple silicon: M1, M2, M3, M4, M5 or newer."
       }
     ]
   },
@@ -156,149 +96,89 @@
     "name": "Menjalankan aplikasi Android di Mac",
     "blurb": "File APK, Google Play, dan game, masing-masing di jendela Mac.",
     "title": "Menjalankan Aplikasi Android di Mac, APK & Play | Avo",
-    "description": "Cara menjalankan aplikasi Android di Mac dengan chip Apple: siapkan Avo, pasang APK lewat klik dua kali atau pakai Google Play, dan cek yang tidak bisa jalan.",
+    "description": "Jalankan aplikasi dan game Android di Mac dengan Avo: klik dua kali file APK atau nyalakan Google Play, dan tiap aplikasi dapat jendela sendiri. Gratis.",
     "heading": "Jalankan aplikasi Android di Mac.",
-    "lead": "Pasang Avo, aplikasi gratis untuk Mac dengan chip Apple, dan biarkan Avo menyiapkan Android. Lalu klik dua kali file APK atau tambahkan Google Play. Tiap aplikasi dapat jendela sendiri. Kebanyakan aplikasi bank dan sebagian game online tidak bisa jalan.",
+    "lead": "Avo menjalankan aplikasi dan game Android di Mac, masing-masing di jendelanya sendiri. Klik dua kali file APK atau nyalakan Google Play, lalu pakai keyboard, mouse, atau trackpad. Gratis.",
     "pictureAlt": "Pengaturan Avo di Mac, bagian Aplikasi Google dalam bahasa Inggris: Play Store dan Play services sudah terpasang, Android ID diburamkan, dan ada tombol untuk mendaftarkannya.",
     "sections": [
       {
-        "heading": "Dari nol sampai aplikasi Android pertama",
+        "heading": "Siap dalam beberapa menit",
         "body": [
-          "Kamu butuh Mac dengan chip M1 atau lebih baru, macOS 15 atau lebih baru, dan ruang kosong 10 GB.",
           {
             "steps": [
-              "[Unduh Avo]({download}), buka disk image-nya, lalu seret Avo ke Applications.",
-              "Buka Avo dan pilih Mulai. Pakai saja versi Android yang bertanda Disarankan. Unduhannya sekitar 1 GB.",
-              "Tentukan apakah aplikasi Android boleh mengirim notifikasi serta memakai mikrofon dan lokasi. Ketiganya opsional.",
-              "Lewati dulu langkah Aplikasi Google dan tunggu sampai muncul “Android siap”. Setelah unduhan selesai, start pertama butuh satu atau dua menit.",
-              "Tambahkan aplikasi dengan salah satu cara di bawah, lalu klik di pustaka Avo."
+              "[Unduh Avo]({download}) dan seret ke Applications.",
+              "Buka Avo dan pilih Mulai. Android diambilkan untukmu, sekitar 1 GB.",
+              "Tambahkan aplikasi, lalu buka dari pustaka Avo, Spotlight, atau Dock."
             ]
-          }
+          },
+          "Avo jalan di semua Mac dengan M1 atau lebih baru, dengan macOS 15 dan ruang kosong 10 GB."
         ]
       },
       {
         "heading": "Cara install APK di Mac",
         "body": [
-          "APK adalah aplikasi Android dalam satu file. macOS tidak bisa menjalankannya, tapi setelah Avo terpasang, file itu bisa dibuka langsung dari Finder:",
           {
             "steps": [
-              "Klik dua kali file-nya, atau jatuhkan ke jendela Avo. Tombol Instal Aplikasi di sana juga bisa.",
-              "Cek nama, versi, dan izin yang bisa dimintanya. Kalau aplikasinya tidak cocok dengan chip Mac kamu, Avo memberi tahu di sini.",
+              "Klik dua kali file-nya, atau jatuhkan ke Avo.",
+              "Cek nama, versi, dan izinnya.",
               "Pilih Instal, lalu Buka."
             ]
           },
-          "Aplikasi dan game besar sering dibagikan sebagai file XAPK, APKM, atau APKS, yang berisi beberapa bagian sekaligus. Cara membukanya sama, dan data game di dalamnya ikut disalin.",
-          "Ambil file APK dari pembuat aplikasinya atau dari toko yang kamu percaya."
+          "File XAPK, APKM, dan APKS dibuka dengan cara yang sama, lengkap dengan data game-nya."
         ]
       },
       {
-        "heading": "Pasang Google Play, atau pakai toko lain",
+        "heading": "Pasang Google Play di Mac",
         "body": [
-          "Google Play tidak disertakan di Avo, dan sebagian besar aplikasi jalan tanpanya. Kalau kamu mau memakainya, begini caranya:",
           {
             "steps": [
-              "Saat Android berjalan, buka Aplikasi Google di pengaturan Avo dan pilih Instal pada paket yang muncul. Paketnya dari proyek terpisah, MindTheGapps, dan Android dimulai ulang sampai tiga kali.",
-              "Beberapa menit kemudian muncul Android ID. Pilih Salin ID dan Daftarkan…, masuk ke akunmu di halaman Google yang terbuka, lalu daftarkan ID itu di sana. Google memintanya karena Avo bukan perangkat yang tersertifikasi.",
-              "Tunggu beberapa menit lagi, lalu masuk ke Play Store."
+              "Di pengaturan Avo, buka Aplikasi Google dan pilih Instal.",
+              "Beberapa menit kemudian, pilih Salin ID dan Daftarkan…, lalu tempel ID-nya di halaman Google yang terbuka.",
+              "Tunggu beberapa menit, lalu masuk ke Play Store."
             ]
           },
-          "Kalau versi Android diganti, Google Play berhenti berfungsi. Untuk memakainya lagi, Android harus di-reset, yang menghapus semua aplikasi dan datanya, lalu Google Play dipasang ulang.",
-          "Tanpa Google, ada [F-Droid](https://f-droid.org/en/), toko untuk aplikasi gratis dan open source. Unduh APK-nya dan buka di Avo. Aplikasi yang kamu ambil dari sana juga muncul di pustaka Avo."
+          "Toko lain seperti [F-Droid](https://f-droid.org/en/) juga bisa."
         ]
       },
       {
-        "heading": "Rasanya memakai aplikasi Android di Mac",
+        "heading": "Aplikasi Android serasa aplikasi Mac",
         "body": [
           [
-            "Aplikasinya punya jendela sendiri, dan ikon di Dock selama terbuka.",
-            "Kamu bisa membukanya dari pustaka Avo, dari Spotlight, atau dari alias di Desktop.",
-            "Notifikasinya masuk ke Pusat Notifikasi kalau kamu izinkan, lengkap dengan tombol balas kalau aplikasinya menyediakan.",
-            "Jatuhkan file dari Finder ke jendelanya: Avo menaruhnya di folder Download Android dan meneruskannya ke aplikasi itu.",
-            "Yang kamu salin di Android bisa ditempel di Mac, dan sebaliknya."
-          ],
-          "Kalau tidak ada jendela Avo yang terbuka, termasuk pustakanya, Avo menjeda Android setelah 15 menit, dan notifikasi baru menunggu sampai kamu membuka aplikasi lagi. Angka memorinya ada di [panduan emulator ringan]({lightGuide})."
+            "Tiap aplikasi punya jendela dan ikon Dock sendiri.",
+            "Notifikasinya masuk ke Pusat Notifikasi, lengkap dengan tombol balas.",
+            "Jatuhkan file ke jendela aplikasi untuk mengirimnya.",
+            "Salin di Android lalu tempel di Mac, atau sebaliknya."
+          ]
         ]
       },
       {
-        "heading": "Main game Android pakai keyboard dan mouse",
+        "heading": "Main pakai keyboard, mouse, atau controller",
         "body": [
-          "Di jendela game, pilih Buat Pemetaan Tombol… di menu Kontrol Game. Taruh tombol keyboard atau mouse di atas tombol game, atau mulai dari templat untuk FPS, MOBA, balapan, atau platformer.",
+          "Pasang tombol keyboard dan mouse tepat di kontrol sentuh game, atau mulai dari templat untuk game tembak-tembakan, MOBA, balapan, dan platformer.",
           {
             "picture": "game-keys",
             "alt": "Lobi game tembak-tembakan di jendela Mac dengan editor tombol Avo di atasnya: W, A, S, D di lingkaran besar, tombol lain dan klik mouse di lingkaran hijau, dan menu templat.",
-            "caption": "Editor tombol tampil di atas game, jadi tiap tombol tinggal diseret ke tombol di game-nya."
-          },
-          "Tidak semua game bisa jalan, jadi coba dulu game kamu sebelum mengandalkannya."
-        ]
-      },
-      {
-        "heading": "Aplikasi yang tidak bisa jalan, dan solusinya",
-        "body": [
-          {
-            "table": {
-              "caption": "Aplikasi yang biasanya tidak jalan di Avo",
-              "head": [
-                "",
-                "Kenapa",
-                "Gantinya"
-              ],
-              "rows": [
-                [
-                  "Kebanyakan aplikasi bank",
-                  "Minta bukti HP asli yang tersertifikasi",
-                  "Pakai situs banknya atau HP kamu"
-                ],
-                [
-                  "Sebagian aplikasi dengan video terproteksi",
-                  "Minta bukti yang sama",
-                  "Pakai situs layanannya"
-                ],
-                [
-                  "Sebagian game online",
-                  "Memblokir emulator, dan Avo tidak mengakalinya",
-                  "Main di HP, atau cari versi Mac-nya"
-                ],
-                [
-                  "Aplikasi khusus chip 32-bit atau Intel",
-                  "Chip Apple tidak bisa menjalankannya",
-                  "Minta versi ARM 64-bit ke pembuatnya"
-                ]
-              ]
-            }
-          },
-          {
-            "note": "Salah satu pemeriksaan seperti ini, dijelaskan oleh Google: [Play Integrity](https://developer.android.com/google/play/integrity/verdicts)."
-          },
-          "Kalau aplikasinya sudah jalan di HP Android kamu, [Avo Hub]({hub}) bisa menampilkan HP itu di jendela Mac: baca [cara mengontrol HP Android dari Mac]({controlGuide}). Sebagian aplikasi bank dan streaming melindungi layarnya dan tetap tampak hitam di sana."
-        ]
-      },
-      {
-        "heading": "Android Studio dan BlueStacks Air",
-        "body": [
-          "Android Studio, alat Google untuk developer, punya emulator untuk menguji aplikasi buatanmu di banyak HP dan versi Android. APK tinggal diseret ke layarnya. Google meminta memori 16 GB dan ruang kosong 16 GB.",
-          "BlueStacks Air gratis dan dibuat untuk game Android, dengan pemetaan tombol dan dukungan gamepad. Memori yang diminta 8 GB. Perbandingannya dengan Avo ada di [panduan BlueStacks]({bluestacksGuide}).",
-          {
-            "note": "Diperiksa 2 Januari 2027: [Android Emulator](https://developer.android.com/studio/run/emulator), [cara memasang APK di sana](https://developer.android.com/studio/run/emulator-install-add-files), [syarat Android Studio](https://developer.android.com/studio/install), [BlueStacks Air](https://www.bluestacks.com/mac), dan [syaratnya](https://www.bluestacks.com/blog/bluestacks-exclusives/best-android-emulator-mac-bluestacks-air-en.html)."
+            "caption": "Seret tiap tombol ke tombol di game, lalu main."
           }
         ]
       }
     ],
     "questions": [
       {
-        "q": "Harus punya akun Google?",
-        "a": "Hanya untuk Google Play. File APK dan F-Droid bisa dipakai tanpa akun Google."
+        "q": "Perlu akun Google?",
+        "a": "Hanya untuk Google Play. File APK dan F-Droid bisa dipakai tanpa akun."
       },
       {
-        "q": "Apakah aplikasi Android bisa melihat file di Mac?",
-        "a": "Hanya file yang kamu jatuhkan ke sana, dan isi folder bersama kalau kamu menyalakannya di Avo."
+        "q": "Bisa pakai aplikasi bank?",
+        "a": "Kebanyakan aplikasi bank meminta HP sungguhan. Dengan [Avo Hub]({controlGuide}), HP kamu bisa dikontrol dari Mac."
       },
       {
-        "q": "Bisa di Mac dengan chip Intel?",
-        "a": "Tidak dengan Avo. Android Studio masih mencantumkan Mac Intel, tapi Google bilang dukungannya sedang dihentikan bertahap."
+        "q": "Avo atau Android Studio?",
+        "a": "Emulator [Android Studio](https://developer.android.com/studio/install) adalah alat untuk developer dan meminta memori 16 GB. Avo dibuat untuk memakai aplikasi dan main game."
       },
       {
-        "q": "Cara menghapus aplikasi Android-nya?",
-        "a": "Klik kanan aplikasinya di pustaka Avo, lalu pilih Uninstal… di menunya. Aplikasi, data, dan pintasannya ikut terhapus."
+        "q": "Mac apa saja yang bisa?",
+        "a": "Semua Mac dengan chip Apple: M1, M2, M3, M4, M5, atau yang lebih baru."
       }
     ]
   }

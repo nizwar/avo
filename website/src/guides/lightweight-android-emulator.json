@@ -4,82 +4,71 @@
   "picture": "library",
   "en": {
     "name": "Lightweight Android emulator for Mac",
-    "blurb": "What makes an emulator light, and Avo's own numbers for it.",
+    "blurb": "A small app, made for Apple silicon. Free, with no ads.",
     "title": "Lightweight Android Emulator for Mac (Free) | Avo",
-    "description": "A lightweight Android emulator for Mac: Avo is a {size} download, runs on Apple silicon without translation, and pauses itself when you stop. Free, no ads.",
+    "description": "A lightweight Android emulator for Mac: a {size} app that runs Android apps and games right on Apple silicon. Free, open source, no ads, no account.",
     "heading": "A lightweight Android emulator for Mac.",
-    "lead": "Avo is a {size} download that runs Android apps and games on Macs with Apple silicon, each in its own window. It's free and open source, with no ads and no account, and it pauses itself when you're done.",
+    "lead": "Avo is a {size} app that runs Android games and apps right on your Mac's Apple chip, each in its own window. Free and open source, with no ads and no account.",
     "pictureAlt": "Avo's library window on a Mac: a game to continue playing, then rows of Android games and apps such as Call of Duty, Google Play, Chrome and Settings.",
     "sections": [
       {
-        "heading": "What light means here, in numbers",
+        "heading": "Light, in numbers",
         "body": [
-          "“Lightweight” is easy to say, so here is what it stands for in Avo, with the part that isn't small as well.",
           {
             "figures": [
               {
                 "figure": "{size}",
-                "label": "The download",
-                "text": "Avo {version}, measured on January 2, 2027. The app takes 59 MB once it's in Applications."
+                "label": "The app",
+                "text": "One small download. Setup then adds Android, about 1 GB."
               },
               {
                 "figure": "0%",
                 "label": "Processor, paused",
-                "text": "With no Avo window open, its library included, Android is paused after 15 minutes. Paused, it uses practically none of the processor."
+                "text": "Close Avo's windows, and Android pauses by itself after 15 minutes."
               },
               {
-                "figure": "2 GB",
-                "label": "Android itself",
-                "text": "Avo fetches Android the first time you open it: a download of about 1 GB that takes about 2 GB on disk."
+                "figure": "6.5 s",
+                "label": "Android is ready",
+                "text": "Measured on a Mac with an M4 Pro, once set up."
               },
               {
-                "figure": "4 GB",
-                "label": "Memory for Android",
-                "text": "The default. You can set 2 to 16 GB, and Android keeps what it took until you stop it."
+                "figure": "$0",
+                "label": "The price",
+                "text": "No subscription, no ads, no account."
               }
             ]
-          },
-          "So the app is small and quiet, while Android is still a whole system: leave 10 GB free for it, your apps and their data."
-        ]
-      },
-      {
-        "heading": "Why it runs without the weight",
-        "body": [
-          "An emulator that imitates a different chip has to translate every instruction. Macs with Apple silicon and Android phones speak the same language, so Avo has nothing to translate.",
-          [
-            "Android apps run directly on your Mac's own Apple chip, in a small virtual machine.",
-            "Games are drawn by the Mac's graphics chip. In Avo's own test, the same scene took 75% of one processor core that way, against 219% when it was drawn without it.",
-            "Avo has its own engine, so there's no Android Studio, no Java and no second emulator to install.",
-            "Nothing else comes along: no game shop, no ads, no account, no tracking."
-          ],
-          {
-            "note": "Measured by Avo's developer on a Mac with an M4 Pro. Once set up, Android there was ready in about 6.5 seconds."
           }
         ]
       },
       {
-        "heading": "Keep it light on a Mac with 8 GB",
+        "heading": "Why Avo is so light",
         "body": [
-          "Memory is what you notice first on a smaller Mac. These settings matter most:",
-          {
-            "steps": [
-              "In Avo's settings, open Performance and leave Memory at 4 GB, or try 2 GB for simple apps. It applies after Android restarts.",
-              "There too, keep Pause when idle on. If you only open apps briefly, set it to 5 minutes.",
-              "In Graphics, keep Max FPS at 60. At 120, your Mac draws twice as many pictures.",
-              "Stop Android, with the button in Avo's window, when you need its memory back. A pause frees the processor, not the memory."
-            ]
-          },
+          [
+            "Android runs directly on your Mac's Apple chip, with nothing to translate.",
+            "Your Mac's graphics chip draws the games. In our test, that cut the processor's work by two thirds.",
+            "Avo brings its own engine: no Android Studio, no Java, no second emulator.",
+            "No game shop, no ads and no tracking in the background."
+          ]
+        ]
+      },
+      {
+        "heading": "Tune it for a Mac with 8 GB",
+        "body": [
+          [
+            "Memory: 4 GB for Android is the default, and 2 GB suits simple apps.",
+            "Pause when idle: pick 5 minutes if you only open apps briefly.",
+            "Max FPS: 60 goes easy on the Mac, 120 is there for fast displays."
+          ],
           {
             "picture": "settings-graphics",
             "alt": "Avo's Graphics settings on a Mac: the renderer uses the Mac's graphics chip, the frame rate cap is 60, with controls for render scale, interface size and sharpness.",
-            "caption": "The frame rate is set for all of Android; resolution and scaling can also be set for one game."
+            "caption": "Everything is in Avo's settings, a click away."
           }
         ]
       },
       {
-        "heading": "What the others ask of your Mac",
+        "heading": "Avo next to other emulators",
         "body": [
-          "What each maker states, or what its own download measures. Avo's number is the app alone; Android comes on top of it, as above.",
           {
             "table": {
               "caption": "Android emulators for Macs with Apple silicon, checked on January 2, 2027",
@@ -92,172 +81,138 @@
               ],
               "rows": [
                 [
-                  "Download",
-                  "{size}",
-                  "1.03 GB",
-                  "Not stated",
-                  "1.5 GB"
-                ],
-                [
-                  "Memory it asks for",
-                  "4 GB for Android by default",
-                  "8 GB, 16 GB recommended",
-                  "4 GB, 8 GB recommended",
-                  "16 GB, 32 GB recommended"
-                ],
-                [
-                  "Free space it asks for",
-                  "10 GB",
-                  "12 GB",
-                  "5 GB",
-                  "16 GB"
-                ],
-                [
                   "Price",
-                  "Free, open source",
+                  "Free, no ads",
                   "Free; Prime, $7.99 a month, removes ads",
                   "7-day trial, then a paid membership",
                   "Free, for developers"
                 ],
                 [
                   "Account",
-                  "None; a Google account only for Google Play",
-                  "A Google account for Google Play",
-                  "A MuMu account, by email or Google",
+                  "None; Google only for Google Play",
+                  "Google, for Google Play",
+                  "A MuMu account",
                   "None"
+                ],
+                [
+                  "Mac",
+                  "Any with M1 or newer",
+                  "8 GB of memory, 16 GB recommended",
+                  "4 GB of memory, 8 GB recommended",
+                  "16 GB of memory, 32 GB recommended"
+                ],
+                [
+                  "Free space",
+                  "10 GB",
+                  "12 GB",
+                  "5 GB",
+                  "16 GB"
                 ]
               ]
             }
           },
           {
-            "note": "Sources: BlueStacks: [memory](https://www.bluestacks.com/blog/bluestacks-exclusives/best-android-emulator-mac-bluestacks-air-en.html), [Prime](https://www.bluestacks.com/blog/bluestacks-exclusives/bluestacks-prime-en.html), [Google sign-in](https://www.bluestacks.com/blog/game-guides/pokemon-champions/how-to-play-pkcs-on-pc-mac-en.html), the size of its [Mac installer](https://formulae.brew.sh/cask/bluestacks), and free space from [Tech Insider](https://tech-insider.org/bluestacks-air-vs-mumu-vs-noxplayer-mac-2026/), August 2026. MuMuPlayer: [trial and account](https://www.mumuplayer.com/help/mac/free-trial-and-membership.html), Mac requirements [on its Minecraft page](https://www.mumuplayer.com/games/minecraft-on-pc.html). Android Studio: [requirements](https://developer.android.com/studio/install) and [download](https://developer.android.com/studio). We haven't timed or measured them side by side, so this page doesn't say which one is faster."
+            "note": "Sources: BlueStacks's [requirements](https://www.bluestacks.com/blog/bluestacks-exclusives/best-android-emulator-mac-bluestacks-air-en.html), [Prime](https://www.bluestacks.com/blog/bluestacks-exclusives/bluestacks-prime-en.html) and [Google sign-in](https://www.bluestacks.com/blog/game-guides/pokemon-champions/how-to-play-pkcs-on-pc-mac-en.html), [Tech Insider](https://tech-insider.org/bluestacks-air-vs-mumu-vs-noxplayer-mac-2026/) for its free space, MuMuPlayer's [trial](https://www.mumuplayer.com/help/mac/free-trial-and-membership.html) and [requirements](https://www.mumuplayer.com/games/minecraft-on-pc.html), and [Android Studio](https://developer.android.com/studio/install)."
           },
-          "For how they differ beyond size, see [Avo as a BlueStacks alternative]({bluestacksGuide})."
+          "More in [Avo as a BlueStacks alternative]({bluestacksGuide})."
         ]
       },
       {
-        "heading": "When Avo is not the light choice",
-        "body": [
-          [
-            "Your Mac has an Intel chip: Avo needs Apple silicon, M1 or newer, and macOS 15 or newer.",
-            "You need a banking app: most of them only run on a real phone. [Avo Hub]({hub}) shows and controls your own phone on the Mac instead.",
-            "The game blocks emulators: some online games do, and Avo doesn't try to get around that.",
-            "You want a game to stay open beside heavy Mac apps on 8 GB of memory: one of them will have to wait."
-          ]
-        ]
-      },
-      {
-        "heading": "Set it up in a few minutes",
+        "heading": "Up and running in minutes",
         "body": [
           {
             "steps": [
-              "[Download Avo]({download}), open the disk image and drag Avo into Applications.",
-              "Open it. Setup fetches Android from Google's public servers, about 1 GB, and starts it.",
-              "Add apps: double-click an APK, drop it on Avo, or turn on Google Play in Avo's settings.",
-              "Open an app from Avo's library, Spotlight or the Dock. It gets a window of its own."
+              "[Download Avo]({download}) and drag it into Applications.",
+              "Open it. Setup gets Android for you and starts it.",
+              "Double-click an APK or turn on [Google Play]({appsGuide}), then open your app."
             ]
           },
-          "More on getting apps in: [how to run Android apps on a Mac]({appsGuide})."
+          "Avo needs macOS 15 or newer and 10 GB of free space."
         ]
       }
     ],
     "questions": [
       {
         "q": "What is the lightest Android emulator for Mac?",
-        "a": "By download, Avo is one of the smallest we know of for Apple silicon: {size} for the app, then about 1 GB for Android. We haven't measured memory and speed against the others, so we don't claim those."
+        "a": "Avo is one of the smallest to download: a {size} app made for Apple silicon. Setup adds Android, about 1 GB."
       },
       {
         "q": "Does it run on a MacBook Air with 8 GB of memory?",
-        "a": "Yes, any Mac with an M1 or newer is supported. Android takes 4 GB by default, so close what you don't need, or give Android 2 GB for simple apps."
-      },
-      {
-        "q": "Does it slow my Mac down in the background?",
-        "a": "Close Avo's windows, its library included, and Android pauses after 15 minutes. Paused, it uses practically no processor time, but its memory stays taken until you stop Android in Avo's window."
+        "a": "Yes. Avo is made for every Mac with an M1 or newer, and you choose how much memory Android gets."
       },
       {
         "q": "Is it really free?",
-        "a": "Yes. There's no paid version, no ads and no account, and the source code is [on GitHub]({github})."
+        "a": "Yes. No paid version, no ads, no account, and the source code is [on GitHub]({github})."
       }
     ]
   },
   "id": {
     "name": "Emulator Android ringan untuk Mac",
-    "blurb": "Apa yang membuat emulator ringan, dan angka Avo sendiri.",
+    "blurb": "Aplikasi kecil, dibuat untuk chip Apple. Gratis, tanpa iklan.",
     "title": "Emulator Android Ringan untuk Mac, Gratis | Avo",
-    "description": "Emulator Android ringan untuk Mac: unduhan Avo hanya {size}, berjalan langsung di chip Apple, dan dijeda sendiri saat tidak dipakai. Gratis, tanpa iklan.",
+    "description": "Emulator Android ringan untuk Mac: aplikasi {size} yang menjalankan game dan aplikasi Android langsung di chip Apple. Gratis, open source, tanpa iklan.",
     "heading": "Emulator Android ringan untuk Mac.",
-    "lead": "Avo hanya {size} dan menjalankan aplikasi dan game Android di Mac dengan chip Apple, masing-masing di jendelanya sendiri. Gratis dan open source, tanpa iklan dan tanpa akun, dan dijeda sendiri saat kamu selesai.",
+    "lead": "Avo adalah aplikasi {size} yang menjalankan game dan aplikasi Android langsung di chip Apple di Mac kamu, masing-masing di jendelanya sendiri. Gratis dan open source, tanpa iklan dan tanpa akun.",
     "pictureAlt": "Jendela pustaka Avo di Mac: game yang bisa dilanjutkan, lalu deretan game dan aplikasi Android seperti Call of Duty, Google Play, Chrome, dan Settings.",
     "sections": [
       {
-        "heading": "Arti ringan di sini, dalam angka",
+        "heading": "Ringan, dalam angka",
         "body": [
-          "Kata “ringan” gampang diucapkan, jadi ini artinya di Avo, termasuk bagian yang tidak kecil.",
           {
             "figures": [
               {
                 "figure": "{size}",
-                "label": "Ukuran unduhan",
-                "text": "Avo {version}, diukur 2 Januari 2027. Setelah masuk Applications, aplikasinya memakan 59 MB."
+                "label": "Aplikasinya",
+                "text": "Satu unduhan kecil. Setelah itu penyiapan menambahkan Android, sekitar 1 GB."
               },
               {
                 "figure": "0%",
-                "label": "Prosesor saat jeda",
-                "text": "Kalau tidak ada jendela Avo yang terbuka, termasuk pustakanya, Android dijeda setelah 15 menit. Saat dijeda, prosesor praktis tidak terpakai."
+                "label": "Prosesor saat dijeda",
+                "text": "Tutup jendela Avo, dan Android dijeda sendiri setelah 15 menit."
               },
               {
-                "figure": "2 GB",
-                "label": "Android-nya sendiri",
-                "text": "Avo mengambil Android saat pertama dibuka: unduhan sekitar 1 GB yang memakan sekitar 2 GB di disk."
+                "figure": "6,5 dtk",
+                "label": "Android siap",
+                "text": "Diukur di Mac dengan M4 Pro, setelah disiapkan."
               },
               {
-                "figure": "4 GB",
-                "label": "Memori untuk Android",
-                "text": "Ini bawaannya. Bisa diatur dari 2 sampai 16 GB, dan Android memegang memorinya sampai kamu menghentikannya."
+                "figure": "$0",
+                "label": "Harganya",
+                "text": "Tanpa langganan, tanpa iklan, tanpa akun."
               }
             ]
-          },
-          "Jadi aplikasinya kecil dan tenang, sedangkan Android tetap satu sistem utuh: sediakan ruang 10 GB untuk Android, aplikasi, dan datanya."
-        ]
-      },
-      {
-        "heading": "Kenapa bisa jalan tanpa beban",
-        "body": [
-          "Emulator yang meniru chip lain harus menerjemahkan setiap perintah. Mac dengan chip Apple dan HP Android memakai bahasa yang sama, jadi Avo tidak perlu menerjemahkan apa-apa.",
-          [
-            "Aplikasi Android berjalan langsung di chip Apple di Mac kamu, di dalam mesin virtual kecil.",
-            "Game digambar oleh chip grafis Mac. Di pengujian Avo sendiri, adegan yang sama memakan 75% dari satu inti prosesor dengan cara ini, dan 219% tanpa chip grafis.",
-            "Avo punya mesinnya sendiri, jadi tidak perlu memasang Android Studio, Java, atau emulator lain.",
-            "Tidak ada yang ikut terpasang: tanpa toko game, iklan, akun, atau pelacakan."
-          ],
-          {
-            "note": "Diukur oleh pengembang Avo di Mac dengan M4 Pro. Setelah disiapkan, Android di sana siap dalam sekitar 6,5 detik."
           }
         ]
       },
       {
-        "heading": "Supaya tetap ringan di Mac 8 GB",
+        "heading": "Kenapa Avo bisa ringan",
         "body": [
-          "Di Mac yang lebih kecil, yang paling cepat terasa adalah memori. Pengaturan ini yang paling berpengaruh:",
-          {
-            "steps": [
-              "Di pengaturan Avo, buka Performa dan biarkan Memori di 4 GB, atau coba 2 GB untuk aplikasi sederhana. Berlaku setelah Android dimulai ulang.",
-              "Di situ juga, biarkan Jeda saat tidak dipakai menyala. Kalau kamu cuma buka aplikasi sebentar, pilih 5 menit.",
-              "Di Grafis, biarkan FPS maksimum di 60. Di 120, Mac menggambar dua kali lebih banyak.",
-              "Hentikan Android lewat tombol di jendela Avo kalau kamu butuh memorinya kembali. Jeda membebaskan prosesor, bukan memori."
-            ]
-          },
+          [
+            "Android berjalan langsung di chip Apple di Mac kamu, tanpa diterjemahkan dulu.",
+            "Game digambar chip grafis Mac. Di pengujian kami, kerja prosesor berkurang dua pertiga.",
+            "Avo punya mesin sendiri: tanpa Android Studio, Java, atau emulator lain.",
+            "Tidak ada toko game, iklan, atau pelacakan di latar belakang."
+          ]
+        ]
+      },
+      {
+        "heading": "Pengaturan untuk Mac 8 GB",
+        "body": [
+          [
+            "Memori: bawaannya 4 GB untuk Android, dan 2 GB cocok untuk aplikasi sederhana.",
+            "Jeda saat tidak dipakai: pilih 5 menit kalau kamu cuma buka aplikasi sebentar.",
+            "FPS maksimum: 60 hemat tenaga, 120 untuk layar yang cepat."
+          ],
           {
             "picture": "settings-graphics",
             "alt": "Pengaturan Grafis Avo di Mac: renderer memakai chip grafis Mac, batas laju frame 60, dengan kontrol skala render, ukuran antarmuka, dan ketajaman.",
-            "caption": "Laju frame berlaku untuk seluruh Android; resolusi dan skalanya juga bisa diatur untuk satu game saja."
+            "caption": "Semuanya ada di pengaturan Avo."
           }
         ]
       },
       {
-        "heading": "Yang diminta emulator lain dari Mac kamu",
+        "heading": "Avo di samping emulator lain",
         "body": [
-          "Ini yang ditulis pembuatnya, atau ukuran unduhannya sendiri. Angka Avo hanya aplikasinya; Android menyusul setelah itu, seperti di atas.",
           {
             "table": {
               "caption": "Emulator Android untuk Mac dengan chip Apple, diperiksa 2 Januari 2027",
@@ -270,58 +225,40 @@
               ],
               "rows": [
                 [
-                  "Unduhan",
-                  "{size}",
-                  "1,03 GB",
-                  "Tidak disebut",
-                  "1,5 GB"
-                ],
-                [
-                  "Memori yang diminta",
-                  "4 GB untuk Android, bawaannya",
-                  "8 GB, disarankan 16 GB",
-                  "4 GB, disarankan 8 GB",
-                  "16 GB, disarankan 32 GB"
-                ],
-                [
-                  "Ruang kosong yang diminta",
-                  "10 GB",
-                  "12 GB",
-                  "5 GB",
-                  "16 GB"
-                ],
-                [
                   "Harga",
-                  "Gratis, open source",
+                  "Gratis, tanpa iklan",
                   "Gratis; Prime, $7,99 per bulan, tanpa iklan",
                   "Coba 7 hari, lalu keanggotaan berbayar",
                   "Gratis, untuk developer"
                 ],
                 [
                   "Akun",
-                  "Tidak perlu; akun Google hanya untuk Google Play",
-                  "Akun Google untuk Google Play",
-                  "Akun MuMu, lewat email atau Google",
+                  "Tidak perlu; Google hanya untuk Google Play",
+                  "Google, untuk Google Play",
+                  "Akun MuMu",
                   "Tidak perlu"
+                ],
+                [
+                  "Mac",
+                  "Semua dengan M1 ke atas",
+                  "Memori 8 GB, disarankan 16 GB",
+                  "Memori 4 GB, disarankan 8 GB",
+                  "Memori 16 GB, disarankan 32 GB"
+                ],
+                [
+                  "Ruang kosong",
+                  "10 GB",
+                  "12 GB",
+                  "5 GB",
+                  "16 GB"
                 ]
               ]
             }
           },
           {
-            "note": "Sumber: BlueStacks: [memori](https://www.bluestacks.com/blog/bluestacks-exclusives/best-android-emulator-mac-bluestacks-air-en.html), [Prime](https://www.bluestacks.com/blog/bluestacks-exclusives/bluestacks-prime-en.html), [masuk ke Google](https://www.bluestacks.com/blog/game-guides/pokemon-champions/how-to-play-pkcs-on-pc-mac-en.html), ukuran [pemasang Mac-nya](https://formulae.brew.sh/cask/bluestacks), dan ruang kosong dari [Tech Insider](https://tech-insider.org/bluestacks-air-vs-mumu-vs-noxplayer-mac-2026/), Agustus 2026. MuMuPlayer: [masa coba dan akun](https://www.mumuplayer.com/help/mac/free-trial-and-membership.html), syarat Mac [di halaman Minecraft-nya](https://www.mumuplayer.com/games/minecraft-on-pc.html). Android Studio: [syarat](https://developer.android.com/studio/install) dan [unduhannya](https://developer.android.com/studio). Kami belum mengukurnya berdampingan, jadi halaman ini tidak menyebut mana yang lebih cepat."
+            "note": "Sumber: [syarat](https://www.bluestacks.com/blog/bluestacks-exclusives/best-android-emulator-mac-bluestacks-air-en.html), [Prime](https://www.bluestacks.com/blog/bluestacks-exclusives/bluestacks-prime-en.html), dan [akun Google](https://www.bluestacks.com/blog/game-guides/pokemon-champions/how-to-play-pkcs-on-pc-mac-en.html) BlueStacks, [Tech Insider](https://tech-insider.org/bluestacks-air-vs-mumu-vs-noxplayer-mac-2026/) untuk ruang kosongnya, [masa coba](https://www.mumuplayer.com/help/mac/free-trial-and-membership.html) dan [syarat](https://www.mumuplayer.com/games/minecraft-on-pc.html) MuMuPlayer, serta [Android Studio](https://developer.android.com/studio/install)."
           },
-          "Soal perbedaan selain ukuran, baca [Avo sebagai alternatif BlueStacks]({bluestacksGuide})."
-        ]
-      },
-      {
-        "heading": "Kapan Avo bukan pilihan yang ringan",
-        "body": [
-          [
-            "Mac kamu memakai chip Intel: Avo butuh chip Apple, M1 atau lebih baru, dan macOS 15 atau lebih baru.",
-            "Kamu butuh aplikasi bank: kebanyakan hanya mau jalan di HP sungguhan. Untuk itu, [Avo Hub]({hub}) menampilkan dan mengendalikan HP kamu sendiri dari Mac.",
-            "Game-nya memblokir emulator: beberapa game online begitu, dan Avo tidak mencoba mengakalinya.",
-            "Kamu mau game tetap terbuka di samping aplikasi Mac yang berat dengan memori 8 GB: salah satunya harus mengalah."
-          ]
+          "Selengkapnya di [Avo sebagai alternatif BlueStacks]({bluestacksGuide})."
         ]
       },
       {
@@ -329,28 +266,23 @@
         "body": [
           {
             "steps": [
-              "[Unduh Avo]({download}), buka disk image-nya, lalu seret Avo ke Applications.",
-              "Buka Avo. Penyiapan mengambil Android dari server publik Google, sekitar 1 GB, lalu menjalankannya.",
-              "Tambahkan aplikasi: klik dua kali file APK, jatuhkan ke Avo, atau nyalakan Google Play di pengaturan Avo.",
-              "Buka aplikasi dari pustaka Avo, Spotlight, atau Dock. Aplikasinya dapat jendela sendiri."
+              "[Unduh Avo]({download}) dan seret ke Applications.",
+              "Buka Avo. Android diambil dan dijalankan untukmu.",
+              "Klik dua kali file APK atau nyalakan [Google Play]({appsGuide}), lalu buka aplikasinya."
             ]
           },
-          "Selengkapnya soal memasang aplikasi: [cara menjalankan aplikasi Android di Mac]({appsGuide})."
+          "Avo butuh macOS 15 atau lebih baru dan ruang kosong 10 GB."
         ]
       }
     ],
     "questions": [
       {
         "q": "Emulator Android apa yang paling ringan untuk Mac?",
-        "a": "Dari ukuran unduhan, Avo salah satu yang terkecil yang kami tahu untuk chip Apple: {size} untuk aplikasinya, lalu sekitar 1 GB untuk Android. Memori dan kecepatannya belum kami bandingkan dengan yang lain, jadi itu tidak kami klaim."
+        "a": "Avo salah satu yang unduhannya paling kecil: aplikasi {size} yang dibuat untuk chip Apple. Penyiapan menambahkan Android, sekitar 1 GB."
       },
       {
         "q": "Bisa jalan di MacBook Air dengan memori 8 GB?",
-        "a": "Bisa, semua Mac dengan M1 atau lebih baru didukung. Bawaannya Android memakai 4 GB, jadi tutup yang tidak perlu, atau beri Android 2 GB untuk aplikasi sederhana."
-      },
-      {
-        "q": "Apakah Avo membuat Mac lambat di latar belakang?",
-        "a": "Tutup semua jendela Avo, termasuk pustakanya, dan Android dijeda setelah 15 menit. Saat dijeda, prosesor praktis tidak terpakai, tapi memorinya tetap dipegang sampai kamu menghentikan Android di jendela Avo."
+        "a": "Bisa. Avo dibuat untuk semua Mac dengan M1 atau lebih baru, dan kamu yang menentukan memori untuk Android."
       },
       {
         "q": "Benar-benar gratis?",
