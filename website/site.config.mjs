@@ -19,9 +19,9 @@ export default {
   // not released yet and points to building from source and to GitHub.
   release: {
     available: true,
-    version: '1.3.0',
+    version: '1.4.0',
     // The disk image itself, so the button downloads at once. Update with each release.
-    downloadUrl: 'https://github.com/nizwar/avo/releases/download/v1.3.0/Avo-1.3.0-b133.dmg',
+    downloadUrl: 'https://github.com/nizwar/avo/releases/download/v1.4.0/Avo-1.4.0-b134.dmg',
     // The disk image's size as visitors read it, next to the button. Update with each release.
     size: '28 MB',
   },

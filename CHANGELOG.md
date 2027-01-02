@@ -6,7 +6,7 @@ number (`CFBundleVersion`) that only goes up; see
 [docs/versioning.md](docs/versioning.md). Releases up to build 113 were
 named "Preview N".
 
-## Unreleased
+## 1.4.0 (build 134)
 
 ### New
 
